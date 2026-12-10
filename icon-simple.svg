@@ -1,14 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="القرآن الكريم مباشر">
-  <defs>
-    <linearGradient id="bgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1a13"/><stop offset="1" stop-color="#0e0d0a"/></linearGradient>
-    <linearGradient id="goldS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d27a"/><stop offset="1" stop-color="#c79a2a"/></linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bgS)"/>
-  <g fill="none" stroke="url(#goldS)" stroke-linecap="round">
-    <path d="M24.5 27a10 10 0 0 1 15 0" stroke-width="3.2"/>
-    <path d="M19.5 22a17 17 0 0 1 25 0" stroke-width="3" opacity=".6"/>
-  </g>
-  <circle cx="32" cy="29.5" r="2.6" fill="url(#goldS)"/>
-  <path d="M31 35c-5-3.2-11-3.6-17-1.4v17.4c6-2 12-1.6 17 1.6Z" fill="url(#goldS)"/>
-  <path d="M33 35c5-3.2 11-3.6 17-1.4v17.4c-6-2-12-1.6-17 1.6Z" fill="url(#goldS)" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="#0e0d0a"/>
+  <path d="M22 17a14 14 0 0 1 20 0" fill="none" stroke="#e6c76a" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M13 26a4 4 0 0 1 4-4h9a6 6 0 0 1 6 6v21a8 8 0 0 0-7-3h-8a4 4 0 0 1-4-4V26z" fill="#d4af37" fill-opacity="0.22" stroke="#d4af37" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M51 26a4 4 0 0 0-4-4h-9a6 6 0 0 0-6 6v21a8 8 0 0 1 7-3h8a4 4 0 0 0 4-4V26z" fill="#d4af37" fill-opacity="0.22" stroke="#d4af37" stroke-width="3.2" stroke-linejoin="round"/>
 </svg>
