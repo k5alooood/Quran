@@ -8,7 +8,7 @@
 var STATIONS=[
   {id:'eg', name:'إذاعة القرآن الكريم القاهرة', cat:'رسمية', country:'🇪🇬', url:'https://stream.radiojar.com/8s5u5tpdtwzuv', bk:'https://n8.radiojar.com/8s5u5tpdtwzuv'},
   {id:'shj', name:'إذاعة القرآن الكريم الشارقة', cat:'رسمية', country:'🇦🇪', url:'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio', bk:'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8'},
-  {id:'sau', name:'إذاعة القرآن الكريم السعودية', cat:'رسمية', country:'🇸🇦', url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv'},
+  {id:'sau', name:'إذاعة القرآن الكريم السعودية', cat:'رسمية', country:'🇸🇦', url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://n8.radiojar.com/0tpy1h0kxtzuv'},
   {id:'ksa', name:'بث الحرم المكي', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/quran/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv'},
   {id:'ksa2', name:'بث الحرم المدني', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/sunnah/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv'},
   {id:'qa1', name:'إذاعة القرآن الكريم الدوحة', cat:'رسمية', country:'🇶🇦', url:'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8', bk:'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8'},
@@ -93,7 +93,8 @@ var AR='٠١٢٣٤٥٦٧٨٩';
 var audio=document.getElementById('audioEl');
 var hlsInst=null;
 var isPlaying=false,isLoading=false,muted=false,vol=80,theme='dark',themeMode='manual';
-var currentSt=null,retryCount=0,usingBk=false,wantPlaying=false,bgRetryTmr=null,bnavCtl=null;
+var currentSt=null,retryCount=0,usingBk=false,bkTier=0,wantPlaying=false,bgRetryTmr=null,bnavCtl=null;
+var playSessionId=0,activeStreamUrl='',streamStartMs=0,activeCandidates=[],candidateIdx=0;
 var retryTmr=null,stallTmr=null,silenceTmr=null,tbFlashTmr=null;
 var fadeTimer=null,statusTimer=null;
 var focusOn=false,ignSrc=false;
@@ -381,7 +382,7 @@ function syncStMore(){
   if(needs&&!stShowAll)EL.stList.setAttribute('data-capped','');else EL.stList.removeAttribute('data-capped');
   if(EL.stMore){
     EL.stMore.hidden=!needs;
-    EL.stMore.textContent=stShowAll?'عرض أقل':'عرض الكل ('+toAr(stTotal)+')';
+    EL.stMore.textContent=stShowAll?'عرض أقل':'عرض الكل ('+toAr(stTotal)+' إذاعة) ▾';
     EL.stMore.setAttribute('aria-expanded',stShowAll?'true':'false');
   }
 }
@@ -413,7 +414,10 @@ function playStation(st){
   var targetEl=EL.stList?EL.stList.querySelector('[data-id="'+st.id+'"]'):null;
   if(targetEl){targetEl.classList.add('active');targetEl.scrollIntoView({behavior:'smooth',block:'nearest'});}
   syncStCurrent();
-  currentSt=st;usingBk=false;retryCount=0;wantPlaying=true;clearBgRetry();
+  currentSt=st;usingBk=false;bkTier=0;retryCount=0;wantPlaying=true;clearBgRetry();
+  playSessionId++;var sid=playSessionId;
+  activeCandidates=window.FailoverEngine?window.FailoverEngine.rankCandidates(st):[st.url,st.bk].filter(Boolean);
+  candidateIdx=0;
   ls('qr_last',st.id);
   if(EL.npStation)EL.npStation.textContent=st.name;
   if(EL.npTitle)EL.npTitle.textContent=st.name;
@@ -421,9 +425,10 @@ function playStation(st){
   if(EL.npCard)EL.npCard.scrollIntoView({behavior:'smooth',block:'nearest'});
   updateMediaMeta(st);clearTmrs();ignSrc=true;
   var doSwitch=function(){
+    if(sid!==playSessionId)return;
     if(hlsInst){hlsInst.destroy();hlsInst=null;}
     audio.pause();audio.removeAttribute('src');audio.load();audio.volume=0;
-    loadUrl(st.url);
+    loadUrl(activeCandidates[0]||st.url,sid);
   };
   if(isPlaying)fadeAudio(0,400,doSwitch);else doSwitch();
 }
@@ -445,11 +450,15 @@ function ensureHlsLib(cb){
   s.onerror=function(){hlsScriptState='failed';window.__hlsLoadFailed=true;hlsWaiters.forEach(function(fn){fn();});hlsWaiters=[];};
   document.head.appendChild(s);
 }
-function loadUrl(url){
+function loadUrl(url,sid){
+  if(sid!=null&&sid!==playSessionId)return;
+  if(window.FailoverEngine&&!window.FailoverEngine.isSafeStreamUrl(url)){handleFail();return;}
+  activeStreamUrl=url;streamStartMs=Date.now();
   ignSrc=true;
   hlsNetworkRecoveries=0;hlsMediaRecoveries=0;
   if(url.indexOf('.m3u8')!==-1&&typeof Hls==='undefined'&&hlsScriptState!=='failed'){
-    ensureHlsLib(function(){loadUrl(url);});
+    var capturedSid=sid!=null?sid:playSessionId;
+    ensureHlsLib(function(){loadUrl(url,capturedSid);});
     return;
   }
   if(url.indexOf('.m3u8')!==-1&&typeof Hls!=='undefined'&&Hls.isSupported()){
@@ -483,7 +492,8 @@ function loadUrl(url){
 function bindAudio(){
   audio.addEventListener('play',function(){isLoading=true;render('loading');});
   audio.addEventListener('playing',function(){
-    isPlaying=true;isLoading=false;retryCount=0;usingBk=false;clearTmrs();clearBgRetry();
+    isPlaying=true;isLoading=false;retryCount=0;usingBk=false;bkTier=0;clearTmrs();clearBgRetry();
+    if(window.FailoverEngine&&activeStreamUrl)window.FailoverEngine.recordSuccess(activeStreamUrl,Date.now()-streamStartMs);
     render('playing');setStatus('ok',currentSt?'يُبث الآن: '+currentSt.name:'جارٍ البث');
     if(!muted)fadeAudio(vol/100,500,null);
   });
@@ -511,22 +521,37 @@ function scheduleBgRetry(){
 }
 function handleFail(){
   clearTmrs();
+  if(window.FailoverEngine&&activeStreamUrl)window.FailoverEngine.recordFailure(activeStreamUrl);
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){
+    isPlaying=false;isLoading=false;render('error');
+    setStatus('err','لا يوجد اتصال بالإنترنت',false);
+    return;
+  }
+  if(candidateIdx+1<activeCandidates.length){
+    candidateIdx++;usingBk=true;bkTier=candidateIdx;
+    setStatus('warn','جاري استعادة البث...');
+    if(hlsInst){hlsInst.destroy();hlsInst=null;}
+    audio.pause();audio.removeAttribute('src');audio.load();
+    loadUrl(activeCandidates[candidateIdx],playSessionId);return;
+  }
   if(!usingBk&&currentSt&&currentSt.bk&&currentSt.bk!==currentSt.url){
     usingBk=true;setStatus('warn','تبديل للخادم الاحتياطي...');
     if(hlsInst){hlsInst.destroy();hlsInst=null;}
     audio.pause();audio.removeAttribute('src');audio.load();
-    loadUrl(currentSt.bk);return;
+    loadUrl(currentSt.bk,playSessionId);return;
   }
   retryCount++;
   if(retryCount<=MAX_RETRY){
-    setStatus('warn','إعادة الاتصال... ('+retryCount+'/'+MAX_RETRY+')');
-    retryTmr=setTimeout(function(){if(!isPlaying)startAudio();},RETRY_DELAY);
+    var delay=window.FailoverEngine?window.FailoverEngine.nextRetryDelay(retryCount):RETRY_DELAY;
+    setStatus('warn','جاري إعادة الاتصال... ('+retryCount+'/'+MAX_RETRY+')');
+    var capturedSid=playSessionId;
+    retryTmr=setTimeout(function(){if(!isPlaying&&wantPlaying&&capturedSid===playSessionId)startAudio();},delay);
   } else {
     isPlaying=false;isLoading=false;render('error');
     if(window.__hlsLoadFailed&&typeof Hls==='undefined'){
       setStatus('err','تعذّر تحميل مكتبة البث — تحقق من اتصالك أو جرّب لاحقاً',false);
     } else if(wantPlaying){
-      setStatus('err','انقطع البث — جارِ إعادة المحاولة تلقائيًا كل 20 ثانية',false);
+      setStatus('err','الإذاعة غير متاحة مؤقتاً — جاري المحاولة تلقائيًا',false);
       scheduleBgRetry();
     } else {
       setStatus('err','تعذّر الاتصال — تحقق من الإنترنت',false);
@@ -534,10 +559,13 @@ function handleFail(){
   }
 }
 function manualRetry(){
-  if(!currentSt)return;retryCount=0;usingBk=false;
+  if(!currentSt)return;retryCount=0;usingBk=false;bkTier=0;
+  playSessionId++;
+  activeCandidates=window.FailoverEngine?window.FailoverEngine.rankCandidates(currentSt):[currentSt.url,currentSt.bk].filter(Boolean);
+  candidateIdx=0;
   if(hlsInst){hlsInst.destroy();hlsInst=null;}
   ignSrc=true;audio.pause();audio.removeAttribute('src');audio.load();
-  loadUrl(currentSt.url);
+  loadUrl(activeCandidates[0]||currentSt.url,playSessionId);
 }
 function clearTmrs(){clearTimeout(retryTmr);clearTimeout(stallTmr);clearTimeout(silenceTmr);retryTmr=stallTmr=silenceTmr=null;}
 function startAudio(){
@@ -549,7 +577,7 @@ function startAudio(){
   if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){isLoading=false;render('idle');}else handleFail();});
 }
 function stop(){
-  wantPlaying=false;clearBgRetry();
+  wantPlaying=false;playSessionId++;clearBgRetry();
   clearTmrs();isPlaying=false;isLoading=false;
   fadeAudio(0,400,function(){if(hlsInst){hlsInst.destroy();hlsInst=null;}audio.pause();if(!muted)audio.volume=vol/100;});
   render('idle');
@@ -1076,17 +1104,21 @@ document.addEventListener('DOMContentLoaded',function(){
    ثم qiblaUI.js بالترتيب (تبعية حقيقية)، تشغّل init() ثم open()، وبعدها تسيب
    المجال لمُستمِع النقر الداخلي في qiblaUI.js نفسه للضغطات التالية. */
 var qiblaBootstrapped=false;
+var qiblaLoading=false;
 function ensureQiblaLoaded(cb){
   if(qiblaBootstrapped){cb();return;}
-  qiblaBootstrapped=true;
+  if(qiblaLoading)return;
+  qiblaLoading=true;
   var s1=document.createElement('script');
   s1.src='js/qiblaService.js';
   s1.onload=function(){
     var s2=document.createElement('script');
     s2.src='js/qiblaUI.js';
-    s2.onload=cb;
+    s2.onload=function(){qiblaLoading=false;qiblaBootstrapped=true;cb();};
+    s2.onerror=function(){qiblaLoading=false;qiblaBootstrapped=false;s2.remove();};
     document.head.appendChild(s2);
   };
+  s1.onerror=function(){qiblaLoading=false;qiblaBootstrapped=false;s1.remove();};
   document.head.appendChild(s1);
 }
 document.addEventListener('click',function(e){
@@ -1097,8 +1129,29 @@ document.addEventListener('click',function(e){
   });
 });
 
+window.addEventListener('offline',function(){
+  clearTmrs();clearBgRetry();
+  if(isPlaying||isLoading){
+    isPlaying=false;isLoading=false;render('error');
+    setStatus('err','لا يوجد اتصال بالإنترنت',false);
+  }
+});
+window.addEventListener('online',function(){
+  if(wantPlaying&&!isPlaying&&currentSt){
+    setStatus('warn','جاري استعادة البث...');
+    manualRetry();
+  }
+});
+
 /* واجهة صغيرة مُعرَّضة للتحكم المتبادل مع قسم التلاوات (منع تشغيل مصدرين معًا) */
-window.QuranRadioAPI={stop:stop,isPlaying:function(){return isPlaying;}};
+window.QuranRadioAPI={
+  stop:stop,
+  isPlaying:function(){return isPlaying;},
+  getStations:function(){return STATIONS.slice();},
+  playById:function(id){var s=STATIONS.find(function(x){return x.id===id;});if(s)playStation(s);},
+  playExternal:function(st){if(st&&st.url)playStation(st);},
+  getHealthSnapshot:function(){return window.FailoverEngine?window.FailoverEngine.getHealthSnapshot():{};}
+};
 
 init();
 })();

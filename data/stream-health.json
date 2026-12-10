@@ -1,0 +1,762 @@
+{
+  "generated_at": "2026-12-10T21:07:59Z",
+  "summary": {
+    "verified_count": 60,
+    "failed_count": 15,
+    "unverified_discovered_count": 187,
+    "countries_researched": 65,
+    "countries_verified": 8
+  },
+  "streams": [
+    {
+      "id": "eg-quran-cairo",
+      "url": "https://stream.radiojar.com/8s5u5tpdtwzuv",
+      "https": true,
+      "http_status": 200,
+      "codec": null,
+      "latency_ms": 1023,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "sa-quran-radio-sba",
+      "url": "https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 429,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "kw-mp3islam-quran",
+      "url": "https://radio.mp3islam.com/listen/quran_radio/radio.mp3",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 1424,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ae-quran-sharjah-hls",
+      "url": "https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 274,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-abdulbasit",
+      "url": "https://radio.mp3islam.com/listen/abdulbasit/radio.mp3",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 571,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-minshawi",
+      "url": "https://radio.mp3islam.com/listen/minshawi/radio.mp3",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 199,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-sudais",
+      "url": "https://radio.mp3islam.com/listen/sudais/radio.mp3",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 1412,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-yasser",
+      "url": "https://qurango.net/radio/yasser_aldosari",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 724,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-mustafa",
+      "url": "https://qurango.net/radio/mustafa_ismail",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 782,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-alafasy",
+      "url": "https://qurango.net/radio/mishary_alafasi",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 786,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-ghamdi",
+      "url": "https://serverkw.quran-uni.com:8026/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 360,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-shatri",
+      "url": "https://radio.xecod.com/station/abubakr-shatri",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 976,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "rec-bukhatir",
+      "url": "https://radio.xecod.com/station/salah-bukhatir",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 828,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-qa-2",
+      "url": "https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 388,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-qa-3",
+      "url": "https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 499,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-6",
+      "url": "https://serverkw.quran-uni.com:8302/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 271,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-7",
+      "url": "https://serverkw.quran-uni.com:8304/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 250,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-8",
+      "url": "https://serverkw.quran-uni.com:8366/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 211,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-9",
+      "url": "https://serverkw.quran-uni.com:8246/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 208,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-10",
+      "url": "https://serverkw.quran-uni.com:8242/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 207,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-11",
+      "url": "https://serverkw.quran-uni.com:8092/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 189,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-12",
+      "url": "https://serverkw.quran-uni.com:8094/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 192,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-13",
+      "url": "https://serverkw.quran-uni.com:8098/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 192,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-14",
+      "url": "https://serverkw.quran-uni.com:8096/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 183,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-15",
+      "url": "https://serverkw.quran-uni.com:8244/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 198,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-18",
+      "url": "https://serverkw.quran-uni.com:8364/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 195,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-ma-20",
+      "url": "https://d3ctxlq1ktw2nl.cloudfront.net/production/2022-0-3/240607172-44100-2-afb2485b0c30e.mp3",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 77,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-bh-21",
+      "url": "https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8",
+      "https": true,
+      "http_status": 200,
+      "codec": "aac",
+      "latency_ms": 803,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-22",
+      "url": "https://serverkw.quran-uni.com:8254/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 210,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-23",
+      "url": "https://serverkw.quran-uni.com:8250/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 196,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-24",
+      "url": "https://serverkw.quran-uni.com:8248/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 183,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-lb-27",
+      "url": "https://streaming.radio.co/s596b42805/listen",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 1478,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-lb-28",
+      "url": "https://streams.radio.co/s8c9468a81/listen",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 1439,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-29",
+      "url": "https://serverkw.quran-uni.com:8298/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 197,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-30",
+      "url": "https://serverkw.quran-uni.com:8300/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 181,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-31",
+      "url": "https://serverkw.quran-uni.com:8292/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 192,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-32",
+      "url": "https://serverkw.quran-uni.com:8294/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 209,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-33",
+      "url": "https://serverkw.quran-uni.com:8296/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 207,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-34",
+      "url": "https://serverkw.quran-uni.com:8360/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 205,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-35",
+      "url": "https://serverkw.quran-uni.com:8252/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 199,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-36",
+      "url": "https://serverkw.quran-uni.com:8014/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 179,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-37",
+      "url": "https://serverkw.quran-uni.com:8018/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 188,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-38",
+      "url": "https://serverkw.quran-uni.com:8362/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 194,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-39",
+      "url": "https://serverkw.quran-uni.com:8344/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 206,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-40",
+      "url": "https://serverkw.quran-uni.com:8356/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 199,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-41",
+      "url": "https://serverkw.quran-uni.com:8346/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 194,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-42",
+      "url": "https://serverkw.quran-uni.com:8354/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 215,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-43",
+      "url": "https://serverkw.quran-uni.com:8352/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 216,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-44",
+      "url": "https://serverkw.quran-uni.com:8348/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 184,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-45",
+      "url": "https://serverkw.quran-uni.com:8340/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 183,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-46",
+      "url": "https://serverkw.quran-uni.com:8342/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 217,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-47",
+      "url": "https://serverkw.quran-uni.com:8350/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 331,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-48",
+      "url": "https://serverkw.quran-uni.com:8334/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 220,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-49",
+      "url": "https://serverkw.quran-uni.com:8336/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 204,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-50",
+      "url": "https://serverkw.quran-uni.com:8338/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 184,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-51",
+      "url": "https://serverkw.quran-uni.com:8322/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 198,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-kw-52",
+      "url": "https://serverkw.quran-uni.com:8368/;",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 201,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-eg-53",
+      "url": "https://radio.xecod.com/station/abubakr-shatri",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 638,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-eg-54",
+      "url": "https://radio.xecod.com/station/quran-cairo",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 620,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-eg-55",
+      "url": "https://radio.xecod.com/station/local-library",
+      "https": true,
+      "http_status": 200,
+      "codec": "mp3",
+      "latency_ms": 476,
+      "status": "verified",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "eg-quran-cairo-bk",
+      "url": "https://n8.radiojar.com/8s5u5tpdtwzuv",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 199,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "sa-quran-radio",
+      "url": "https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 1215,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "sa-quran-radio-rj",
+      "url": "https://stream.radiojar.com/0tpy1h0kxtzuv",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 754,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "jo-quran-radio",
+      "url": "https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 197,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ps-quran-nablus",
+      "url": "http://www.quran-radio.org:8002/",
+      "https": false,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 195,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ae-quran-sharjah-direct",
+      "url": "https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 42,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "dz-quran-radio",
+      "url": "https://webradio1.tda.dz:8001/Coran_64K.mp3",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 44,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-tr-1",
+      "url": "https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3c14192aa92.smil/playlist.m3u8",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 150,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-sa-4",
+      "url": "https://win.holol.com/live/quran/playlist.m3u8",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 7393,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-sa-5",
+      "url": "https://win.holol.com/live/sunnah/playlist.m3u8",
+      "https": true,
+      "http_status": null,
+      "codec": null,
+      "latency_ms": 7393,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-ly-16",
+      "url": "https://live.munir.ly/proxy/almunir/stream",
+      "https": true,
+      "http_status": null,
+      "codec": "mp3",
+      "latency_ms": 36,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-ly-17",
+      "url": "https://live.munir.ly/proxy/almunirtip/stream",
+      "https": true,
+      "http_status": null,
+      "codec": "mp3",
+      "latency_ms": 3,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-lb-19",
+      "url": "https://stream.zeno.fm/1fatuk10fkhvv",
+      "https": true,
+      "http_status": null,
+      "codec": "mp3",
+      "latency_ms": 7257,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-jo-25",
+      "url": "https://dc1.serverse.com/proxy/kjxwtpdt/stream",
+      "https": true,
+      "http_status": null,
+      "codec": "mp3",
+      "latency_ms": 43,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    },
+    {
+      "id": "ww-ir-26",
+      "url": "https://live.iranradio.ir:8000/live-en.mp3",
+      "https": true,
+      "http_status": null,
+      "codec": "ogg",
+      "latency_ms": 35,
+      "status": "failed",
+      "last_verified_at": "2026-12-10T21:07:59Z"
+    }
+  ]
+}

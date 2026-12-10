@@ -1,0 +1,121 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="eg-quran-cairo" group-title="national_quran_radio",إذاعة القرآن الكريم من القاهرة
+https://stream.radiojar.com/8s5u5tpdtwzuv
+#EXTINF:-1 tvg-id="sa-quran-radio-sba" group-title="national_quran_radio",إذاعة القرآن الكريم السعودية (احتياطي)
+https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8
+#EXTINF:-1 tvg-id="kw-mp3islam-quran" group-title="independent_quran_radio",إذاعة القرآن الكريم — MP3Islam
+https://radio.mp3islam.com/listen/quran_radio/radio.mp3
+#EXTINF:-1 tvg-id="ae-quran-sharjah-hls" group-title="national_quran_radio",إذاعة القرآن الكريم من الشارقة (HLS)
+https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8
+#EXTINF:-1 tvg-id="rec-abdulbasit" group-title="reciter_radio",عبد الباسط عبد الصمد
+https://radio.mp3islam.com/listen/abdulbasit/radio.mp3
+#EXTINF:-1 tvg-id="rec-minshawi" group-title="reciter_radio",محمد صديق المنشاوي
+https://radio.mp3islam.com/listen/minshawi/radio.mp3
+#EXTINF:-1 tvg-id="rec-sudais" group-title="reciter_radio",عبد الرحمن السديس
+https://radio.mp3islam.com/listen/sudais/radio.mp3
+#EXTINF:-1 tvg-id="rec-yasser" group-title="reciter_radio",ياسر الدوسري
+https://qurango.net/radio/yasser_aldosari
+#EXTINF:-1 tvg-id="rec-mustafa" group-title="reciter_radio",مصطفى إسماعيل
+https://qurango.net/radio/mustafa_ismail
+#EXTINF:-1 tvg-id="rec-alafasy" group-title="reciter_radio",مشاري راشد العفاسي
+https://qurango.net/radio/mishary_alafasi
+#EXTINF:-1 tvg-id="rec-ghamdi" group-title="reciter_radio",سعد الغامدي
+https://serverkw.quran-uni.com:8026/;
+#EXTINF:-1 tvg-id="rec-shatri" group-title="reciter_radio",أبو بكر الشاطري
+https://radio.xecod.com/station/abubakr-shatri
+#EXTINF:-1 tvg-id="rec-bukhatir" group-title="reciter_radio",صلاح بوخاطر
+https://radio.xecod.com/station/salah-bukhatir
+#EXTINF:-1 tvg-id="ww-qa-2" group-title="national_quran_radio",إذاعة القرآن الكريم الدوحة
+https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8
+#EXTINF:-1 tvg-id="ww-qa-3" group-title="national_quran_radio",إذاعة القرآن الكريم الدوحة ٢
+https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8
+#EXTINF:-1 tvg-id="ww-kw-6" group-title="community_quran_radio",40 Hadith Of An Nawawi
+https://serverkw.quran-uni.com:8302/;
+#EXTINF:-1 tvg-id="ww-kw-7" group-title="community_quran_radio",40 Hadith Of An Nawawi in English
+https://serverkw.quran-uni.com:8304/;
+#EXTINF:-1 tvg-id="ww-kw-8" group-title="community_quran_radio",Al-Adab Al-Mufrad
+https://serverkw.quran-uni.com:8366/;
+#EXTINF:-1 tvg-id="ww-kw-9" group-title="community_quran_radio",Al-Ameed fi Ilm al-Tajweed
+https://serverkw.quran-uni.com:8246/;
+#EXTINF:-1 tvg-id="ww-kw-10" group-title="community_quran_radio",Al-Mushaf Al-Mu`allim by Sheikh Muhammad Siddiq Al-Minshawi
+https://serverkw.quran-uni.com:8242/;
+#EXTINF:-1 tvg-id="ww-kw-11" group-title="community_quran_radio",Al-Mushaf Al-Muallim with English Translation
+https://serverkw.quran-uni.com:8092/;
+#EXTINF:-1 tvg-id="ww-kw-12" group-title="community_quran_radio",Al-Mushaf Al-Muallim with French Translation
+https://serverkw.quran-uni.com:8094/;
+#EXTINF:-1 tvg-id="ww-kw-13" group-title="community_quran_radio",Al-Mushaf Al-Muallim with Spanish Translation
+https://serverkw.quran-uni.com:8098/;
+#EXTINF:-1 tvg-id="ww-kw-14" group-title="community_quran_radio",Al-Mushaf Al-Muallim with Spanish Translation (Latin America)
+https://serverkw.quran-uni.com:8096/;
+#EXTINF:-1 tvg-id="ww-kw-15" group-title="community_quran_radio",Al-Tafseer al-Mawdui il-ayat al-Tawheed fi al-Quran
+https://serverkw.quran-uni.com:8244/;
+#EXTINF:-1 tvg-id="ww-kw-18" group-title="community_quran_radio",Ar-Raheeq Al-Makhtum
+https://serverkw.quran-uni.com:8364/;
+#EXTINF:-1 tvg-id="ww-ma-20" group-title="community_quran_radio",Aziz Mustaphi
+https://d3ctxlq1ktw2nl.cloudfront.net/production/2022-0-3/240607172-44100-2-afb2485b0c30e.mp3
+#EXTINF:-1 tvg-id="ww-bh-21" group-title="national_quran_radio",Bahrain 106.1 FM
+https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8
+#EXTINF:-1 tvg-id="ww-kw-22" group-title="community_quran_radio",Fatwas by Ibn `Uthaymin
+https://serverkw.quran-uni.com:8254/;
+#EXTINF:-1 tvg-id="ww-kw-23" group-title="community_quran_radio",Funun al-Afnan fi Ajaib Ulum al-Quran
+https://serverkw.quran-uni.com:8250/;
+#EXTINF:-1 tvg-id="ww-kw-24" group-title="community_quran_radio",Ghayat al-Mureed fi Ilm al-Tajweed
+https://serverkw.quran-uni.com:8248/;
+#EXTINF:-1 tvg-id="ww-lb-27" group-title="community_quran_radio",Irtiqaa Way Radio - Quran
+https://streaming.radio.co/s596b42805/listen
+#EXTINF:-1 tvg-id="ww-lb-28" group-title="community_quran_radio",Irtiqaa Way Radio 87.5 FM
+https://streams.radio.co/s8c9468a81/listen
+#EXTINF:-1 tvg-id="ww-kw-29" group-title="community_quran_radio",Jami` at-Tirmidhi 1 - 31
+https://serverkw.quran-uni.com:8298/;
+#EXTINF:-1 tvg-id="ww-kw-30" group-title="community_quran_radio",Jami` at-Tirmidhi 32 - 63
+https://serverkw.quran-uni.com:8300/;
+#EXTINF:-1 tvg-id="ww-kw-31" group-title="community_quran_radio",Jami` at-Tirmidhi in English 1 - 22
+https://serverkw.quran-uni.com:8292/;
+#EXTINF:-1 tvg-id="ww-kw-32" group-title="community_quran_radio",Jami` at-Tirmidhi in English 23 - 43
+https://serverkw.quran-uni.com:8294/;
+#EXTINF:-1 tvg-id="ww-kw-33" group-title="community_quran_radio",Jami` at-Tirmidhi in English 44 - 46
+https://serverkw.quran-uni.com:8296/;
+#EXTINF:-1 tvg-id="ww-kw-34" group-title="community_quran_radio",Lulu al-Maknun fi Seera al-Nabi
+https://serverkw.quran-uni.com:8360/;
+#EXTINF:-1 tvg-id="ww-kw-35" group-title="community_quran_radio",Mabahith fi Ulum al-Quran
+https://serverkw.quran-uni.com:8252/;
+#EXTINF:-1 tvg-id="ww-kw-36" group-title="community_quran_radio",Maher Muaiqly
+https://serverkw.quran-uni.com:8014/;
+#EXTINF:-1 tvg-id="ww-kw-37" group-title="community_quran_radio",Mahmoud Khalil Al-Hussary
+https://serverkw.quran-uni.com:8018/;
+#EXTINF:-1 tvg-id="ww-kw-38" group-title="community_quran_radio",Mukhtasar Sirat al-Rasul
+https://serverkw.quran-uni.com:8362/;
+#EXTINF:-1 tvg-id="ww-kw-39" group-title="community_quran_radio",Musnad Ahmad - Abu Said al-Khudri to Anas
+https://serverkw.quran-uni.com:8344/;
+#EXTINF:-1 tvg-id="ww-kw-40" group-title="community_quran_radio",Musnad Ahmad - Aisha to Women
+https://serverkw.quran-uni.com:8356/;
+#EXTINF:-1 tvg-id="ww-kw-41" group-title="community_quran_radio",Musnad Ahmad - Anas ibn Malik to Jabir
+https://serverkw.quran-uni.com:8346/;
+#EXTINF:-1 tvg-id="ww-kw-42" group-title="community_quran_radio",Musnad Ahmad - Ansar
+https://serverkw.quran-uni.com:8354/;
+#EXTINF:-1 tvg-id="ww-kw-43" group-title="community_quran_radio",Musnad Ahmad - Basrans to Ansar
+https://serverkw.quran-uni.com:8352/;
+#EXTINF:-1 tvg-id="ww-kw-44" group-title="community_quran_radio",Musnad Ahmad - Makkans to Syrians
+https://serverkw.quran-uni.com:8348/;
+#EXTINF:-1 tvg-id="ww-kw-45" group-title="community_quran_radio",Musnad Ahmad - Musnad Abu Hurairah 1
+https://serverkw.quran-uni.com:8340/;
+#EXTINF:-1 tvg-id="ww-kw-46" group-title="community_quran_radio",Musnad Ahmad - Musnad Abu Hurairah 2
+https://serverkw.quran-uni.com:8342/;
+#EXTINF:-1 tvg-id="ww-kw-47" group-title="community_quran_radio",Musnad Ahmad - Syrians to Kufans
+https://serverkw.quran-uni.com:8350/;
+#EXTINF:-1 tvg-id="ww-kw-48" group-title="community_quran_radio",Musnad Ahmad ibn Hanbal 1-23
+https://serverkw.quran-uni.com:8334/;
+#EXTINF:-1 tvg-id="ww-kw-49" group-title="community_quran_radio",Musnad Ahmad ibn Hanbal 24-27
+https://serverkw.quran-uni.com:8336/;
+#EXTINF:-1 tvg-id="ww-kw-50" group-title="community_quran_radio",Musnad Ahmad ibn Hanbal 28-31
+https://serverkw.quran-uni.com:8338/;
+#EXTINF:-1 tvg-id="ww-kw-51" group-title="community_quran_radio",Muwatta Imam Malik
+https://serverkw.quran-uni.com:8322/;
+#EXTINF:-1 tvg-id="ww-kw-52" group-title="community_quran_radio",Muwatta Malik in English
+https://serverkw.quran-uni.com:8368/;
+#EXTINF:-1 tvg-id="ww-eg-53" group-title="community_quran_radio",OmniRadio - Abu Bakr Al-Shatri (أبوبكر الشاطري)
+https://radio.xecod.com/station/abubakr-shatri
+#EXTINF:-1 tvg-id="ww-eg-54" group-title="community_quran_radio",OmniRadio - Holy Quran Radio Cairo (إذاعة القرآن الكريم (القاهرة))
+https://radio.xecod.com/station/quran-cairo
+#EXTINF:-1 tvg-id="ww-eg-55" group-title="community_quran_radio",OmniRadio - Islamic Audio Library (Uploads) (متنوع)
+https://radio.xecod.com/station/local-library

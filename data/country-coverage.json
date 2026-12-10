@@ -1,0 +1,655 @@
+[
+  {
+    "country_code": "SA",
+    "country_en": "Saudi Arabia",
+    "country_ar": "السعودية",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 5,
+    "station_ids": [
+      "sa-quran-radio-sba",
+      "rec-sudais",
+      "rec-yasser",
+      "rec-ghamdi",
+      "rec-shatri"
+    ]
+  },
+  {
+    "country_code": "AE",
+    "country_en": "United Arab Emirates",
+    "country_ar": "الإمارات",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 2,
+    "station_ids": [
+      "ae-quran-sharjah-hls",
+      "rec-bukhatir"
+    ]
+  },
+  {
+    "country_code": "EG",
+    "country_en": "Egypt",
+    "country_ar": "مصر",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 7,
+    "station_ids": [
+      "eg-quran-cairo",
+      "rec-abdulbasit",
+      "rec-minshawi",
+      "rec-mustafa",
+      "ww-eg-53",
+      "ww-eg-54",
+      "ww-eg-55"
+    ]
+  },
+  {
+    "country_code": "KW",
+    "country_en": "Kuwait",
+    "country_ar": "الكويت",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 40,
+    "station_ids": [
+      "kw-mp3islam-quran",
+      "rec-alafasy",
+      "ww-kw-6",
+      "ww-kw-7",
+      "ww-kw-8",
+      "ww-kw-9",
+      "ww-kw-10",
+      "ww-kw-11",
+      "ww-kw-12",
+      "ww-kw-13",
+      "ww-kw-14",
+      "ww-kw-15",
+      "ww-kw-18",
+      "ww-kw-22",
+      "ww-kw-23",
+      "ww-kw-24",
+      "ww-kw-29",
+      "ww-kw-30",
+      "ww-kw-31",
+      "ww-kw-32",
+      "ww-kw-33",
+      "ww-kw-34",
+      "ww-kw-35",
+      "ww-kw-36",
+      "ww-kw-37",
+      "ww-kw-38",
+      "ww-kw-39",
+      "ww-kw-40",
+      "ww-kw-41",
+      "ww-kw-42",
+      "ww-kw-43",
+      "ww-kw-44",
+      "ww-kw-45",
+      "ww-kw-46",
+      "ww-kw-47",
+      "ww-kw-48",
+      "ww-kw-49",
+      "ww-kw-50",
+      "ww-kw-51",
+      "ww-kw-52"
+    ]
+  },
+  {
+    "country_code": "QA",
+    "country_en": "Qatar",
+    "country_ar": "قطر",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 2,
+    "station_ids": [
+      "ww-qa-2",
+      "ww-qa-3"
+    ]
+  },
+  {
+    "country_code": "BH",
+    "country_en": "Bahrain",
+    "country_ar": "البحرين",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 1,
+    "station_ids": [
+      "ww-bh-21"
+    ]
+  },
+  {
+    "country_code": "OM",
+    "country_en": "Oman",
+    "country_ar": "عُمان",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "JO",
+    "country_en": "Jordan",
+    "country_ar": "الأردن",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "PS",
+    "country_en": "Palestine",
+    "country_ar": "فلسطين",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "LB",
+    "country_en": "Lebanon",
+    "country_ar": "لبنان",
+    "region": "Middle East",
+    "status": "VERIFIED",
+    "verified_station_count": 2,
+    "station_ids": [
+      "ww-lb-27",
+      "ww-lb-28"
+    ]
+  },
+  {
+    "country_code": "IQ",
+    "country_en": "Iraq",
+    "country_ar": "العراق",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "SY",
+    "country_en": "Syria",
+    "country_ar": "سوريا",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "YE",
+    "country_en": "Yemen",
+    "country_ar": "اليمن",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "TR",
+    "country_en": "Turkey",
+    "country_ar": "تركيا",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "IR",
+    "country_en": "Iran",
+    "country_ar": "إيران",
+    "region": "Middle East",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "DZ",
+    "country_en": "Algeria",
+    "country_ar": "الجزائر",
+    "region": "North Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "MA",
+    "country_en": "Morocco",
+    "country_ar": "المغرب",
+    "region": "North Africa",
+    "status": "VERIFIED",
+    "verified_station_count": 1,
+    "station_ids": [
+      "ww-ma-20"
+    ]
+  },
+  {
+    "country_code": "TN",
+    "country_en": "Tunisia",
+    "country_ar": "تونس",
+    "region": "North Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "LY",
+    "country_en": "Libya",
+    "country_ar": "ليبيا",
+    "region": "North Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "MR",
+    "country_en": "Mauritania",
+    "country_ar": "موريتانيا",
+    "region": "North Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "SD",
+    "country_en": "Sudan",
+    "country_ar": "السودان",
+    "region": "North Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "ZA",
+    "country_en": "South Africa",
+    "country_ar": "جنوب أفريقيا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "SN",
+    "country_en": "Senegal",
+    "country_ar": "السنغال",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "NG",
+    "country_en": "Nigeria",
+    "country_ar": "نيجيريا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "SO",
+    "country_en": "Somalia",
+    "country_ar": "الصومال",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "KE",
+    "country_en": "Kenya",
+    "country_ar": "كينيا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "TZ",
+    "country_en": "Tanzania",
+    "country_ar": "تنزانيا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "ET",
+    "country_en": "Ethiopia",
+    "country_ar": "إثيوبيا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "TD",
+    "country_en": "Chad",
+    "country_ar": "تشاد",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "ML",
+    "country_en": "Mali",
+    "country_ar": "مالي",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "NE",
+    "country_en": "Niger",
+    "country_ar": "النيجر",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "GH",
+    "country_en": "Ghana",
+    "country_ar": "غانا",
+    "region": "Sub-Saharan Africa",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "PK",
+    "country_en": "Pakistan",
+    "country_ar": "باكستان",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "IN",
+    "country_en": "India",
+    "country_ar": "الهند",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "BD",
+    "country_en": "Bangladesh",
+    "country_ar": "بنغلاديش",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "ID",
+    "country_en": "Indonesia",
+    "country_ar": "إندونيسيا",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "MY",
+    "country_en": "Malaysia",
+    "country_ar": "ماليزيا",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "BN",
+    "country_en": "Brunei",
+    "country_ar": "بروناي",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "MV",
+    "country_en": "Maldives",
+    "country_ar": "المالديف",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "AF",
+    "country_en": "Afghanistan",
+    "country_ar": "أفغانستان",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "LK",
+    "country_en": "Sri Lanka",
+    "country_ar": "سريلانكا",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "TH",
+    "country_en": "Thailand",
+    "country_ar": "تايلاند",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "PH",
+    "country_en": "Philippines",
+    "country_ar": "الفلبين",
+    "region": "Asia",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "GB",
+    "country_en": "United Kingdom",
+    "country_ar": "المملكة المتحدة",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "FR",
+    "country_en": "France",
+    "country_ar": "فرنسا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "DE",
+    "country_en": "Germany",
+    "country_ar": "ألمانيا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "NL",
+    "country_en": "Netherlands",
+    "country_ar": "هولندا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "BE",
+    "country_en": "Belgium",
+    "country_ar": "بلجيكا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "SE",
+    "country_en": "Sweden",
+    "country_ar": "السويد",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "NO",
+    "country_en": "Norway",
+    "country_ar": "النرويج",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "DK",
+    "country_en": "Denmark",
+    "country_ar": "الدنمارك",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "AT",
+    "country_en": "Austria",
+    "country_ar": "النمسا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "CH",
+    "country_en": "Switzerland",
+    "country_ar": "سويسرا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "ES",
+    "country_en": "Spain",
+    "country_ar": "إسبانيا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "IT",
+    "country_en": "Italy",
+    "country_ar": "إيطاليا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "BA",
+    "country_en": "Bosnia and Herzegovina",
+    "country_ar": "البوسنة والهرسك",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "AL",
+    "country_en": "Albania",
+    "country_ar": "ألبانيا",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "XK",
+    "country_en": "Kosovo",
+    "country_ar": "كوسوفو",
+    "region": "Europe",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "US",
+    "country_en": "United States",
+    "country_ar": "الولايات المتحدة",
+    "region": "Americas",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "CA",
+    "country_en": "Canada",
+    "country_ar": "كندا",
+    "region": "Americas",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "BR",
+    "country_en": "Brazil",
+    "country_ar": "البرازيل",
+    "region": "Americas",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "AR",
+    "country_en": "Argentina",
+    "country_ar": "الأرجنتين",
+    "region": "Americas",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "MX",
+    "country_en": "Mexico",
+    "country_ar": "المكسيك",
+    "region": "Americas",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "AU",
+    "country_en": "Australia",
+    "country_ar": "أستراليا",
+    "region": "Oceania",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  },
+  {
+    "country_code": "NZ",
+    "country_en": "New Zealand",
+    "country_ar": "نيوزيلندا",
+    "region": "Oceania",
+    "status": "NO_VERIFIED_STATION_FOUND",
+    "verified_station_count": 0,
+    "station_ids": []
+  }
+]

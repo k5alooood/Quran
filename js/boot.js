@@ -2,10 +2,15 @@
    كي تعمل سياسة CSP بـ script-src 'self' بلا 'unsafe-inline'. يُحمَّل متزامنًا أول <head> وهو صغير جدًا
    (لتفادي وميض الثيم الخاطئ قبل أول رسم). */
 (function(){
-  /* (1) الثيم المحفوظ قبل أول رسم — نفس منطق السكربت المضمّن القديم تمامًا */
+  /* (1) الثيم المحفوظ قبل أول رسم — يدعم الوضع اليدوي والنظام كما في التطبيق */
   try {
+    var mode = localStorage.getItem('qr_theme_mode');
     var saved = localStorage.getItem('qr_theme');
-    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    var manual = (mode === 'manual') || (mode !== 'system' && saved);
+    var theme = manual && (saved === 'light' || saved === 'dark')
+      ? saved
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
   } catch (_) {}
 
   /* (2) فشل تحميل vendor/adhan: أحداث error لا تطفو، فنلتقطها في مرحلة الـcapture على window */

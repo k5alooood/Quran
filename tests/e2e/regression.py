@@ -1,10 +1,10 @@
-import os
-import subprocess, time, json, re
+﻿import os
+import subprocess, sys, time, json, re
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PORT = '8790'
-srv = subprocess.Popen(['python3', '-m', 'http.server', PORT], cwd=ROOT,
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', PORT], cwd=ROOT,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:%s/' % PORT

@@ -110,6 +110,7 @@
 
 <!-- v25: ملف CSS واحد مدمج بدل 4 ملفات منفصلة (نفس ترتيب الـ cascade الأصلي، بدون أي تغيير بصري) -->
 <link rel="stylesheet" href="css/styles.min.css"/>
+<link rel="stylesheet" href="css/enhancements.css"/>
 <script src="js/pwa-install.js" defer></script>
 </head>
 <body>
@@ -194,6 +195,9 @@
       <span>القرآن الكريم مباشر</span>
     </div>
     <nav class="hdr-acts" aria-label="أدوات التطبيق">
+      <button class="ibtn" id="quickSearchBtn" type="button" aria-label="بحث سريع في الإذاعات والقرآن" title="بحث سريع (/)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
       <button class="ibtn" id="dThemeBtn" type="button" aria-label="تبديل المظهر" title="تبديل المظهر" aria-pressed="false">
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -735,6 +739,7 @@
 <!-- App JS: بدون defer — مثل v6 تماماً -->
 <script src="js/dialog-a11y.js" defer></script>
 <script src="js/safe-dom.js" defer></script>
+<script src="js/failoverEngine.js" defer></script>
 <script src="js/app.js" defer></script>
 
 <!-- Prayer scripts: بعد app.js -->
@@ -748,6 +753,21 @@
 <script src="js/ui-enhancements.js" defer></script>
 <script src="js/recitationService.js" defer></script>
 <script src="js/recitationUI.js" defer></script>
+<script src="js/quick-search.js" defer></script>
+
+<!-- نافذة البحث السريع الموحدة -->
+<div class="qs-overlay hidden" id="quickSearchModal" role="dialog" aria-hidden="true" aria-label="بحث سريع في الإذاعات والقرآن">
+  <div class="qs-dialog">
+    <div class="qs-head">
+      <div class="qs-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="qsInput" class="qs-input" placeholder="ابحث عن إذاعة أو سورة من القرآن..." aria-label="بحث سريع" autocomplete="off"/>
+      </div>
+      <button type="button" class="qs-close" id="qsClose" aria-label="إغلاق البحث السريع">✕</button>
+    </div>
+    <div class="qs-results" id="qsResults" role="region" aria-live="polite"></div>
+  </div>
+</div>
 
 
 <!-- PWA Install Assistant -->

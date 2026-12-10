@@ -1,9 +1,9 @@
-import os
-import subprocess, time, json, sys
+﻿import os
+import subprocess, sys, time, json, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8797'], cwd=ROOT,
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8797'], cwd=ROOT,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8797/index.html'

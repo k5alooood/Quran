@@ -1,3 +1,4 @@
+﻿import sys
 """اختبار تدفق تحديث Service Worker على نسخة مؤقتة من المشروع (لا يعدّل الملفات الأصلية):
 نشر نسخة جديدة من sw.js ← يظهر toast ← لا إعادة تحميل تلقائية ← زر «حدّث الآن» ← تفعيل النسخة الجديدة.
 تشغيل:  python3 tests/e2e/sw_update.py"""
@@ -7,7 +8,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 tmp = tempfile.mkdtemp(prefix='swtest_')
 shutil.copytree(ROOT, tmp, dirs_exist_ok=True, ignore=shutil.ignore_patterns('tests', '.git'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8811'], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8811'], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8811/index.html'
 res = []

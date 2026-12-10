@@ -82,8 +82,8 @@ const LocationService = (() => {
        أول محاولة لتالت واحدة، وقدّمت ipwho.is (بلا حد معروف بنفس الصرامة) كأول
        محاولة بدلًا منه. */
     const endpoints = [
-      { url: 'https://ipwho.is/',      map: d => ({ lat: d.latitude, lon: d.longitude, city: d.city, country: d.country, cc: d.country_code, tz: d.timezone }) },
-      { url: 'https://ip-api.com/json/?fields=status,country,countryCode,city,lat,lon,timezone', map: d => ({ lat: d.lat, lon: d.lon, city: d.city, country: d.country, cc: d.countryCode, tz: d.timezone }) },
+      { url: 'https://ipwho.is/',      map: d => ({ lat: d.latitude, lon: d.longitude, city: d.city, country: d.country, cc: d.country_code, tz: (d.timezone && typeof d.timezone === 'object') ? d.timezone.id : d.timezone }) },
+      { url: 'https://get.geojs.io/v1/ip/geo.json', map: d => ({ lat: d.latitude, lon: d.longitude, city: d.city, country: d.country, cc: d.country_code, tz: d.timezone }) },
       { url: 'https://ipapi.co/json/', map: d => ({ lat: d.latitude, lon: d.longitude, city: d.city, country: d.country_name, cc: d.country_code, tz: d.timezone }) },
     ];
     for (const ep of endpoints) {

@@ -18,20 +18,35 @@ if('serviceWorker' in navigator){
      لو لأ (يعني ده أول تفعيل)، نتجاهل أول controllerchange ونعتبره خط الأساس بدل
      إعادة تحميل، وأي controllerchange بعد كده فعلاً تحديث حقيقي فيستأهل reload(). */
   var hadController = !!navigator.serviceWorker.controller;
+  var waitingWorker = null;
+  function isAnyAudioPlaying(){
+    var radioOn = window.QuranRadioAPI && window.QuranRadioAPI.isPlaying && window.QuranRadioAPI.isPlaying();
+    var reciteOn = window.RecitationUI && window.RecitationUI.isPlaying && window.RecitationUI.isPlaying();
+    return !!(radioOn || reciteOn);
+  }
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
-      /* v5.4 PageSpeed review: reg.update() بيرجّع Promise منفصل عن سلسلة register()
-         نفسها — لو فشل فحص التحديث (شبكة بطيئة، Throttling، إلخ) كان بيطلع كخطأ غير
-         مُعالَج في الـconsole مباشرة (unhandled rejection)، وده بالظبط اللي رصدته
-         PageSpeed Insights: "Failed to update a ServiceWorker... unknown error".
-         الإصلاح: .catch() صامت هنا فقط — فشل فحص تحديث خلفي عابر مش خطأ حقيقي يستحق
-         تسجيله، وأصلاً reg.update() نفسها استدعاء fire-and-forget من الأساس. */
       reg.update().catch(function(){});
+      if(reg.waiting&&navigator.serviceWorker.controller){
+        waitingWorker=reg.waiting;
+        showPWAUpdateToast(reg.waiting);
+      }
       reg.addEventListener('updatefound',function(){
         var w=reg.installing;
         w.addEventListener('statechange',function(){
-          if(w.state==='installed'&&navigator.serviceWorker.controller)showPWAUpdateToast(w);
+          if(w.state==='installed'&&navigator.serviceWorker.controller){
+            waitingWorker=w;
+            showPWAUpdateToast(w);
+          }
         });
+      });
+      setInterval(function(){reg.update().catch(function(){});},30*60*1000);
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible'){
+          reg.update().catch(function(){});
+        } else if(document.visibilityState==='hidden'&&waitingWorker&&!isAnyAudioPlaying()){
+          waitingWorker.postMessage({type:'SKIP_WAITING'});
+        }
       });
     }).catch(function(){});
   });

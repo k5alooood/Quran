@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'"/>
 <title>غير متصل — القرآن الكريم مباشر</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -16,9 +17,7 @@ h1{font-family:'Amiri','Georgia',serif;font-size:1.5rem;color:var(--gold);margin
 p{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:24px}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 28px;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--btn-text);font-weight:700;text-decoration:none;font-size:1rem}
 </style>
-<script>
-(function(){try{var m=localStorage.getItem('qr_theme_mode'),t=localStorage.getItem('qr_theme');var manual=(m==='manual')||(m!=='system'&&t);var v=manual&&(t==='light'||t==='dark')?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',v);}catch(e){}})(); /* نفس منطق التطبيق: يدوي ← المحفوظ، وإلا ← نظام الجهاز */
-</script>
+<script src="js/boot.js"></script>
 </head>
 <body>
 <div class="card">

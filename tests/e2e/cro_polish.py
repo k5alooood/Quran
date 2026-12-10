@@ -1,3 +1,4 @@
+﻿import sys
 """اختبارات v5.5.0 (تدقيق التصميم/التحويل): هرمية الأحجام، النداء الثانوي وسطر الثقة، بطاقة الصلاة القادمة،
 أهداف اللمس 44px (محاكاة لمس)، حدّ النصوص، حالة «آخر استماع»، ترتيب القائمة، وحدة 360×740.
 تشغيل:  python3 tests/e2e/cro_polish.py   — Chromium + API مُحاكى."""
@@ -5,7 +6,7 @@ import json, os, re, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8898'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8898'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8898/index.html'
 LOC = {"ts": int(time.time() * 1000), "data": {"lat": 25.2, "lon": 55.3, "city": "دبي", "country": "الإمارات العربية المتحدة", "countryCode": "AE", "timezone": "Asia/Dubai", "src": "ip"}}

@@ -1,3 +1,4 @@
+﻿import sys
 """اختبارات التغييرات المعتمدة (5.4.0): الحوارات، دلالات البطاقات، زر «استمع الآن»،
 سياسة الأرقام (عربية هندية)، التابلت، aria-valuetext، الحالات الفارغة.
 تشغيل:  python3 tests/e2e/phase_ab.py   — كل شيء Chromium + API مُحاكى."""
@@ -5,7 +6,7 @@ import json, os, re, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8870'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8870'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8870/index.html'
 RIW = {"riwayat": [{"id": 1, "name": "حفص عن عاصم"}]}

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  unit-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: JS syntax check
+        run: |
+          for f in js/*.js sw.js tools/*.js; do
+            node --check "$f"
+          done
+      - name: Validate manifest.json
+        run: python3 -c "import json; json.load(open('manifest.json', encoding='utf-8'))"
+      - name: Run Node unit tests
+        run: |
+          for t in js/__tests__/*.test.js tests/unit/*.test.js; do
+            node "$t"
+          done

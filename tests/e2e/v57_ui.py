@@ -1,10 +1,11 @@
+﻿import sys
 """اختبارات v5.7.0: هيرو مضغوط، ٥ تبويبات (الصلاة ثم أذكار)، مجموعة الأذكار والسبحة، ورقة القائمة السفلية، شريط «آخر تلاوة»، صفحة الأوفلاين.
 تشغيل:  python3 tests/e2e/v57_ui.py"""
 import json, os, re, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8899'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8899'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8899/index.html'
 LOC = {"ts": int(time.time() * 1000), "data": {"lat": 25.2, "lon": 55.3, "city": "دبي", "country": "الإمارات العربية المتحدة", "countryCode": "AE", "timezone": "Asia/Dubai", "src": "ip"}}

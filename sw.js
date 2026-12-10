@@ -37,8 +37,8 @@
    shortcut work from r27-r29 is retained, only repositioned to fit the new column
    math. Sub-1024px mobile CSS is untouched — confirmed identical byte-length base
    before/after. Cache buster bump only — same caching strategy throughout.) */
-const CACHE_S = 'quran-static-v14-r3';
-const CACHE_P = 'quran-pages-v14-r3';
+const CACHE_S = 'quran-static-v15-r0';
+const CACHE_P = 'quran-pages-v15-r0';
 
 const PRECACHE = [
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png',
@@ -55,19 +55,20 @@ const PRECACHE = [
 const PAGES = ['./', './index.html', './manifest.json', './offline.html'];
 
 const ASSETS = [
-  './css/styles.min.css',
-  './js/boot.js', './js/sw-register.js', './js/safe-dom.js',
-  './js/app.js', './js/locationService.js', './js/qiblaService.js', './js/qiblaUI.js',
+  './css/styles.min.css', './css/enhancements.css',
+  './js/boot.js', './js/sw-register.js', './js/dialog-a11y.js', './js/safe-dom.js',
+  './js/failoverEngine.js', './js/app.js', './js/locationService.js', './js/qiblaService.js', './js/qiblaUI.js',
   './js/prayerService.js', './js/ui.js',
   './js/ui-enhancements.js', './js/pwa-install.js',
-  './js/recitationService.js', './js/recitationUI.js',
+  './js/recitationService.js', './js/recitationUI.js', './js/quick-search.js',
+  './data/worldwide-quran-radio.json',
   './vendor/adhan.umd.min.js'
 ];
 
 const BYPASS = [
   'radiojar.com', 'qurango.net', 'holol.com', 'itworkscdn.net', 'kwikmotion.com',
   'jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com',
-  'ipapi.co', 'ipwho.is', 'ip-api.com', 'nominatim.openstreetmap.org',
+  'ipapi.co', 'ipwho.is', 'get.geojs.io', 'nominatim.openstreetmap.org',
   'api.aladhan.com', 'mp3quran.net'
 ];
 
@@ -83,16 +84,18 @@ function bypass(url) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE_S).then((cache) =>
-      cache.addAll(PRECACHE).catch(() => {})
-    ),
     caches.open(CACHE_S).then((cache) => Promise.all(
-      ASSETS.map((url) => fetch(url).then((res) => {
+      PRECACHE.map((url) => fetch(url, { cache: 'no-cache' }).then((res) => {
+        if (res.ok) return cache.put(url, res);
+      }).catch(() => {}))
+    )),
+    caches.open(CACHE_S).then((cache) => Promise.all(
+      ASSETS.map((url) => fetch(url, { cache: 'no-cache' }).then((res) => {
         if (res.ok) return cache.put(url, res);
       }).catch(() => {}))
     )),
     caches.open(CACHE_P).then((cache) => Promise.all(
-      PAGES.map((url) => fetch(url).then((res) => {
+      PAGES.map((url) => fetch(url, { cache: 'no-cache' }).then((res) => {
         if (res.ok) return cache.put(url, res);
       }).catch(() => {}))
     ))

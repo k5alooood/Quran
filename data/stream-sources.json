@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Seed Stations (User Provided)",
+    "count": 20
+  },
+  {
+    "name": "MP3Quran Arabic Radio API",
+    "url": "https://www.mp3quran.net/api/radio/radio_ar.json",
+    "count": 191
+  },
+  {
+    "name": "MP3Quran English Radio API",
+    "url": "https://www.mp3quran.net/api/radio/radio_en.json",
+    "count": 183
+  },
+  {
+    "name": "MP3Quran v3 Live TV",
+    "url": "https://www.mp3quran.net/api/v3/live-tv?language=ar",
+    "count": 2
+  },
+  {
+    "name": "Radio-Browser (tag=quran + byname=quran)",
+    "url": "https://all.api.radio-browser.info/",
+    "count": 256
+  }
+]

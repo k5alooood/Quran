@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+PROJECT_AUDIT/
+backups/
+data/*_raw.json
+data/radiobrowser_*.json
+.env
+*.log

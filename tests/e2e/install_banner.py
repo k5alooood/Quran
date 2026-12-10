@@ -1,3 +1,4 @@
+﻿import sys
 """بانر التثبيت بحسب النية (v5.5.0) — مؤقتات حقيقية (~70 ثانية):
   A) زيارة أولى بلا استماع: لا يظهر خلال 28 ثانية (كان يظهر عند 15ث).
   B) زيارة ثانية: يظهر بعد ≈8ث (عنصر تحكّم إيجابي).
@@ -8,7 +9,7 @@ import os, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8810'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8810'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8810/index.html'
 VISIBLE = """()=>{const e=document.querySelector('.pwa-install-prompt');if(!e)return false;const c=getComputedStyle(e);const r=e.getBoundingClientRect();return !e.hidden&&c.display!=='none'&&c.visibility!=='hidden'&&parseFloat(c.opacity)>0.5&&r.width>0&&r.bottom>0&&r.top<innerHeight}"""

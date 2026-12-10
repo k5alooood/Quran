@@ -1,3 +1,4 @@
+﻿import sys
 """اختبار احتواء التخطيط: (1) لا شيء داخل أي بطاقة يخرج من حدودها على أي عرض،
 (2) كل بطاقة لها حشو داخلي ≥10px وأيقونات عناوينها داخل الحشو،
 (3) أيقونة كل زر دائري/مربع (svg وحيد) في منتصفه (±1px).
@@ -6,7 +7,7 @@ import json, os, subprocess, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-srv = subprocess.Popen(['python3', '-m', 'http.server', '8890'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8890'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 B = 'http://127.0.0.1:8890/index.html'
 RIW = {"riwayat": [{"id": i, "name": n} for i, n in enumerate(["حفص عن عاصم", "ورش عن نافع", "قالون عن نافع", "قنبل عن ابن كثير", "السوسي عن أبي عمرو", "البزي عن ابن كثير", "الدوري عن الكسائي"], 1)]}
