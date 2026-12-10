@@ -75,13 +75,9 @@ const PrayerUI = (() => {
       return new Date().getDay() === 5;
     }
   };
-  const PRAYER_NAMES_EN = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
   const prayerLabel = p => {
     if (!p) return '';
-    const isEn = window.QuranI18n && window.QuranI18n.getLang() === 'en';
-    const isFri = p.key === 'dhuhr' && isFridayInTz(locationData && locationData.timezone);
-    if (isEn) return isFri ? "Jumu'ah" : (PRAYER_NAMES_EN[p.key] || p.nameAr);
-    return isFri ? 'الجمعة' : p.nameAr;
+    return (p.key === 'dhuhr' && isFridayInTz(locationData && locationData.timezone)) ? 'الجمعة' : p.nameAr;
   };
   const getCountryAr = cc => COUNTRY_AR[cc] || locationData?.country || cc || '';
 
@@ -266,7 +262,7 @@ const PrayerUI = (() => {
       </div>
       ${next ? `
       <div class="pt-next-wrap">
-        <div class="pt-next-label"><span class="pt-next-dot"></span>${(window.QuranI18n && window.QuranI18n.getLang() === 'en') ? 'Next Prayer' : 'الصلاة القادمة'}</div>
+        <div class="pt-next-label"><span class="pt-next-dot"></span>الصلاة القادمة</div>
         <div class="pt-next-name">${prayerLabel(next)}</div>
         <div class="pt-countdown" id="ptCountdown">${PrayerService.formatCountdownWords(next.ts - Date.now())}</div>
         <div class="pt-next-time">${next.timeStr}</div>
@@ -398,9 +394,8 @@ const PrayerUI = (() => {
         if (!el || !next) return;
         const count = PrayerService.formatCountdownWords(next.ts - Date.now());
         const lbl = prayerLabel(next);
-        const isEn = window.QuranI18n && window.QuranI18n.getLang() === 'en';
         $('homeNextName').textContent = lbl;
-        $('homeNextLabel').textContent = isFallback ? (isEn ? 'Next Prayer · Makkah' : 'الصلاة القادمة · مكة المكرمة') : (isEn ? 'Next Prayer' : 'الصلاة القادمة');
+        $('homeNextLabel').textContent = isFallback ? 'الصلاة القادمة · مكة المكرمة' : 'الصلاة القادمة';
         $('homeNextDate').textContent = dateCaption();
         $('homeNextCount').textContent = count;
         setAria(lbl, count, isFallback);
@@ -633,8 +628,6 @@ const PrayerUI = (() => {
       }
     }
   };
-
-  document.addEventListener('qr:langchange', () => init(false));
 
   return { init };
 })();

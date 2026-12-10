@@ -546,7 +546,15 @@ function handleFail(){
     var delay=window.FailoverEngine?window.FailoverEngine.nextRetryDelay(retryCount):RETRY_DELAY;
     setStatus('warn','جاري إعادة الاتصال... ('+retryCount+'/'+MAX_RETRY+')');
     var capturedSid=playSessionId;
-    retryTmr=setTimeout(function(){if(!isPlaying&&wantPlaying&&capturedSid===playSessionId)startAudio();},delay);
+    retryTmr=setTimeout(function(){
+      if(!isPlaying&&wantPlaying&&capturedSid===playSessionId&&currentSt){
+        var retryUrl=currentSt.url;
+        if(retryUrl.indexOf('stream.radiojar.com')!==-1){
+          retryUrl+=(retryUrl.indexOf('?')===-1?'?':'&')+'_='+Date.now();
+        }
+        loadUrl(retryUrl,capturedSid);
+      }
+    },delay);
   } else {
     isPlaying=false;isLoading=false;render('error');
     if(window.__hlsLoadFailed&&typeof Hls==='undefined'){

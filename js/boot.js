@@ -2,13 +2,8 @@
    كي تعمل سياسة CSP بـ script-src 'self' بلا 'unsafe-inline'. يُحمَّل متزامنًا أول <head> وهو صغير جدًا
    (لتفادي وميض الثيم الخاطئ قبل أول رسم). */
 (function(){
-  /* (1) الثيم واللغة المحفوظان قبل أول رسم */
+  /* (1) الثيم المحفوظ قبل أول رسم */
   try {
-    var lang = localStorage.getItem('qr_lang');
-    if (lang === 'en') {
-      document.documentElement.setAttribute('lang', 'en');
-      document.documentElement.setAttribute('dir', 'ltr');
-    }
     var mode = localStorage.getItem('qr_theme_mode');
     var saved = localStorage.getItem('qr_theme');
     var manual = (mode === 'manual') || (mode !== 'system' && saved);

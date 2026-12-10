@@ -81,20 +81,6 @@ try:
         has_api = pg.evaluate('typeof window.FailoverEngine?.rankCandidates === "function" && typeof window.QuranRadioAPI?.getHealthSnapshot === "function"')
         check('FailoverEngine & QuranRadioAPI health snapshot exposed', has_api)
 
-        # Language switcher (AR -> EN -> AR) in dropdown menu
-        pg.click('#menuBtn')
-        pg.wait_for_timeout(150)
-        pg.click('#langBtn')
-        pg.wait_for_timeout(200)
-        en_ok = pg.evaluate('document.documentElement.lang === "en" && document.documentElement.dir === "ltr" && document.querySelector(".logo span").textContent.includes("Quran Kareem Live")')
-        check('Dropdown language switcher toggles full English LTR mode', en_ok)
-        pg.click('#menuBtn')
-        pg.wait_for_timeout(150)
-        pg.click('#langBtn')
-        pg.wait_for_timeout(200)
-        ar_ok = pg.evaluate('document.documentElement.lang === "ar" && document.documentElement.dir === "rtl"')
-        check('Dropdown language switcher toggles back to Arabic RTL mode', ar_ok)
-
         # Friday -> Jumu'ah check (today is Friday 2026-12-11)
         is_fri = pg.evaluate('new Date().getDay() === 5')
         if is_fri:
