@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /tests/
+Disallow: /tools/
+Disallow: /docs/radio-infrastructure/
 
 Sitemap: https://qurankareem.live/sitemap.xml
