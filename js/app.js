@@ -9,8 +9,8 @@ var STATIONS=[
   {id:'eg', name:'إذاعة القرآن الكريم القاهرة', cat:'رسمية', country:'🇪🇬', url:'https://stream.radiojar.com/8s5u5tpdtwzuv', bk:'https://n8.radiojar.com/8s5u5tpdtwzuv'},
   {id:'shj', name:'إذاعة القرآن الكريم الشارقة', cat:'رسمية', country:'🇦🇪', url:'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio', bk:'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8'},
   {id:'sau', name:'إذاعة القرآن الكريم السعودية', cat:'رسمية', country:'🇸🇦', url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://n8.radiojar.com/0tpy1h0kxtzuv'},
-  {id:'ksa', name:'بث الحرم المكي', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/quran/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv'},
-  {id:'ksa2', name:'بث الحرم المدني', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/sunnah/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv'},
+  {id:'ksa', name:'بث الحرم المكي', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/quran/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
+  {id:'ksa2', name:'بث الحرم المدني', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/sunnah/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
   {id:'qa1', name:'إذاعة القرآن الكريم الدوحة', cat:'رسمية', country:'🇶🇦', url:'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8', bk:'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8'},
   {id:'qa2', name:'إذاعة القرآن الكريم الدوحة ٢', cat:'رسمية', country:'🇶🇦', url:'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8', bk:'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8'},
   {id:'tafs', name:'إذاعة التفسير', cat:'رسمية', country:'📚', url:'https://backup.qurango.net/radio/tafseer', bk:'https://qurango.net/radio/tafseer'},
@@ -463,7 +463,10 @@ function loadUrl(url,sid){
     return;
   }
   if(url.indexOf('.m3u8')!==-1&&typeof Hls!=='undefined'&&Hls.isSupported()){
-    hlsInst=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:90});
+    if(Hls.DefaultConfig){Hls.DefaultConfig.manifestLoadingTimeOut=6000;Hls.DefaultConfig.levelLoadingTimeOut=6000;}
+    hlsInst=url.indexOf('kwikmotion.com')!==-1
+      ?new Hls({enableWorker:false,lowLatencyMode:false,backBufferLength:90})
+      :new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:90});
     hlsInst.loadSource(url);hlsInst.attachMedia(audio);
     hlsInst.on(Hls.Events.MANIFEST_PARSED,function(){ignSrc=false;startAudio();});
     hlsInst.on(Hls.Events.FRAG_LOADED,function(){hlsNetworkRecoveries=0;hlsMediaRecoveries=0;});
@@ -474,7 +477,8 @@ function loadUrl(url,sid){
          الداخلية في hls.js نفسها، ثم تصعيد لنفس مسار handleFail() المستخدم لبقية الأخطاء
          (خادم احتياطي ثم إعادة محاولة تدريجية ثم توقف نهائي واضح للمستخدم). */
       if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
-        hlsNetworkRecoveries++;
+        if(data.details==='manifestLoadError'||data.details==='manifestLoadTimeOut'){hlsNetworkRecoveries=HLS_MAX_INLINE_RECOVERY+1;}
+        else{hlsNetworkRecoveries++;}
         if(hlsNetworkRecoveries<=HLS_MAX_INLINE_RECOVERY){hlsInst.startLoad();return;}
       } else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
         hlsMediaRecoveries++;
@@ -501,7 +505,7 @@ function bindAudio(){
   audio.addEventListener('pause',function(){if(ignSrc)return;isPlaying=false;isLoading=false;render('idle');});
   audio.addEventListener('waiting',function(){isLoading=true;render('loading');armStall();});
   audio.addEventListener('stalled',function(){if(isPlaying||isLoading){render('loading');armStall();}});
-  audio.addEventListener('error',function(){if(ignSrc)return;handleFail();});
+  audio.addEventListener('error',function(){if(ignSrc||hlsInst)return;handleFail();});
   audio.addEventListener('timeupdate',resetSilence);
 }
 
