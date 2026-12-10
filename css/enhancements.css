@@ -243,3 +243,14 @@ html[data-theme="light"] .qs-item {
     border-radius: 16px;
   }
 }
+
+/* 5. توافق iPhone / iOS Safari (منع التكبير التلقائي عند لمس خانات البحث وتسريع الاستجابة) */
+button, a, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@supports (-webkit-touch-callout: none) {
+  input[type="search"], input[type="text"], input[type="number"], select {
+    font-size: 16px !important;
+  }
+}

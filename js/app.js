@@ -182,6 +182,7 @@ function init(){
   if(isIOS){if(EL.vrow)EL.vrow.style.display='none';}
   else{if(EL.vslider){EL.vslider.style.setProperty('--val',vol+'%');drawVol();}}
   audio.setAttribute('playsinline','');
+  audio.setAttribute('playsinline','');
   audio.setAttribute('webkit-playsinline','');
 }
 

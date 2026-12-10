@@ -37,8 +37,8 @@
    shortcut work from r27-r29 is retained, only repositioned to fit the new column
    math. Sub-1024px mobile CSS is untouched — confirmed identical byte-length base
    before/after. Cache buster bump only — same caching strategy throughout.) */
-const CACHE_S = 'quran-static-v15-r3';
-const CACHE_P = 'quran-pages-v15-r3';
+const CACHE_S = 'quran-static-v15-r4';
+const CACHE_P = 'quran-pages-v15-r4';
 
 const PRECACHE = [
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png',
@@ -60,7 +60,7 @@ const ASSETS = [
   './js/failoverEngine.js', './js/app.js', './js/locationService.js', './js/qiblaService.js', './js/qiblaUI.js',
   './js/prayerService.js', './js/ui.js',
   './js/ui-enhancements.js', './js/pwa-install.js',
-  './js/recitationService.js', './js/recitationUI.js', './js/quick-search.js',
+  './js/recitationService.js', './js/recitationUI.js', './js/quick-search.js', './js/i18n.js',
   './data/worldwide-quran-radio.json',
   './vendor/adhan.umd.min.js'
 ];

@@ -68,6 +68,21 @@ const PrayerUI = (() => {
     JP:'اليابان', KR:'كوريا الجنوبية',AZ:'أذربيجان', IE:'أيرلندا',
   };
 
+  const isFridayInTz = tz => {
+    try {
+      return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz || undefined }).format(new Date()) === 'Fri';
+    } catch (_) {
+      return new Date().getDay() === 5;
+    }
+  };
+  const PRAYER_NAMES_EN = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+  const prayerLabel = p => {
+    if (!p) return '';
+    const isEn = window.QuranI18n && window.QuranI18n.getLang() === 'en';
+    const isFri = p.key === 'dhuhr' && isFridayInTz(locationData && locationData.timezone);
+    if (isEn) return isFri ? "Jumu'ah" : (PRAYER_NAMES_EN[p.key] || p.nameAr);
+    return isFri ? 'الجمعة' : p.nameAr;
+  };
   const getCountryAr = cc => COUNTRY_AR[cc] || locationData?.country || cc || '';
 
   /* v5.8: لا حاجة لدالة تهريب هنا — الحقول الخارجية تُدرَج بـ textContent عبر SafeDOM (انظر makePrayerCardHTML) */
@@ -251,8 +266,8 @@ const PrayerUI = (() => {
       </div>
       ${next ? `
       <div class="pt-next-wrap">
-        <div class="pt-next-label"><span class="pt-next-dot"></span>الصلاة القادمة</div>
-        <div class="pt-next-name">${next.nameAr}</div>
+        <div class="pt-next-label"><span class="pt-next-dot"></span>${(window.QuranI18n && window.QuranI18n.getLang() === 'en') ? 'Next Prayer' : 'الصلاة القادمة'}</div>
+        <div class="pt-next-name">${prayerLabel(next)}</div>
         <div class="pt-countdown" id="ptCountdown">${PrayerService.formatCountdownWords(next.ts - Date.now())}</div>
         <div class="pt-next-time">${next.timeStr}</div>
       </div>` : ''}
@@ -260,7 +275,7 @@ const PrayerUI = (() => {
         ${prayers.map(p => `
           <div class="pt-prayer-item${next && p.key===next.key?' pt-next-active':''}${p.key==='sunrise'?' pt-sunrise':''}${p.ts < Date.now() && !(next && p.key===next.key) ? ' pt-past' : ''}">
             <div class="pt-p-icon">${p.icon}</div>
-            <div class="pt-p-name">${p.nameAr}</div>
+            <div class="pt-p-name">${prayerLabel(p)}</div>
             <div class="pt-p-time">${p.timeStr}</div>
           </div>`).join('')}
       </div>`;
@@ -382,11 +397,13 @@ const PrayerUI = (() => {
         const el = $('homeNextPrayer');
         if (!el || !next) return;
         const count = PrayerService.formatCountdownWords(next.ts - Date.now());
-        $('homeNextName').textContent = next.nameAr;
-        $('homeNextLabel').textContent = isFallback ? 'الصلاة القادمة · مكة المكرمة' : 'الصلاة القادمة';
+        const lbl = prayerLabel(next);
+        const isEn = window.QuranI18n && window.QuranI18n.getLang() === 'en';
+        $('homeNextName').textContent = lbl;
+        $('homeNextLabel').textContent = isFallback ? (isEn ? 'Next Prayer · Makkah' : 'الصلاة القادمة · مكة المكرمة') : (isEn ? 'Next Prayer' : 'الصلاة القادمة');
         $('homeNextDate').textContent = dateCaption();
         $('homeNextCount').textContent = count;
-        setAria(next.nameAr, count, isFallback);
+        setAria(lbl, count, isFallback);
         el.dataset.fallback = isFallback ? '1' : '';
         el.hidden = false;
       },
@@ -396,7 +413,7 @@ const PrayerUI = (() => {
         const count = PrayerService.formatCountdownWords(ms);
         c.textContent = count;
         const el = $('homeNextPrayer');
-        if (el) setAria(next.nameAr, count, el.dataset.fallback === '1');
+        if (el) setAria(prayerLabel(next), count, el.dataset.fallback === '1');
       },
     };
   })();
@@ -424,7 +441,7 @@ const PrayerUI = (() => {
         /* إطلاق التنبيه مرة واحدة فقط */
         if (!notificationFired) {
           notificationFired = true;
-          playAdhanNotification(next.nameAr);
+          playAdhanNotification(prayerLabel(next));
         }
 
         /* إعادة حساب المواقيت للصلاة التالية */
@@ -616,6 +633,8 @@ const PrayerUI = (() => {
       }
     }
   };
+
+  document.addEventListener('qr:langchange', () => init(false));
 
   return { init };
 })();

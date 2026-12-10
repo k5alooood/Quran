@@ -81,7 +81,38 @@ try:
         has_api = pg.evaluate('typeof window.FailoverEngine?.rankCandidates === "function" && typeof window.QuranRadioAPI?.getHealthSnapshot === "function"')
         check('FailoverEngine & QuranRadioAPI health snapshot exposed', has_api)
 
+        # Language switcher (AR -> EN -> AR) in dropdown menu
+        pg.click('#menuBtn')
+        pg.wait_for_timeout(150)
+        pg.click('#langBtn')
+        pg.wait_for_timeout(200)
+        en_ok = pg.evaluate('document.documentElement.lang === "en" && document.documentElement.dir === "ltr" && document.querySelector(".logo span").textContent.includes("Quran Kareem Live")')
+        check('Dropdown language switcher toggles full English LTR mode', en_ok)
+        pg.click('#menuBtn')
+        pg.wait_for_timeout(150)
+        pg.click('#langBtn')
+        pg.wait_for_timeout(200)
+        ar_ok = pg.evaluate('document.documentElement.lang === "ar" && document.documentElement.dir === "rtl"')
+        check('Dropdown language switcher toggles back to Arabic RTL mode', ar_ok)
+
+        # Friday -> Jumu'ah check (today is Friday 2026-12-11)
+        is_fri = pg.evaluate('new Date().getDay() === 5')
+        if is_fri:
+            has_jumuah = pg.evaluate('[...document.querySelectorAll(".pt-p-name")].some(el => el.textContent.trim() === "الجمعة")')
+            check('Friday automatically converts Dhuhr to الجمعة', has_jumuah)
+
         ctx.close()
+        # iPhone touch simulation check
+        ictx = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        ictx.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+        ipg = ictx.new_page()
+        ierrs = []
+        ipg.on('pageerror', lambda e: ierrs.append(str(e)[:120]))
+        ipg.goto(BASE)
+        ipg.wait_for_timeout(1200)
+        ioverflow = ipg.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth')
+        check('iPhone touch viewport (390x844) renders cleanly with 0 errors & 0 overflow', not ioverflow and len(ierrs) == 0, f'overflow={ioverflow} errs={ierrs}')
+        ictx.close()
         browser.close()
 finally:
     srv.terminate()

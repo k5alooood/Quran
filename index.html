@@ -237,9 +237,10 @@
   <header class="hdr" role="banner">
     <div class="logo">
       <div class="logo-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M2 5.5C2 4.67 2.67 4 3.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3.5A1.5 1.5 0 0 1 2 16.5v-11z" fill="rgba(212,175,55,0.25)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/>
-          <path d="M22 5.5c0-.83-.67-1.5-1.5-1.5H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6.5a1.5 1.5 0 0 0 1.5-1.5v-11z" fill="rgba(212,175,55,0.25)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/>
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M22 17a14 14 0 0 1 20 0" stroke="var(--gold)" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M13 26a4 4 0 0 1 4-4h9a6 6 0 0 1 6 6v21a8 8 0 0 0-7-3h-8a4 4 0 0 1-4-4V26z" fill="rgba(212,175,55,0.22)" stroke="var(--gold)" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M51 26a4 4 0 0 0-4-4h-9a6 6 0 0 0-6 6v21a8 8 0 0 1 7-3h8a4 4 0 0 0 4-4V26z" fill="rgba(212,175,55,0.22)" stroke="var(--gold)" stroke-width="3.2" stroke-linejoin="round"/>
         </svg>
       </div>
       <span>القرآن الكريم مباشر</span>
@@ -269,6 +270,10 @@
             <span class="ami-txt" id="thbtnLabel">الوضع الفاتح</span>
           </button>
           <div class="app-menu-sep" role="separator" aria-hidden="true"></div>
+          <button class="app-menu-item" id="langBtn" role="menuitem" type="button">
+            <span class="ami-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            <span class="ami-txt" id="langBtnLabel">English</span>
+          </button>
           <button class="app-menu-item" id="sharebtn" role="menuitem" type="button">
             <span class="ami-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
             <span class="ami-txt">مشاركة التطبيق</span>
@@ -294,7 +299,7 @@
        DOM/behavior below is completely unchanged. -->
   <nav class="dnav" id="dnav" aria-label="التنقل الرئيسية (سطح المكتب)">
     <div class="dnav-brand" aria-hidden="true">
-      <div class="logo-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M2 5.5C2 4.67 2.67 4 3.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3.5A1.5 1.5 0 0 1 2 16.5v-11z" fill="rgba(212,175,55,0.25)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 5.5c0-.83-.67-1.5-1.5-1.5H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6.5a1.5 1.5 0 0 0 1.5-1.5v-11z" fill="rgba(212,175,55,0.25)" stroke="var(--gold)" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+      <div class="logo-ic"><svg viewBox="0 0 64 64" fill="none"><path d="M22 17a14 14 0 0 1 20 0" stroke="var(--gold)" stroke-width="3.6" stroke-linecap="round"/><path d="M13 26a4 4 0 0 1 4-4h9a6 6 0 0 1 6 6v21a8 8 0 0 0-7-3h-8a4 4 0 0 1-4-4V26z" fill="rgba(212,175,55,0.22)" stroke="var(--gold)" stroke-width="3.2" stroke-linejoin="round"/><path d="M51 26a4 4 0 0 0-4-4h-9a6 6 0 0 0-6 6v21a8 8 0 0 1 7-3h8a4 4 0 0 0 4-4V26z" fill="rgba(212,175,55,0.22)" stroke="var(--gold)" stroke-width="3.2" stroke-linejoin="round"/></svg></div>
       <span>القرآن الكريم مباشر</span>
     </div>
     <a href="#npCard" class="bnav-item dnav-item active" data-target="npCard" aria-current="page" title="الرئيسية">
@@ -804,6 +809,7 @@
 <script src="js/recitationService.js" defer></script>
 <script src="js/recitationUI.js" defer></script>
 <script src="js/quick-search.js" defer></script>
+<script src="js/i18n.js" defer></script>
 
 <!-- نافذة البحث السريع الموحدة -->
 <div class="qs-overlay hidden" id="quickSearchModal" role="dialog" aria-hidden="true" aria-label="بحث سريع في الإذاعات والقرآن">
