@@ -52,22 +52,22 @@ blk = app[app.index('var STATIONS'):app.index('];', app.index('var STATIONS'))]
 sts = re.findall(r"\{id:'([^']+)',\s*name:'([^']+)'.*?url:'([^']+)'.*?bk:'([^']*)'", blk, re.S)
 ids = [s[0] for s in sts]
 N = len(sts)
-check('stations: 40 entries (8 radios + 32 reciters), unique ids', N == 40 and len(set(ids)) == N, (N, len(set(ids))))
-check('stations: order starts Cairo, Sharjah, Abu Dhabi, Zayed, Saudi (then the other radios) with short names', ids[:5] == ['eg', 'shj', 'ad', 'zayed', 'sau'] and [s[1] for s in sts[:2]] == ['إذاعة القرآن الكريم القاهرة', 'إذاعة القرآن الكريم الشارقة'], [s[:2] for s in sts[:5]])
-check('stations: the 8 radios come first (before every reciter) and their names carry no "من"', ids[:8] == ['eg', 'shj', 'ad', 'zayed', 'sau', 'ksa', 'tafs', 'ruq'] and all(' من ' not in s[1] for s in sts[:8]), [s[1] for s in sts[:8]])
+check('stations: 38 entries (6 radios + 32 reciters), unique ids', N == 38 and len(set(ids)) == N, (N, len(set(ids))))
+check('stations: order starts Cairo, Sharjah, Abu Dhabi, Saudi (then the other radios) with short names', ids[:4] == ['eg', 'shj', 'ad', 'sau'] and [s[1] for s in sts[:2]] == ['إذاعة القرآن الكريم القاهرة', 'إذاعة القرآن الكريم الشارقة'], [s[:2] for s in sts[:4]])
+check('stations: the 6 radios come first (before every reciter) and their names carry no "من"', ids[:6] == ['eg', 'shj', 'ad', 'sau', 'tafs', 'ruq'] and all(' من ' not in s[1] for s in sts[:6]), [s[1] for s in sts[:6]])
 check('stations: every display name is short (<= 30 characters)', all(len(s[1]) <= 30 for s in sts), [(s[0], len(s[1])) for s in sts if len(s[1]) > 30])
 check('stations: every url and backup is https and well-formed', all(re.match(r'^https://[A-Za-z0-9.\-]+/\S+$', s[2]) and re.match(r'^https://[A-Za-z0-9.\-]+/\S+$', s[3]) for s in sts), [s[0] for s in sts if not (s[2].startswith('https://') and s[3].startswith('https://'))])
 check('stations: every station has a backup different from its primary', all(s[3] and s[3] != s[2] for s in sts), [s[0] for s in sts if s[3] == s[2]])
 hls = sorted(s[0] for s in sts if '.m3u8' in s[2])
-check('stations: HLS primaries are exactly ad, ksa, sau (everything else is a direct stream)', hls == ['ad', 'ksa', 'sau'], hls)
-check('stations: sau/ksa (HLS) fall back to a DIRECT stream', all('.m3u8' not in s[3] for s in sts if s[0] in ('sau', 'ksa')), [s[0] for s in sts if s[0] in ('sau', 'ksa') and '.m3u8' in s[3]])
-fam = {'radiojar.com', 'holol.com', 'itworkscdn.net', 'qurango.net', 'kwikmotion.com', 'starzplayarabia.com', 'zayedquran.gov.ae'}
+check('stations: HLS primaries are exactly ad, sau (everything else is a direct stream)', hls == ['ad', 'sau'], hls)
+check('stations: sau (HLS) falls back to a DIRECT stream', '.m3u8' not in [s[3] for s in sts if s[0] == 'sau'][0])
+fam = {'radiojar.com', 'itworkscdn.net', 'qurango.net', 'kwikmotion.com', 'starzplayarabia.com'}
 check('stations: all hosts belong to the known providers', all(any(re.match(r'^https://([^/]+)/', s[2]).group(1).lower().endswith(d) for d in fam) and any(re.match(r'^https://([^/]+)/', s[3]).group(1).lower().endswith(d) for d in fam) for s in sts), [s[0] for s in sts])
 sw_src = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
 check('sw.js BYPASS covers every stream provider host (a missed host would be cached/intercepted by the SW)', all(("'" + h + "'") in sw_src for h in fam), [h for h in fam if ("'" + h + "'") not in sw_src])
 byid = {s[0]: s for s in sts}
 check('Saudi Quran Radio = official SBA HLS (radioplus.sba.sa channel 4) with the mp3quran radiojar stream as fallback', byid['sau'][2] == 'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8' and byid['sau'][3] == 'https://stream.radiojar.com/0tpy1h0kxtzuv')
-check('UAE Abu Dhabi & Zayed stations present with official URLs', 'ad' in byid and 'zayed' in byid)
+check('UAE Abu Dhabi station present with official URL', 'ad' in byid)
 check('Sharjah: primary = direct AAC audio mount (works in <audio>), fallback = official SBA 1080p HLS (needs hls.js)', byid['shj'][2] == 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio' and byid['shj'][3] == 'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8')
 # مسارات qurango المستخدمة — مطابقة لواجهة mp3quran الرسمية /api/v3/radios (ومنها ما ورد في ملف التحقق المرفق بتاريخ 2026-10-12)
 OFFICIAL_MOUNTS = {'tafseer', 'roqiah', 'abdulbasit_abdulsamad_mojawwad', 'abdulbasit_abdulsamad', 'mahmoud_khalil_alhussary', 'mohammed_siddiq_alminshawi',
@@ -79,7 +79,7 @@ qs = [s for s in sts if 'qurango.net' in s[2].lower()]
 check('qurango stations: primary = backup.qurango.net (host published by the official mp3quran API), fallback = qurango.net, same mount', len(qs) == 34 and all(s[2].startswith('https://backup.qurango.net/radio/') and s[3] == s[2].replace('https://backup.qurango.net/', 'https://qurango.net/') for s in qs), [(s[0], s[2]) for s in qs if not s[2].startswith('https://backup.qurango.net/radio/')])
 mounts = {re.search(r'/radio/([^/?]+)$', u).group(1) for s in sts for u in (s[2], s[3]) if 'qurango.net/radio/' in u.lower()}
 check('every qurango mount used exists in the official list (no dead mounts like maher_al_muaiqly / tarteel / quran_kareem)', mounts <= OFFICIAL_MOUNTS, sorted(mounts - OFFICIAL_MOUNTS))
-check('Haramain HLS URLs equal the official mp3quran live-tv API (win.holol.com quran) and fall back to the official Saudi radio stream', byid['ksa'][2] == 'https://win.holol.com/live/quran/playlist.m3u8' and byid['ksa'][3] == 'https://stream.radiojar.com/0tpy1h0kxtzuv')
+check('Saudi HLS primary falls back to official Saudi RadioJar stream', byid['sau'][2] == 'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8' and byid['sau'][3] == 'https://stream.radiojar.com/0tpy1h0kxtzuv')
 m = re.search(r'content="(default-src[^"]*)"', html); m2 = re.search(r'content="(default-src[^"]*)"', tool_html)
 check('tool page uses exactly the same CSP as index.html', m and m2 and m.group(1) == m2.group(1))
 check('tool page: noindex, no inline script/handlers, loads only local scripts', 'noindex' in tool_html and not re.findall(r'\son[a-z]+\s*=', tool_html) and all('src=' in x for x in re.findall(r'<script[^>]*>', tool_html)))
@@ -129,12 +129,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(500)
         v = pg.evaluate("""(()=>{const t={};document.querySelectorAll('#list .card').forEach(c=>{t[c.id.slice(2)]=c.querySelector('.tag').className.replace('tag ','')});return {t,rep:document.getElementById('report').value,status:document.getElementById('status').textContent}})()""")
         t = v['t']
-        direct_ok = [i for i in ids if i not in ('ad', 'sau', 'ksa', 'fares')]
-        check('direct streams (radiojar, Sharjah icecast, Zayed, reciters; mocked alive) are all reported OK', all(t[i] == 'ok' for i in direct_ok), {i: t[i] for i in direct_ok if t[i] != 'ok'})
-        check('HLS stations with a dead playlist (sau, ksa) → "works via backup" (warn), not silent failure', t['sau'] == 'warn' and t['ksa'] == 'warn' and t['ad'] == 'bad', (t['ad'], t['sau'], t['ksa']))
+        direct_ok = [i for i in ids if i not in ('ad', 'sau', 'fares')]
+        check('direct streams (radiojar, Sharjah icecast, reciters; mocked alive) are all reported OK', all(t[i] == 'ok' for i in direct_ok), {i: t[i] for i in direct_ok if t[i] != 'ok'})
+        check('HLS stations with a dead playlist (sau) → "works via backup" (warn), not silent failure', t['sau'] == 'warn' and t['ad'] == 'bad', (t['ad'], t['sau']))
         check('station dead on BOTH primary and backup → reported as "bad"', t['fares'] == 'bad', t['fares'])
         rep = v['rep']
-        check('report: summary counts match (%d OK, 2 backup, 2 fail) and lists engine + HTTP detail' % (N - 4), ('يعمل %d | عبر الاحتياطي فقط 2 | لا يعمل 2' % (N - 4)) in rep and 'hls.js' in rep and 'HTTP 404' in rep, rep.split('\n')[3:5])
+        check('report: summary counts match (%d OK, 1 backup, 2 fail) and lists engine + HTTP detail' % (N - 3), ('يعمل %d | عبر الاحتياطي فقط 1 | لا يعمل 2' % (N - 3)) in rep and 'hls.js' in rep and 'HTTP 404' in rep, rep.split('\n')[3:5])
         check('report: includes UA, connection, tested-at timestamp', 'المتصفح:' in rep and 'الاتصال:' in rep and re.search(r'\d{4}-\d{2}-\d{2}T', rep))
         pg.fill('#customUrl', 'https://backup.qurango.net/radio/mix')
         pg.click('#customRun'); pg.wait_for_timeout(4500)

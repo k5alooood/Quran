@@ -37,8 +37,8 @@
    shortcut work from r27-r29 is retained, only repositioned to fit the new column
    math. Sub-1024px mobile CSS is untouched — confirmed identical byte-length base
    before/after. Cache buster bump only — same caching strategy throughout.) */
-const CACHE_S = 'quran-static-v15-r9';
-const CACHE_P = 'quran-pages-v15-r9';
+const CACHE_S = 'quran-static-v15-r10';
+const CACHE_P = 'quran-pages-v15-r10';
 
 const PRECACHE = [
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png',
@@ -67,7 +67,7 @@ const ASSETS = [
 
 const BYPASS = [
   'radiojar.com', 'qurango.net', 'holol.com', 'itworkscdn.net', 'kwikmotion.com',
-  'starzplayarabia.com', 'zayedquran.gov.ae',
+  'starzplayarabia.com',
   'jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com',
   'ipapi.co', 'ipwho.is', 'get.geojs.io', 'nominatim.openstreetmap.org',
   'api.aladhan.com', 'mp3quran.net'

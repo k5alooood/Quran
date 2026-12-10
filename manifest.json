@@ -60,9 +60,9 @@
   ],
   "shortcuts": [
     {
-      "name": "إذاعة مكة المكرمة",
-      "short_name": "مكة",
-      "url": "./index.html?s=ksa",
+      "name": "إذاعة القرآن الكريم القاهرة",
+      "short_name": "القاهرة",
+      "url": "./index.html?s=eg",
       "icons": [
         {
           "src": "icon-192.png",
