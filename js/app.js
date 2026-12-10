@@ -8,11 +8,10 @@
 var STATIONS=[
   {id:'eg', name:'إذاعة القرآن الكريم القاهرة', cat:'رسمية', country:'🇪🇬', url:'https://stream.radiojar.com/8s5u5tpdtwzuv', bk:'https://n8.radiojar.com/8s5u5tpdtwzuv'},
   {id:'shj', name:'إذاعة القرآن الكريم الشارقة', cat:'رسمية', country:'🇦🇪', url:'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio', bk:'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8'},
+  {id:'ad', name:'إذاعة القرآن الكريم أبوظبي', cat:'رسمية', country:'🇦🇪', url:'https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/index.m3u8', bk:'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8'},
+  {id:'zayed', name:'إذاعة زايد للقرآن الكريم', cat:'رسمية', country:'🇦🇪', url:'https://zayedquran.gov.ae/stream.php', bk:'https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/index.m3u8'},
   {id:'sau', name:'إذاعة القرآن الكريم السعودية', cat:'رسمية', country:'🇸🇦', url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://n8.radiojar.com/0tpy1h0kxtzuv'},
   {id:'ksa', name:'بث الحرم المكي', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/quran/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
-  {id:'ksa2', name:'بث الحرم المدني', cat:'رسمية', country:'🇸🇦', url:'https://win.holol.com/live/sunnah/playlist.m3u8', bk:'https://stream.radiojar.com/0tpy1h0kxtzuv', bk2:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
-  {id:'qa1', name:'إذاعة القرآن الكريم الدوحة', cat:'رسمية', country:'🇶🇦', url:'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8', bk:'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8'},
-  {id:'qa2', name:'إذاعة القرآن الكريم الدوحة ٢', cat:'رسمية', country:'🇶🇦', url:'https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8', bk:'https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8'},
   {id:'tafs', name:'إذاعة التفسير', cat:'رسمية', country:'📚', url:'https://backup.qurango.net/radio/tafseer', bk:'https://qurango.net/radio/tafseer'},
   {id:'ruq', name:'إذاعة الرقية', cat:'رسمية', country:'🛡️', url:'https://backup.qurango.net/radio/roqiah', bk:'https://qurango.net/radio/roqiah'},
   {id:'basit', name:'عبد الباسط — مجوّد', cat:'قراء', country:'🇪🇬', url:'https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad', bk:'https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad'},

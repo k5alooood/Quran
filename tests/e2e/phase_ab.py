@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 """اختبارات التغييرات المعتمدة (5.4.0): الحوارات، دلالات البطاقات، زر «استمع الآن»،
 سياسة الأرقام (عربية هندية)، التابلت، aria-valuetext، الحالات الفارغة.
 تشغيل:  python3 tests/e2e/phase_ab.py   — كل شيء Chromium + API مُحاكى."""
@@ -109,7 +109,7 @@ with sync_playwright() as p:
         # v5.9.2: البطاقات المخفية لا تُبنى حتى «عرض الكل»؛ بعد التوسيع تظهر كل المحطات وكلها بنفس الشروط
         pg.click('#stMore'); pg.wait_for_timeout(300)
         n_all = pg.evaluate("document.querySelectorAll('#stList .st-item').length")
-        check('station cards: after "show all" every one of the 41 cards exists with its .st-hit button and accessible name', n_all == 41 and pg.evaluate("[...document.querySelectorAll('#stList .st-item')].every(c=>{const h=c.querySelector('button.st-hit');return h&&h.getAttribute('aria-label')&&h.getAttribute('aria-label').startsWith('تشغيل ')})"), n_all)
+        check('station cards: after "show all" every one of the 40 cards exists with its .st-hit button and accessible name', n_all == 40 and pg.evaluate("[...document.querySelectorAll('#stList .st-item')].every(c=>{const h=c.querySelector('button.st-hit');return h&&h.getAttribute('aria-label')&&h.getAttribute('aria-label').startsWith('تشغيل ')})"), n_all)
         pg.click('#stMore'); pg.wait_for_timeout(300)
         check('station cards: "show less" returns to the 5-card preview (hidden cards are not kept in the DOM)', pg.evaluate("document.querySelectorAll('#stList .st-item').length") == 5)
         pg.locator('#stList .st-hit').nth(2).focus()
