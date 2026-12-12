@@ -1,0 +1,237 @@
+import { useState } from 'react';
+import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { AZKAR_DATA, TASBEEH_MILESTONES } from '@/data/azkar';
+import { useAppStore } from '@/stores/useAppStore';
+import type { AzkarPeriod } from '@/types/domain';
+import { toArabicDigits } from '@/utils/arabic';
+
+const CIRCLE_RADIUS = 76;
+const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
+
+export function AzkarTasbeehView() {
+  const tasbeehCount = useAppStore((s) => s.tasbeehCount);
+  const tasbeehTarget = useAppStore((s) => s.tasbeehTarget);
+  const incrementTasbeeh = useAppStore((s) => s.incrementTasbeeh);
+  const resetTasbeeh = useAppStore((s) => s.resetTasbeeh);
+  const cycleTasbeehTarget = useAppStore((s) => s.cycleTasbeehTarget);
+
+  const azkarProgress = useAppStore((s) => s.azkarProgress);
+  const incrementAzkar = useAppStore((s) => s.incrementAzkar);
+  const resetAzkarPeriod = useAppStore((s) => s.resetAzkarPeriod);
+
+  const [period, setPeriod] = useState<AzkarPeriod>('morning');
+  const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
+
+  const progressRatio = Math.min(
+    1,
+    (tasbeehCount % tasbeehTarget ||
+      (tasbeehCount > 0 && tasbeehCount % tasbeehTarget === 0 ? tasbeehTarget : 0)) / tasbeehTarget,
+  );
+  const dashOffset = CIRCLE_CIRCUMFERENCE * (1 - progressRatio);
+
+  const handleTasbeehTap = () => {
+    const next = incrementTasbeeh();
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(15);
+      } catch {
+        // Ignore
+      }
+    }
+    const milestone = TASBEEH_MILESTONES[next];
+    if (milestone) {
+      setMilestoneMsg(milestone);
+      window.setTimeout(() => setMilestoneMsg(null), 2400);
+    }
+  };
+
+  const handleResetTasbeeh = () => {
+    if (tasbeehCount === 0) return;
+    if (window.confirm('هل تريد تصفير عدّاد السبحة؟')) {
+      resetTasbeeh();
+    }
+  };
+
+  const items = AZKAR_DATA[period];
+  const completedCount = items.filter(
+    (item) => (azkarProgress[period][item.id] ?? 0) >= item.targetCount,
+  ).length;
+
+  return (
+    <div id="azCard" className="space-y-4">
+      {/* Digital Tasbeeh Card */}
+      <section
+        className="surface-card p-5 sm:p-6 flex flex-col items-center gap-4"
+        aria-label="السبحة الرقمية"
+      >
+        <div className="w-full flex items-center justify-between gap-2">
+          <h2 className="font-display font-bold text-xl text-[var(--color-primary)] flex items-center gap-2">
+            <Sparkles className="w-5 h-5" />
+            <span>السبحة الرقمية</span>
+          </h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={cycleTasbeehTarget}
+              className="px-3.5 py-1.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]"
+              aria-label="تغيير هدف التسبيح"
+            >
+              الهدف: {toArabicDigits(tasbeehTarget)}
+            </button>
+            <button
+              type="button"
+              onClick={handleResetTasbeeh}
+              aria-label="تصفير السبحة"
+              className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] flex items-center justify-center"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleTasbeehTap}
+          aria-label={`تسبيح، العدد الحالي ${toArabicDigits(tasbeehCount)} من ${toArabicDigits(tasbeehTarget)}`}
+          className="relative w-48 h-48 rounded-full flex items-center justify-center active:scale-95 transition-transform focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+        >
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+            <circle
+              cx="90"
+              cy="90"
+              r={CIRCLE_RADIUS}
+              fill="none"
+              stroke="var(--color-primary-dim)"
+              strokeWidth="10"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r={CIRCLE_RADIUS}
+              fill="none"
+              stroke="var(--color-primary)"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={CIRCLE_CIRCUMFERENCE}
+              strokeDashoffset={dashOffset}
+              className="transition-all duration-200"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span className="text-4xl font-black text-[var(--color-text-primary)] tabular-nums">
+              {toArabicDigits(tasbeehCount)}
+            </span>
+            <span className="text-xs font-semibold text-[var(--color-text-muted)] mt-1">
+              اضغط للتسبيح
+            </span>
+          </div>
+        </button>
+
+        {milestoneMsg && (
+          <div
+            role="status"
+            className="px-4 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-display font-bold text-sm"
+          >
+            {milestoneMsg}
+          </div>
+        )}
+      </section>
+
+      {/* Azkar Section */}
+      <section className="surface-card p-4 sm:p-6 space-y-4" aria-label="أذكار الصباح والمساء">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 className="font-display font-bold text-xl text-[var(--color-primary)]">
+              أذكار الصباح والمساء
+            </h2>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              أنجزت {toArabicDigits(completedCount)} من {toArabicDigits(items.length)}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-full p-1 bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+              <button
+                type="button"
+                onClick={() => setPeriod('morning')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  period === 'morning'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                    : 'text-[var(--color-text-secondary)]'
+                }`}
+              >
+                الصباح
+              </button>
+              <button
+                type="button"
+                onClick={() => setPeriod('evening')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  period === 'evening'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                    : 'text-[var(--color-text-secondary)]'
+                }`}
+              >
+                المساء
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => resetAzkarPeriod(period)}
+              aria-label="إعادة ضبط أذكار الفترة"
+              className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] flex items-center justify-center"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {items.map((item) => {
+            const count = azkarProgress[period][item.id] ?? 0;
+            const isDone = count >= item.targetCount;
+            return (
+              <div
+                key={item.id}
+                className={`p-4 rounded-2xl border space-y-2.5 transition-opacity ${
+                  isDone
+                    ? 'bg-[var(--color-primary-dim)]/50 border-[var(--color-border)] opacity-70'
+                    : 'bg-[var(--color-bg-secondary)]/70 border-[var(--color-separator)]'
+                }`}
+              >
+                <p className="font-display text-base sm:text-lg leading-loose text-[var(--color-text-primary)] whitespace-pre-line">
+                  {item.text}
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)]">{item.attribution}</p>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-xs font-bold text-[var(--color-primary)] tabular-nums">
+                    {toArabicDigits(count)} / {toArabicDigits(item.targetCount)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isDone}
+                    onClick={() => incrementAzkar(period, item.id, item.targetCount)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                      isDone
+                        ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] cursor-default'
+                        : 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] hover:opacity-95'
+                    }`}
+                  >
+                    {isDone ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>تم</span>
+                      </>
+                    ) : (
+                      <span>تكرار</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

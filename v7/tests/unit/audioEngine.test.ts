@@ -1,0 +1,59 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { AudioEngine } from '@/core/audio/audioEngine';
+
+describe('AudioEngine FSM', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'Audio',
+      class MockAudio {
+        src = '';
+        preload = 'none';
+        crossOrigin = 'anonymous';
+        volume = 1;
+        muted = false;
+        currentTime = 0;
+        duration = 0;
+        addEventListener = vi.fn();
+        canPlayType = vi.fn(() => '');
+        play = vi.fn(() => Promise.resolve());
+        pause = vi.fn();
+        removeAttribute = vi.fn();
+        load = vi.fn();
+      },
+    );
+  });
+
+  it('starts in idle state and transitions cleanly between radio and stop', async () => {
+    const engine = new AudioEngine();
+    expect(engine.getSession().state).toBe('idle');
+
+    await engine.playRadio({
+      id: 'eg',
+      name: 'إذاعة القرآن الكريم القاهرة',
+      cat: 'رسمية',
+      country: '🇪🇬',
+      url: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    });
+
+    expect(engine.getSession().mode).toBe('radio');
+    expect(engine.getSession().state).toBe('connecting');
+    expect(engine.getSession().sessionId).toBe(1);
+
+    engine.stop();
+    expect(engine.getSession().state).toBe('idle');
+    expect(engine.getSession().sessionId).toBe(2);
+  });
+
+  it('rejects insecure HTTP radio URLs without starting playback', async () => {
+    const engine = new AudioEngine();
+    await engine.playRadio({
+      id: 'bad',
+      name: 'محطة غير آمنة',
+      cat: 'رسمية',
+      country: '🌐',
+      url: 'http://insecure.example.com/stream',
+    });
+    expect(engine.getSession().state).toBe('error');
+    expect(engine.getSession().activeUrl).toBeNull();
+  });
+});

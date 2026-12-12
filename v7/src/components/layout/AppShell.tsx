@@ -1,0 +1,334 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  BookOpen,
+  Clock,
+  Heart,
+  Home,
+  Menu,
+  Moon,
+  Pause,
+  Play,
+  Radio,
+  Search,
+  Settings,
+  SkipBack,
+  SkipForward,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react';
+import { useAppStore } from '@/stores/useAppStore';
+import type { AppTab } from '@/types/domain';
+
+interface AppShellProps {
+  children: ReactNode;
+}
+
+const NAV_ITEMS: ReadonlyArray<{ id: AppTab; label: string; icon: typeof Home }> = [
+  { id: 'home', label: 'الرئيسية', icon: Home },
+  { id: 'radio', label: 'الإذاعات', icon: Radio },
+  { id: 'recitations', label: 'التلاوات', icon: BookOpen },
+  { id: 'prayer', label: 'المواقيت', icon: Clock },
+  { id: 'azkar', label: 'الأذكار', icon: Sparkles },
+];
+
+export function AppShell({ children }: AppShellProps) {
+  const activeTab = useAppStore((s) => s.activeTab);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const setSearchOpen = useAppStore((s) => s.setSearchOpen);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const playback = useAppStore((s) => s.playback);
+  const togglePlayPause = useAppStore((s) => s.togglePlayPause);
+  const playNextSurah = useAppStore((s) => s.playNextSurah);
+  const playPrevSurah = useAppStore((s) => s.playPrevSurah);
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isPlaying = playback.state === 'playing';
+  const isBusy =
+    playback.state === 'loading' ||
+    playback.state === 'connecting' ||
+    playback.state === 'buffering' ||
+    playback.state === 'reconnecting' ||
+    playback.state === 'switching-source';
+
+  const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const h = window.location.hash;
+      if (h === '#prayerSection') setActiveTab('prayer');
+      else if (h === '#azCard') setActiveTab('azkar');
+      else if (h === '#radio') setActiveTab('radio');
+      else if (h === '#recitations') setActiveTab('recitations');
+      else if (h === '#favorites') setActiveTab('favorites');
+      else if (h === '#settings') setActiveTab('settings');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [setActiveTab]);
+
+  return (
+    <div className="min-h-dvh flex flex-col lg:flex-row">
+      <a href="#mainContent" className="skip-link">
+        تخطّي إلى المحتوى الرئيسي
+      </a>
+
+      {/* Desktop Sidebar */}
+      <aside
+        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-e border-[var(--color-separator)] bg-[var(--color-surface)]/80 backdrop-blur-md p-4 gap-4"
+        aria-label="التنقل الرئيسي"
+      >
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+            <img src="./icon-simple.svg" alt="" className="w-6 h-6" />
+          </div>
+          <div className="min-w-0">
+            <div className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
+              القرآن الكريم مباشر
+            </div>
+            <div className="text-xs text-[var(--color-text-muted)]">الإصدار ٧٫٠</div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] transition-colors"
+          aria-label="بحث سريع"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>بحث سريع...</span>
+          </span>
+          <kbd className="text-xs px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-separator)] text-[var(--color-text-muted)]">
+            /
+          </kbd>
+        </button>
+
+        <nav className="flex flex-col gap-1 flex-1" aria-label="الأقسام">
+          {[
+            ...NAV_ITEMS,
+            { id: 'favorites' as AppTab, label: 'المفضلة', icon: Heart },
+            { id: 'settings' as AppTab, label: 'الإعدادات', icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border border-[var(--color-border)]'
+                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-dim)]/50 hover:text-[var(--color-text-primary)] border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark', 'manual')}
+          className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>{theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}</span>
+          </span>
+        </button>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile/Tablet Header */}
+        <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/90 backdrop-blur-md border-b border-[var(--color-separator)] px-4 py-2.5 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className="flex items-center gap-2.5 min-w-0 text-start"
+          >
+            <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+              <img src="./icon-simple.svg" alt="" className="w-5 h-5" />
+            </span>
+            <span className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
+              القرآن الكريم مباشر
+            </span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)]"
+              aria-label="بحث سريع"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark', 'manual')}
+              className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)]"
+              aria-label={theme === 'dark' ? 'تبديل إلى الوضع النهاري' : 'تبديل إلى الوضع الليلي'}
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="المزيد"
+              className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)]"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile Secondary Menu Sheet */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden fixed inset-x-0 top-[60px] z-[var(--z-menu)] mx-4 p-2 surface-elevated flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('favorites');
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
+            >
+              <Heart className="w-4 h-4 text-[var(--color-primary)]" />
+              <span>المفضلة</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('settings');
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
+            >
+              <Settings className="w-4 h-4 text-[var(--color-primary)]" />
+              <span>الإعدادات</span>
+            </button>
+          </div>
+        )}
+
+        <main
+          id="mainContent"
+          className={`flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 ${
+            showMiniPlayer ? 'pb-40 lg:pb-24' : 'pb-24 lg:pb-8'
+          }`}
+        >
+          {children}
+        </main>
+      </div>
+
+      {/* Persistent Mini Player */}
+      {showMiniPlayer && (
+        <div
+          className="fixed inset-x-0 bottom-[68px] lg:bottom-4 lg:inset-x-auto lg:end-6 lg:w-96 z-[var(--z-player)] px-3 lg:px-0"
+          role="region"
+          aria-label="المشغل المصغر"
+        >
+          <div className="surface-elevated px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab(playback.mode === 'recitation' ? 'recitations' : 'radio')}
+              className="flex items-center gap-3 min-w-0 flex-1 text-start"
+            >
+              <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    playback.state === 'error' || playback.state === 'offline'
+                      ? 'bg-[var(--color-error)]'
+                      : 'bg-[var(--color-primary)]'
+                  }`}
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                  {playback.title}
+                </span>
+                <span className="block text-xs text-[var(--color-text-secondary)] truncate">
+                  {playback.errorMessage
+                    ? playback.errorMessage
+                    : isBusy
+                      ? 'جاري الاتصال...'
+                      : playback.subtitle}
+                </span>
+              </span>
+            </button>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {playback.mode === 'recitation' && (
+                <button
+                  type="button"
+                  onClick={playPrevSurah}
+                  className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                  aria-label="السورة السابقة"
+                >
+                  <SkipForward className="w-4 h-4" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={togglePlayPause}
+                className="w-10 h-10 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] flex items-center justify-center shadow-sm hover:opacity-95"
+                aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+              >
+                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </button>
+
+              {playback.mode === 'recitation' && (
+                <button
+                  type="button"
+                  onClick={playNextSurah}
+                  className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]"
+                  aria-label="السورة التالية"
+                >
+                  <SkipBack className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Navigation (5 items matching V6) */}
+      <nav
+        id="bnav"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-[var(--z-nav)] bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-separator)] px-1 pb-[env(safe-area-inset-bottom,0px)]"
+        aria-label="التنقل السفلي"
+      >
+        <div className="grid grid-cols-5 h-16">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`bnav-item flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+                  active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="truncate max-w-full px-1">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

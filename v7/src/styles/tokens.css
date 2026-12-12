@@ -1,0 +1,82 @@
+:root {
+  --font-ui: 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-display: 'Amiri', Georgia, serif;
+
+  --z-bg-deep: -2;
+  --z-bg: -1;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-content: 2;
+  --z-pointer: 3;
+  --z-header: 100;
+  --z-menu: 120;
+  --z-player: 200;
+  --z-nav: 210;
+  --z-flash: 999;
+  --z-toast-temp: 8999;
+  --z-toast-update: 9500;
+  --z-top: 9999;
+  --z-install: 10050;
+  --z-modal: 10200;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+
+  /* Dark theme (default) */
+  --color-bg: #0e0d0a;
+  --color-bg-secondary: #181611;
+  --color-surface: #1c1a13;
+  --color-surface-elevated: #2b271b;
+  --color-surface-hover: #242016;
+  --color-primary: #d4af37;
+  --color-primary-deep: #a9861f;
+  --color-primary-light: #e6c27a;
+  --color-primary-contrast: #120f06;
+  --color-primary-dim: rgba(212, 175, 55, 0.14);
+  --color-primary-glow: rgba(212, 175, 55, 0.35);
+  --color-text-primary: #f4f0e6;
+  --color-text-secondary: rgba(244, 240, 230, 0.72);
+  --color-text-muted: rgba(244, 240, 230, 0.5);
+  --color-border: rgba(212, 175, 55, 0.22);
+  --color-separator: rgba(212, 175, 55, 0.12);
+  --color-live: #d4af37;
+  --color-warning: #e6c27a;
+  --color-error: #f87171;
+  --color-error-dim: rgba(248, 113, 113, 0.12);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='light'] {
+  --color-bg: #f0f1ee;
+  --color-bg-secondary: #e5e7e1;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-hover: #faf8f2;
+  --color-primary: #7a5a16;
+  --color-primary-deep: #5c430f;
+  --color-primary-light: #a8781e;
+  --color-primary-contrast: #ffffff;
+  --color-primary-dim: rgba(122, 90, 22, 0.1);
+  --color-primary-glow: rgba(122, 90, 22, 0.22);
+  --color-text-primary: #1b1a16;
+  --color-text-secondary: rgba(27, 26, 22, 0.74);
+  --color-text-muted: rgba(27, 26, 22, 0.56);
+  --color-border: rgba(122, 90, 22, 0.22);
+  --color-separator: rgba(122, 90, 22, 0.12);
+  --color-live: #7a5a16;
+  --color-warning: #a8781e;
+  --color-error: #b91c1c;
+  --color-error-dim: rgba(185, 28, 28, 0.1);
+  --shadow-card: 0 6px 24px rgba(27, 26, 22, 0.07);
+  --shadow-elevated: 0 14px 36px rgba(27, 26, 22, 0.12);
+}
