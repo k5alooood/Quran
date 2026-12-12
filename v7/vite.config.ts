@@ -15,7 +15,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: [
         'favicon-16.png',
         'favicon-32.png',
@@ -25,6 +25,7 @@ export default defineConfig({
         'icon-simple.svg',
         'audio/takbeer.mp3',
         'data/worldwide-quran-radio.json',
+        'sw-offline-audio.js',
       ],
       manifest: {
         name: 'القرآن الكريم مباشر',
@@ -73,6 +74,9 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        importScripts: ['./sw-offline-audio.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
         navigateFallback: 'index.html',
         runtimeCaching: [
@@ -97,11 +101,6 @@ export default defineConfig({
                 maxAgeSeconds: 60 * 60 * 24 * 365,
               },
             },
-          },
-          {
-            // Never cache live radio streams; only serve explicitly downloaded offline recitations
-            urlPattern: /^https:\/\/.*\.mp3(?:\?.*)?$/i,
-            handler: 'NetworkOnly',
           },
         ],
       },
