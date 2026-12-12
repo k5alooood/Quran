@@ -8,11 +8,11 @@ describe('AudioEngine FSM', () => {
       class MockAudio {
         src = '';
         preload = 'none';
-        crossOrigin = 'anonymous';
         volume = 1;
         muted = false;
         currentTime = 0;
         duration = 0;
+        setAttribute = vi.fn();
         addEventListener = vi.fn();
         canPlayType = vi.fn(() => '');
         play = vi.fn(() => Promise.resolve());

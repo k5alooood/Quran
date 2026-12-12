@@ -41,7 +41,9 @@ export class AudioEngine {
   constructor() {
     this.audio = new Audio();
     this.audio.preload = 'none';
-    this.audio.crossOrigin = 'anonymous';
+    if (typeof this.audio.setAttribute === 'function') {
+      this.audio.setAttribute('playsinline', '');
+    }
     this.bindAudioEvents();
     this.bindNetworkEvents();
   }
