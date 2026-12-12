@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 status=0
 echo "== syntax"; for f in js/*.js sw.js; do node --check "$f" || status=1; done
 python3 -c "import json;json.load(open('manifest.json'))" || status=1
-echo "== unit (node, mocked)"; node js/__tests__/qiblaService.test.js | tail -1 || status=1; node tests/unit/cacheValidation.test.js | tail -1 || status=1; node tests/unit/countdown.test.js | tail -1 || status=1; node tests/unit/locationCity.test.js | tail -1 || status=1; node tests/unit/apiMethod.test.js | tail -1 || status=1; node tests/unit/sequentialTolerance.test.js | tail -1 || status=1
+echo "== unit (node, mocked)"; for t in js/__tests__/*.test.js tests/unit/*.test.js; do node "$t" | tail -1 || status=1; done
 echo "== e2e (Chromium)"
 python3 tests/e2e/regression.py | tail -1 || status=1
 python3 tests/e2e/storage_corruption.py | tail -1 || status=1

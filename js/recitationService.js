@@ -57,7 +57,7 @@ const RecitationService = (function(){
 
   function audioUrl(moshaf, surahNum){
     if(!moshaf || !moshaf.server) return '';
-    var server = moshaf.server.replace(/\/+$/,'');
+    var server = moshaf.server.replace(/\/+$/,'').replace(/^http:\/\//i,'https://');
     var padded = String(surahNum).padStart(3,'0');
     return server + '/' + padded + '.mp3';
   }

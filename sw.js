@@ -37,16 +37,17 @@
    shortcut work from r27-r29 is retained, only repositioned to fit the new column
    math. Sub-1024px mobile CSS is untouched — confirmed identical byte-length base
    before/after. Cache buster bump only — same caching strategy throughout.) */
-const CACHE_S = 'quran-static-v15-r10';
-const CACHE_P = 'quran-pages-v15-r10';
+const CACHE_S = 'quran-static-v15-r11';
+const CACHE_P = 'quran-pages-v15-r11';
+const OFFLINE_AUDIO_CACHE = 'quran-offline-audio-v1';
 
 const PRECACHE = [
   './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png',
   './icon-maskable-192.png', './icon-maskable-512.png',
   './favicon-16.png', './favicon-32.png', './favicon-48.png',
-  './audio/takbeer.mp3',
-  './vendor/adhan.umd.min.js'
-  /* ملاحظة: vendor/hls.min.js مقصود استبعاده من التخزين المسبق الإلزامي —
+  './audio/takbeer.mp3'
+  /* ملاحظة: vendor/adhan.umd.min.js موجود في ASSETS (ويُخزَّن في CACHE_S أثناء install).
+     vendor/hls.min.js مقصود استبعاده من التخزين المسبق الإلزامي —
      413KB لا يستحق تحميلها لكل زائر؛ يُخزَّن تلقائيًا بواسطة CACHE_S العادي
      في أول مرة يُطلَب فيها فعليًا (أول تشغيل لإذاعة HLS)، فيتوفر بعدها بلا
      إنترنت أيضًا دون فرضه على كل من لم يشغّل الراديو أصلًا */
@@ -104,7 +105,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const valid = [CACHE_S, CACHE_P];
+  const valid = [CACHE_S, CACHE_P, OFFLINE_AUDIO_CACHE];
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => !valid.includes(key)).map((key) => caches.delete(key))))
@@ -128,9 +129,12 @@ self.addEventListener('fetch', (event) => {
      العنصر <audio> يستطيع تشغيل استجابة opaque (cross-origin بلا CORS)
      مباشرة من المتصفح دون أي مشكلة — القيد الوحيد هو أن كود الصفحة نفسه
      لا يقدر يقرأ البايتات (بالضبط لهذا فشلت محاولة .blob() السابقة). */
-  if (event.request.url.endsWith('.mp3') && !event.request.url.includes('takbeer')) {
+  let reqUrl;
+  try { reqUrl = new URL(event.request.url); } catch (_) { return; }
+
+  if (reqUrl.pathname.endsWith('.mp3') && !reqUrl.pathname.includes('takbeer')) {
     event.respondWith(
-      caches.open('quran-offline-audio-v1').then((c) => c.match(event.request)).then((cached) => {
+      caches.open(OFFLINE_AUDIO_CACHE).then((c) => c.match(event.request)).then((cached) => {
         if (cached) return cached;
         return fetch(event.request);
       }).catch(() => fetch(event.request))

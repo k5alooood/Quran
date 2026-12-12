@@ -25,6 +25,7 @@ const ok = (cond, label) => { console.log((cond ? 'PASS' : 'FAIL') + ' — ' + l
   }
   ok(!sw.includes('ip-api.com'), 'sw.js BYPASS no longer references HTTP-only ip-api.com');
   ok(sw.includes('get.geojs.io'), 'sw.js BYPASS includes HTTPS get.geojs.io');
+  ok(/valid\s*=\s*\[[^\]]*OFFLINE_AUDIO_CACHE/.test(sw) || /valid\s*=\s*\[[^\]]*quran-offline-audio-v1/.test(sw), 'sw.js activate preserves offline audio cache');
   ok(offline.includes('http-equiv="Content-Security-Policy"'), 'offline.html has CSP meta tag');
   ok(offline.includes('<script src="js/boot.js"></script>'), 'offline.html uses external js/boot.js');
 

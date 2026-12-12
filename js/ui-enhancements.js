@@ -21,12 +21,12 @@
       }, {passive:true});
     });
 
-    // Small tactile feedback on supported devices.
-    document.querySelectorAll('button, .bnav-item, .st-item').forEach(function (el) {
-      el.addEventListener('click', function () {
-        if (navigator.vibrate) navigator.vibrate(8);
-      }, {passive:true});
-    });
+    // Small tactile feedback on supported devices (delegated for dynamic elements too).
+    document.addEventListener('click', function (e) {
+      if (navigator.vibrate && e.target && e.target.closest && e.target.closest('button, .bnav-item, .st-item')) {
+        navigator.vibrate(8);
+      }
+    }, {passive:true});
 
     // Mark the document when the app is running in standalone/PWA mode.
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {

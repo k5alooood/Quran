@@ -13,7 +13,7 @@
      وradiojar.com (بث مباشر) وholol.com وitworkscdn.net (HLS) وmp3quran.net (التلاوات) وaladhan وخدمات الموقع الثلاث وnominatim.
      worker-src يضم blob: لأن hls.js ينشئ Worker من blob. ملاحظة: frame-ancestors لا يعمل داخل <meta> (يُتجاهل)،
      ولا يمكن ضبطه على GitHub Pages لغياب ترويسات HTTP؛ حماية التأطير تحتاج Cloudflare أو استضافة تدعم الترويسات. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https: http://*.radiojar.com blob:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"/>
 <meta name="theme-color" content="#0e0d0a" media="(prefers-color-scheme: dark)"/>
 <meta name="theme-color" content="#f0f1ee" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#0e0d0a" id="themeColorMeta"/>
