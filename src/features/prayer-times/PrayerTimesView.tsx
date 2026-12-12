@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, BellOff, Compass, MapPin, RefreshCw } from 'lucide-react';
+import {
+  PRESET_CITIES,
+  detectGpsLocation,
+  detectLocation,
+  saveCachedLocation,
+} from '@/services/locationService';
+import {
+  calculatePrayerSchedule,
+  getNextPrayer,
+  getPrayerDisplayName,
+} from '@/services/prayerService';
+import { useAppStore } from '@/stores/useAppStore';
+import { formatCountdownClockAr, toArabicDigits } from '@/utils/arabic';
+
+export function PrayerTimesView() {
+  const location = useAppStore((s) => s.location);
+  const setLocation = useAppStore((s) => s.setLocation);
+  const madhab = useAppStore((s) => s.madhab);
+  const setMadhab = useAppStore((s) => s.setMadhab);
+  const prayerBellEnabled = useAppStore((s) => s.prayerBellEnabled);
+  const togglePrayerBell = useAppStore((s) => s.togglePrayerBell);
+  const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
+
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [detecting, setDetecting] = useState(false);
+  const takbeerRef = useRef<HTMLAudioElement | null>(null);
+  const lastAlertedTsRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!location) {
+      setDetecting(true);
+      void detectLocation().then((loc) => {
+        setLocation(loc);
+        setDetecting(false);
+      });
+    }
+  }, [location, setLocation]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const schedule = useMemo(() => {
+    if (!location) return null;
+    return calculatePrayerSchedule(location, madhab, new Date(nowMs));
+  }, [location, madhab, nowMs]);
+
+  const nextPrayer = useMemo(() => {
+    if (!schedule) return null;
+    return getNextPrayer(schedule, nowMs);
+  }, [schedule, nowMs]);
+
+  useEffect(() => {
+    if (!prayerBellEnabled || !nextPrayer) return;
+    if (nextPrayer.remainingMs <= 1000 && lastAlertedTsRef.current !== nextPrayer.prayer.ts) {
+      lastAlertedTsRef.current = nextPrayer.prayer.ts;
+      if (!takbeerRef.current) {
+        takbeerRef.current = new Audio('./audio/takbeer.mp3');
+      }
+      void takbeerRef.current.play().catch(() => {});
+    }
+  }, [prayerBellEnabled, nextPrayer]);
+
+  const handleGpsRefresh = async () => {
+    setDetecting(true);
+    try {
+      const gpsLoc = await detectGpsLocation();
+      setLocation(gpsLoc);
+    } catch {
+      const ipLoc = await detectLocation(true);
+      setLocation(ipLoc);
+    } finally {
+      setDetecting(false);
+    }
+  };
+
+  return (
+    <section
+      id="prayerSection"
+      className="surface-card p-4 sm:p-6 space-y-4"
+      aria-label="مواقيت الصلاة"
+    >
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h1 className="font-display font-bold text-xl text-[var(--color-primary)]">
+            مواقيت الصلاة
+          </h1>
+          {location && (
+            <p className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1.5 mt-0.5">
+              <MapPin className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+              <span>
+                {location.city || 'موقعك'}
+                {location.country ? ` — ${location.country}` : ''}
+              </span>
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setQiblaOpen(true)}
+            data-qibla-open="true"
+            className="touch-target px-3 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5"
+            aria-label="بوصلة القبلة"
+          >
+            <Compass className="w-4 h-4" />
+            <span>القبلة</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={togglePrayerBell}
+            aria-pressed={prayerBellEnabled}
+            aria-label={prayerBellEnabled ? 'إيقاف تنبيه الأذان' : 'تفعيل تنبيه الأذان'}
+            className={`touch-target rounded-full border flex items-center justify-center ${
+              prayerBellEnabled
+                ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)] text-[var(--color-primary)]'
+                : 'border-[var(--color-separator)] text-[var(--color-text-muted)]'
+            }`}
+          >
+            {prayerBellEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleGpsRefresh()}
+            disabled={detecting}
+            aria-label="تحديث الموقع"
+            className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] flex items-center justify-center"
+          >
+            <RefreshCw className={`w-4 h-4 ${detecting ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Controls: Method, Madhab & Manual City */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          {schedule && (
+            <span className="px-3 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]">
+              {schedule.methodLabel}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setMadhab(madhab === 'shafi' ? 'hanafi' : 'shafi')}
+            className="px-3 py-1 rounded-full border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]"
+          >
+            العصر: {madhab === 'hanafi' ? 'الحنفي' : 'الجمهور'}
+          </button>
+        </div>
+
+        <select
+          aria-label="اختيار المدينة يدويًا"
+          value={location?.city ?? ''}
+          onChange={(e) => {
+            const preset = PRESET_CITIES.find((c) => c.city === e.target.value);
+            if (preset) {
+              saveCachedLocation(preset);
+              setLocation(preset);
+            }
+          }}
+          className="px-3 py-1.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-primary)]"
+        >
+          <option value="" disabled>
+            اختر مدينة...
+          </option>
+          {PRESET_CITIES.map((c) => (
+            <option key={c.city} value={c.city}>
+              {c.city}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Next Prayer Countdown */}
+      {nextPrayer && location && (
+        <div className="rounded-2xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] p-4 text-center space-y-1">
+          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
+            الصلاة القادمة{schedule?.isFallback ? ' · مكة المكرمة' : ''}
+          </div>
+          <div className="font-display font-bold text-2xl text-[var(--color-text-primary)]">
+            {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))}
+          </div>
+          <div className="text-3xl font-black text-[var(--color-primary)] tabular-nums">
+            {formatCountdownClockAr(nextPrayer.remainingMs)}
+          </div>
+          <div className="text-xs text-[var(--color-text-muted)]">
+            الأذان الساعة {toArabicDigits(nextPrayer.prayer.timeStr)}
+          </div>
+        </div>
+      )}
+
+      {/* 6-Prayer Grid */}
+      {schedule && location && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {schedule.prayers.map((p) => {
+            const isNext = nextPrayer?.prayer.key === p.key && !nextPrayer.isTomorrow;
+            return (
+              <div
+                key={p.key}
+                className={`p-3 rounded-2xl border text-center space-y-1 ${
+                  isNext
+                    ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)]'
+                    : 'bg-[var(--color-bg-secondary)]/70 border-[var(--color-separator)]'
+                } ${p.key === 'sunrise' ? 'opacity-75' : ''}`}
+              >
+                <div className="font-display font-bold text-sm text-[var(--color-text-primary)]">
+                  {getPrayerDisplayName(p, location.timezone, new Date(nowMs))}
+                </div>
+                <div
+                  className="text-sm font-bold text-[var(--color-primary)] tabular-nums"
+                  dir="ltr"
+                >
+                  {p.timeStr}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

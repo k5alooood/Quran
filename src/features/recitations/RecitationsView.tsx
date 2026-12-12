@@ -1,0 +1,298 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, BookOpen, Check, Download, Play, Repeat, Search, Trash2 } from 'lucide-react';
+import {
+  buildSurahAudioUrl,
+  downloadSurahOffline,
+  fetchReciters,
+  fetchRiwayat,
+  getMoshafSurahIds,
+  listOfflineAudioUrls,
+  removeSurahOffline,
+} from '@/services/recitationService';
+import { getSurahName } from '@/data/surahs';
+import { useAppStore } from '@/stores/useAppStore';
+import { normalizeArabic, toArabicDigits } from '@/utils/arabic';
+
+export function RecitationsView() {
+  const selectedRiwayahId = useAppStore((s) => s.selectedRiwayahId);
+  const setSelectedRiwayahId = useAppStore((s) => s.setSelectedRiwayahId);
+  const selectedReciter = useAppStore((s) => s.selectedReciter);
+  const selectedMoshaf = useAppStore((s) => s.selectedMoshaf);
+  const selectReciter = useAppStore((s) => s.selectReciter);
+  const currentSurahNum = useAppStore((s) => s.currentSurahNum);
+  const playSurah = useAppStore((s) => s.playSurah);
+  const repeatMode = useAppStore((s) => s.repeatMode);
+  const cycleRepeatMode = useAppStore((s) => s.cycleRepeatMode);
+  const playback = useAppStore((s) => s.playback);
+
+  const [reciterSearch, setReciterSearch] = useState('');
+  const [surahSearch, setSurahSearch] = useState('');
+  const [offlineUrls, setOfflineUrls] = useState<Set<string>>(new Set());
+  const [downloadingSurah, setDownloadingSurah] = useState<number | null>(null);
+
+  const riwayatQuery = useQuery({
+    queryKey: ['riwayat'],
+    queryFn: fetchRiwayat,
+    staleTime: 1000 * 60 * 60,
+  });
+
+  const activeRiwayahId = selectedRiwayahId ?? riwayatQuery.data?.[0]?.id ?? 1;
+
+  const recitersQuery = useQuery({
+    queryKey: ['reciters', activeRiwayahId],
+    queryFn: () => fetchReciters(activeRiwayahId),
+    enabled: Boolean(activeRiwayahId),
+    staleTime: 1000 * 60 * 30,
+  });
+
+  useEffect(() => {
+    void listOfflineAudioUrls().then(setOfflineUrls);
+  }, []);
+
+  const filteredReciters = useMemo(() => {
+    const list = recitersQuery.data ?? [];
+    const normQ = normalizeArabic(reciterSearch);
+    if (!normQ) return list.slice(0, 60);
+    return list.filter((r) => normalizeArabic(r.name).includes(normQ)).slice(0, 60);
+  }, [recitersQuery.data, reciterSearch]);
+
+  const availableSurahs = useMemo(() => {
+    const ids = getMoshafSurahIds(selectedMoshaf);
+    const normQ = normalizeArabic(surahSearch);
+    return ids.filter((num) => {
+      if (!normQ) return true;
+      return normalizeArabic(getSurahName(num)).includes(normQ) || String(num) === normQ;
+    });
+  }, [selectedMoshaf, surahSearch]);
+
+  const handleDownloadToggle = async (surahNum: number) => {
+    if (!selectedReciter || !selectedMoshaf) return;
+    const url = buildSurahAudioUrl(selectedMoshaf, surahNum);
+    if (!url) return;
+
+    if (offlineUrls.has(url)) {
+      await removeSurahOffline(url);
+      setOfflineUrls((prev) => {
+        const next = new Set(prev);
+        next.delete(url);
+        return next;
+      });
+      return;
+    }
+
+    setDownloadingSurah(surahNum);
+    try {
+      await downloadSurahOffline({
+        url,
+        reciterId: selectedReciter.id,
+        reciterName: selectedReciter.name,
+        surahNumber: surahNum,
+      });
+      setOfflineUrls((prev) => new Set(prev).add(url));
+    } finally {
+      setDownloadingSurah(null);
+    }
+  };
+
+  return (
+    <section className="surface-card p-4 sm:p-6 space-y-4" aria-label="التلاوات القرآنية">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h1 className="font-display font-bold text-xl text-[var(--color-primary)] flex items-center gap-2">
+          <BookOpen className="w-5 h-5" />
+          <span>التلاوات الكاملة</span>
+        </h1>
+
+        <button
+          type="button"
+          onClick={cycleRepeatMode}
+          className="px-3 py-1.5 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
+          aria-label="وضع التكرار"
+        >
+          <Repeat className="w-3.5 h-3.5" />
+          <span>
+            {repeatMode === 'one'
+              ? 'تكرار السورة'
+              : repeatMode === 'all'
+                ? 'تشغيل متواصل'
+                : 'بدون تكرار'}
+          </span>
+        </button>
+      </div>
+
+      {/* Riwayah selector */}
+      {!selectedReciter && (
+        <div className="space-y-3">
+          <div>
+            <label
+              htmlFor="riwayahSelect"
+              className="block text-xs font-bold text-[var(--color-text-muted)] mb-1.5"
+            >
+              الرواية
+            </label>
+            <select
+              id="riwayahSelect"
+              value={activeRiwayahId}
+              onChange={(e) => setSelectedRiwayahId(Number(e.target.value))}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-primary)]"
+            >
+              {(riwayatQuery.data ?? [{ id: 1, name: 'حفص عن عاصم' }]).map((rw) => (
+                <option key={rw.id} value={rw.id}>
+                  {rw.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="relative">
+            <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+            <input
+              type="search"
+              value={reciterSearch}
+              onChange={(e) => setReciterSearch(e.target.value)}
+              placeholder="ابحث عن قارئ..."
+              aria-label="ابحث عن قارئ"
+              className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm text-[var(--color-text-primary)]"
+            />
+          </div>
+
+          {recitersQuery.isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-16 rounded-2xl bg-[var(--color-primary-dim)] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : recitersQuery.isError ? (
+            <div className="text-center py-8 space-y-2">
+              <p className="text-sm text-[var(--color-error)]">
+                تعذّر تحميل قائمة القرّاء. تحقق من اتصالك بالإنترنت.
+              </p>
+              <button
+                type="button"
+                onClick={() => void recitersQuery.refetch()}
+                className="px-4 py-2 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="list">
+              {filteredReciters.map((reciter) => {
+                const initial = reciter.name.trim().charAt(0) || 'ق';
+                return (
+                  <button
+                    key={reciter.id}
+                    type="button"
+                    onClick={() => selectReciter(reciter)}
+                    className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--color-bg-secondary)]/70 border border-[var(--color-separator)] hover:border-[var(--color-primary)] text-start transition-colors"
+                  >
+                    <span className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center font-display font-bold text-lg text-[var(--color-primary)] shrink-0">
+                      {initial}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                        {reciter.name}
+                      </span>
+                      <span className="block text-xs text-[var(--color-text-muted)]">
+                        {toArabicDigits(reciter.moshaf[0]?.surah_total ?? 114)} سورة
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Surah list for selected reciter */}
+      {selectedReciter && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--color-separator)]">
+            <button
+              type="button"
+              onClick={() => selectReciter(null as unknown as never)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] hover:underline"
+            >
+              <ArrowRight className="w-4 h-4" />
+              <span>كل القرّاء</span>
+            </button>
+            <div className="text-sm font-bold text-[var(--color-text-primary)] truncate">
+              {selectedReciter.name}
+            </div>
+          </div>
+
+          <div className="relative">
+            <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+            <input
+              type="search"
+              value={surahSearch}
+              onChange={(e) => setSurahSearch(e.target.value)}
+              placeholder="ابحث باسم السورة أو رقمها..."
+              aria-label="ابحث باسم السورة"
+              className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm text-[var(--color-text-primary)]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[540px] overflow-y-auto pe-1">
+            {availableSurahs.map((surahNum) => {
+              const name = getSurahName(surahNum);
+              const url = buildSurahAudioUrl(selectedMoshaf, surahNum);
+              const isSaved = offlineUrls.has(url);
+              const isPlayingThis = playback.mode === 'recitation' && currentSurahNum === surahNum;
+
+              return (
+                <div
+                  key={surahNum}
+                  className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${
+                    isPlayingThis
+                      ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)]'
+                      : 'bg-[var(--color-bg-secondary)]/70 border-[var(--color-separator)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => playSurah(surahNum, 0)}
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-start"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                      {toArabicDigits(surahNum)}
+                    </span>
+                    <span className="text-sm font-bold text-[var(--color-text-primary)] truncate">
+                      سورة {name}
+                    </span>
+                    <Play className="w-3.5 h-3.5 text-[var(--color-primary)] ms-auto shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleDownloadToggle(surahNum)}
+                    disabled={downloadingSurah === surahNum}
+                    aria-label={
+                      isSaved ? `حذف سورة ${name} من المحفوظات` : `حفظ سورة ${name} بدون إنترنت`
+                    }
+                    className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-primary)] shrink-0"
+                  >
+                    {downloadingSurah === surahNum ? (
+                      <span className="w-4 h-4 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
+                    ) : isSaved ? (
+                      <span className="flex items-center gap-0.5 text-[var(--color-primary)]">
+                        <Check className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5 opacity-70" />
+                      </span>
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
