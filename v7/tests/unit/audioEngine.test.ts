@@ -8,8 +8,10 @@ describe('AudioEngine FSM', () => {
       class MockAudio {
         src = '';
         preload = 'none';
-        volume = 1;
+        volume = 0.25;
         muted = false;
+        paused = true;
+        ended = false;
         currentTime = 0;
         duration = 0;
         setAttribute = vi.fn();

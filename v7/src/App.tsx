@@ -10,6 +10,7 @@ import { RecitationsView } from '@/features/recitations/RecitationsView';
 import { QuickSearchModal } from '@/features/search/QuickSearchModal';
 import { SettingsView } from '@/features/settings/SettingsView';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
+import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
 import { useAppStore } from '@/stores/useAppStore';
 
 const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
@@ -100,6 +101,7 @@ export function App() {
       <QuickSearchModal />
       <FocusModeOverlay />
       <PwaPrompts />
+      <PwaSplashScreen />
       {qiblaOpen && (
         <Suspense fallback={null}>
           <QiblaModal />

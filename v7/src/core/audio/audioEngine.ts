@@ -15,6 +15,9 @@ export class AudioEngine {
   private sessionId = 0;
   private retryTimer: number | null = null;
   private stallTimer: number | null = null;
+  private fadeTimer: number | null = null;
+  private targetVolume = 0.25;
+  private isMuted = false;
   private streamStartMs = 0;
   private wantPlaying = false;
 
@@ -73,8 +76,56 @@ export class AudioEngine {
 
   public setVolume(volumePercent: number, muted: boolean): void {
     const clamped = Math.min(100, Math.max(0, volumePercent)) / 100;
+    this.targetVolume = clamped;
+    this.isMuted = muted;
+    this.cancelFade();
     this.audio.volume = clamped;
     this.audio.muted = muted;
+  }
+
+  private cancelFade(): void {
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
+
+  private fadeVolume(from: number, to: number, durationMs: number): Promise<void> {
+    this.cancelFade();
+    if (this.isMuted || durationMs <= 0) {
+      this.audio.volume = to;
+      return Promise.resolve();
+    }
+    const steps = Math.max(4, Math.round(durationMs / 20));
+    const stepMs = durationMs / steps;
+    let currentStep = 0;
+    this.audio.volume = from;
+
+    return new Promise((resolve) => {
+      this.fadeTimer = window.setInterval(() => {
+        currentStep += 1;
+        const progress = Math.min(1, currentStep / steps);
+        const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
+        try {
+          this.audio.volume = Math.min(1, Math.max(0, from + (to - from) * eased));
+        } catch {
+          // Ignore read-only volume on iOS
+        }
+        if (currentStep >= steps) {
+          this.cancelFade();
+          resolve();
+        }
+      }, stepMs);
+    });
+  }
+
+  private async fadeOutIfPlaying(durationMs = 220): Promise<void> {
+    if (!this.audio.paused && !this.audio.ended && !this.isMuted) {
+      const startVol = this.audio.volume;
+      if (startVol > 0.01) {
+        await this.fadeVolume(startVol, 0, durationMs);
+      }
+    }
   }
 
   private clearTimers(): void {
@@ -131,6 +182,7 @@ export class AudioEngine {
         const latency = this.streamStartMs > 0 ? performance.now() - this.streamStartMs : undefined;
         failoverEngine.recordSuccess(this.session.activeUrl, latency);
       }
+      void this.fadeVolume(0, this.targetVolume, 360);
       this.emit({
         state: 'playing',
         retryAttempt: 0,
@@ -314,6 +366,8 @@ export class AudioEngine {
 
   public async playRadio(station: RadioStation): Promise<void> {
     const sid = ++this.sessionId;
+    await this.fadeOutIfPlaying(200);
+    if (sid !== this.sessionId) return;
     this.wantPlaying = true;
     this.activeStation = station;
     this.activeRecitation = null;
@@ -361,6 +415,8 @@ export class AudioEngine {
       return;
     }
     const sid = ++this.sessionId;
+    await this.fadeOutIfPlaying(200);
+    if (sid !== this.sessionId) return;
     this.wantPlaying = true;
     this.activeStation = null;
     this.activeRecitation = recitation;
@@ -385,13 +441,17 @@ export class AudioEngine {
   }
 
   public pause(): void {
+    const sid = this.sessionId;
     this.wantPlaying = false;
     this.clearTimers();
-    this.audio.pause();
-    if (this.session.state !== 'idle') {
-      this.emit({ state: 'paused' as PlaybackState });
-      this.updateMediaSession('paused');
-    }
+    void this.fadeOutIfPlaying(200).then(() => {
+      if (sid !== this.sessionId && this.wantPlaying) return;
+      this.audio.pause();
+      if (this.session.state !== 'idle') {
+        this.emit({ state: 'paused' as PlaybackState });
+        this.updateMediaSession('paused');
+      }
+    });
   }
 
   public async resume(): Promise<void> {
@@ -413,19 +473,30 @@ export class AudioEngine {
   }
 
   public stop(): void {
-    this.sessionId += 1;
+    const sid = ++this.sessionId;
     this.wantPlaying = false;
     this.clearTimers();
-    this.destroyHls();
-    this.audio.pause();
-    this.audio.removeAttribute('src');
-    this.audio.load();
-    this.emit({
-      sessionId: this.sessionId,
-      state: 'idle',
-      errorMessage: null,
-    });
-    this.updateMediaSession('none');
+
+    const finishStop = () => {
+      if (sid !== this.sessionId) return;
+      this.destroyHls();
+      this.audio.pause();
+      this.audio.removeAttribute('src');
+      this.audio.load();
+      this.emit({
+        sessionId: this.sessionId,
+        state: 'idle',
+        errorMessage: null,
+      });
+      this.updateMediaSession('none');
+    };
+
+    if (this.audio.paused || this.audio.ended || this.isMuted || this.audio.volume <= 0.01) {
+      finishStop();
+      return;
+    }
+
+    void this.fadeOutIfPlaying(180).then(finishStop);
   }
 
   public seek(timeSeconds: number): void {
