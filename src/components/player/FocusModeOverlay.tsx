@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { Pause, Play, X } from 'lucide-react';
+import { useDialogFocusTrap } from '@/hooks/useDialogFocusTrap';
 import { useAppStore } from '@/stores/useAppStore';
 
 export function FocusModeOverlay() {
@@ -7,15 +8,9 @@ export function FocusModeOverlay() {
   const setFocusMode = useAppStore((s) => s.setFocusMode);
   const playback = useAppStore((s) => s.playback);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!focusMode) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFocusMode(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [focusMode, setFocusMode]);
+  useDialogFocusTrap(focusMode, dialogRef, () => setFocusMode(false));
 
   if (!focusMode) return null;
 
@@ -23,6 +18,7 @@ export function FocusModeOverlay() {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[var(--z-modal)] bg-[var(--color-bg)] flex flex-col items-center justify-center p-6 text-center"
       role="dialog"
       aria-modal="true"

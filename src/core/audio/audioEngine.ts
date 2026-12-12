@@ -364,6 +364,21 @@ export class AudioEngine {
     });
   }
 
+  public selectStationPreview(station: RadioStation): void {
+    this.activeStation = station;
+    this.activeRecitation = null;
+    this.emit({
+      mode: 'radio',
+      state: 'idle',
+      title: station.name,
+      subtitle: station.cat,
+      activeUrl: station.url,
+      errorMessage: null,
+      currentTime: 0,
+      duration: 0,
+    });
+  }
+
   public async playRadio(station: RadioStation): Promise<void> {
     const sid = ++this.sessionId;
     await this.fadeOutIfPlaying(200);

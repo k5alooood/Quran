@@ -45,8 +45,8 @@
   --color-primary-dim: rgba(212, 175, 55, 0.14);
   --color-primary-glow: rgba(212, 175, 55, 0.35);
   --color-text-primary: #f4f0e6;
-  --color-text-secondary: rgba(244, 240, 230, 0.72);
-  --color-text-muted: rgba(244, 240, 230, 0.5);
+  --color-text-secondary: #d4cfc2;
+  --color-text-muted: #b0aa9b;
   --color-border: rgba(212, 175, 55, 0.22);
   --color-separator: rgba(212, 175, 55, 0.12);
   --color-live: #d4af37;
@@ -70,8 +70,8 @@
   --color-primary-dim: rgba(122, 90, 22, 0.1);
   --color-primary-glow: rgba(122, 90, 22, 0.22);
   --color-text-primary: #1b1a16;
-  --color-text-secondary: rgba(27, 26, 22, 0.74);
-  --color-text-muted: rgba(27, 26, 22, 0.56);
+  --color-text-secondary: #3d3a33;
+  --color-text-muted: #57534a;
   --color-border: rgba(122, 90, 22, 0.22);
   --color-separator: rgba(122, 90, 22, 0.12);
   --color-live: #7a5a16;

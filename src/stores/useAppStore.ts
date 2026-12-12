@@ -9,9 +9,11 @@ import {
   getMoshafSurahIds,
   pickPreferredMoshaf,
 } from '@/services/recitationService';
+import { parseDeepLink } from '@/utils/deepLink';
 import type {
   AppTab,
   AzkarPeriod,
+  DownloadRecord,
   LocationData,
   Madhab,
   Moshaf,
@@ -43,6 +45,7 @@ interface AppState {
   worldwideStations: readonly RadioStation[];
   favorites: string[];
   activeStationId: string | null;
+  pendingDeepLinkStationId: string | null;
 
   // Audio session
   playback: PlaybackSession;
@@ -84,7 +87,10 @@ interface AppState {
 
   setSelectedRiwayahId: (id: number | null) => void;
   selectReciter: (reciter: Reciter) => void;
+  clearSelectedReciter: () => void;
+  setSelectedMoshaf: (moshaf: Moshaf) => void;
   playSurah: (surahNum: number, initialTime?: number) => void;
+  playOfflineDownload: (record: DownloadRecord) => void;
   playNextSurah: () => void;
   playPrevSurah: () => void;
   cycleRepeatMode: () => void;
@@ -179,6 +185,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   worldwideStations: [],
   favorites: [],
   activeStationId: null,
+  pendingDeepLinkStationId: null,
 
   playback: audioEngine.getSession(),
 
@@ -202,8 +209,28 @@ export const useAppStore = create<AppState>((set, get) => ({
     applyDomTheme(resolvedTheme);
     audioEngine.setVolume(migrated.volume, migrated.muted);
 
+    let lastSavedTime = -1;
     audioEngine.subscribe((session) => {
       set({ playback: session });
+      if (
+        session.mode === 'recitation' &&
+        session.state === 'playing' &&
+        Math.abs(session.currentTime - lastSavedTime) >= 5
+      ) {
+        lastSavedTime = session.currentTime;
+        const s = get();
+        safeSetItem(
+          'qr_recite_state',
+          JSON.stringify({
+            riwayahId: s.selectedRiwayahId,
+            reciterId: s.selectedReciter?.id ?? null,
+            surahNum: s.currentSurahNum,
+            time: Math.floor(session.currentTime),
+            vol: s.volume,
+            repeatMode: s.repeatMode,
+          }),
+        );
+      }
     });
 
     audioEngine.setOnRecitationEnded(() => {
@@ -215,21 +242,38 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     });
 
-    // Handle deep link ?s=eg or #prayerSection / #azCard
+    // Centralized deep-link parsing (?s=... and #hash)
     let initialTab: AppTab = 'home';
+    let initialActiveStationId: string | null = migrated.lastStationId;
+    let pendingDeepLinkStationId: string | null = null;
+
     if (typeof window !== 'undefined') {
-      const hash = window.location.hash;
-      if (hash === '#prayerSection') initialTab = 'prayer';
-      else if (hash === '#azCard') initialTab = 'azkar';
-      else if (hash === '#radio') initialTab = 'radio';
-      else if (hash === '#recitations') initialTab = 'recitations';
-      else if (hash === '#favorites') initialTab = 'favorites';
-      else if (hash === '#settings') initialTab = 'settings';
+      const parsedLink = parseDeepLink(window.location.search, window.location.hash);
+      if (parsedLink.tab) {
+        initialTab = parsedLink.tab;
+      }
+      if (parsedLink.stationId) {
+        const matched = PRIMARY_STATIONS.find((st) => st.id === parsedLink.stationId);
+        if (matched) {
+          initialActiveStationId = matched.id;
+          audioEngine.selectStationPreview(matched);
+          if (!parsedLink.tab) initialTab = 'home';
+        } else {
+          pendingDeepLinkStationId = parsedLink.stationId;
+        }
+      } else if (migrated.lastStationId) {
+        const lastSt = PRIMARY_STATIONS.find((st) => st.id === migrated.lastStationId);
+        if (lastSt) {
+          audioEngine.selectStationPreview(lastSt);
+        }
+      }
     }
 
     set({
       initialized: true,
       activeTab: initialTab,
+      activeStationId: initialActiveStationId,
+      pendingDeepLinkStationId,
       theme: resolvedTheme,
       themeMode: migrated.themeMode,
       volume: migrated.volume,
@@ -305,7 +349,22 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
   },
 
-  setWorldwideStations: (worldwideStations) => set({ worldwideStations }),
+  setWorldwideStations: (worldwideStations) => {
+    const pendingId = get().pendingDeepLinkStationId;
+    if (pendingId) {
+      const matched = worldwideStations.find((st) => st.id === pendingId);
+      if (matched) {
+        audioEngine.selectStationPreview(matched);
+        set({
+          worldwideStations,
+          activeStationId: matched.id,
+          pendingDeepLinkStationId: null,
+        });
+        return;
+      }
+    }
+    set({ worldwideStations, pendingDeepLinkStationId: null });
+  },
 
   playStation: (station) => {
     set((s) => {
@@ -361,6 +420,26 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectReciter: (reciter) => {
     const moshaf = pickPreferredMoshaf(reciter);
     set({ selectedReciter: reciter, selectedMoshaf: moshaf });
+  },
+
+  clearSelectedReciter: () => set({ selectedReciter: null, selectedMoshaf: null }),
+
+  setSelectedMoshaf: (moshaf) => set({ selectedMoshaf: moshaf }),
+
+  playOfflineDownload: (record) => {
+    set({ currentSurahNum: record.surahNumber });
+    void audioEngine.playRecitation(
+      {
+        reciterId: record.reciterId,
+        reciterName: record.reciterName,
+        riwayahId: get().selectedRiwayahId ?? 1,
+        moshafId: 0,
+        surahNumber: record.surahNumber,
+        surahName: record.surahName,
+        audioUrl: record.url,
+      },
+      0,
+    );
   },
 
   playSurah: (surahNum, initialTime = 0) => {

@@ -22,9 +22,11 @@ export const WorldwideRadioRecordSchema = z.object({
   country_code: z.string().min(2).max(4).optional(),
   category: z.string().optional(),
   url: HttpsUrlSchema,
+  fallbacks: z.array(z.union([HttpsUrlSchema, z.object({ url: HttpsUrlSchema })])).optional(),
   protocol: z.enum(['direct_audio', 'hls']).optional(),
   status: z.string(),
   last_verified_at: z.string().optional(),
+  verification_method: z.string().optional(),
   source: z.string().optional(),
 });
 

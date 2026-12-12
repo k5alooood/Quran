@@ -2,17 +2,27 @@ import { Suspense, lazy, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppShell } from '@/components/layout/AppShell';
 import { FocusModeOverlay } from '@/components/player/FocusModeOverlay';
-import { AzkarTasbeehView } from '@/features/azkar/AzkarTasbeehView';
 import { HomeView } from '@/features/home/HomeView';
-import { PrayerTimesView } from '@/features/prayer-times/PrayerTimesView';
-import { RadioView } from '@/features/radio/RadioView';
-import { RecitationsView } from '@/features/recitations/RecitationsView';
 import { QuickSearchModal } from '@/features/search/QuickSearchModal';
-import { SettingsView } from '@/features/settings/SettingsView';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
 import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
 import { useAppStore } from '@/stores/useAppStore';
 
+const RadioView = lazy(() =>
+  import('@/features/radio/RadioView').then((m) => ({ default: m.RadioView })),
+);
+const RecitationsView = lazy(() =>
+  import('@/features/recitations/RecitationsView').then((m) => ({ default: m.RecitationsView })),
+);
+const PrayerTimesView = lazy(() =>
+  import('@/features/prayer-times/PrayerTimesView').then((m) => ({ default: m.PrayerTimesView })),
+);
+const AzkarTasbeehView = lazy(() =>
+  import('@/features/azkar/AzkarTasbeehView').then((m) => ({ default: m.AzkarTasbeehView })),
+);
+const SettingsView = lazy(() =>
+  import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
 const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
 
 const queryClient = new QueryClient({
@@ -23,6 +33,15 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function TabFallback() {
+  return (
+    <div className="surface-card p-6 space-y-3" aria-busy="true" aria-label="جاري التحميل">
+      <div className="h-6 w-40 rounded-lg bg-[var(--color-primary-dim)] animate-pulse" />
+      <div className="h-24 rounded-2xl bg-[var(--color-primary-dim)] animate-pulse" />
+    </div>
+  );
+}
 
 export function App() {
   const initFromStorage = useAppStore((s) => s.initFromStorage);
@@ -90,12 +109,16 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AppShell>
         {activeTab === 'home' && <HomeView />}
-        {activeTab === 'radio' && <RadioView />}
-        {activeTab === 'favorites' && <RadioView favoritesOnly />}
-        {activeTab === 'recitations' && <RecitationsView />}
-        {activeTab === 'prayer' && <PrayerTimesView />}
-        {activeTab === 'azkar' && <AzkarTasbeehView />}
-        {activeTab === 'settings' && <SettingsView />}
+        {activeTab !== 'home' && (
+          <Suspense fallback={<TabFallback />}>
+            {activeTab === 'radio' && <RadioView />}
+            {activeTab === 'favorites' && <RadioView favoritesOnly />}
+            {activeTab === 'recitations' && <RecitationsView />}
+            {activeTab === 'prayer' && <PrayerTimesView />}
+            {activeTab === 'azkar' && <AzkarTasbeehView />}
+            {activeTab === 'settings' && <SettingsView />}
+          </Suspense>
+        )}
       </AppShell>
 
       <QuickSearchModal />

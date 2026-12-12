@@ -26,7 +26,6 @@ export const PRIMARY_STATIONS: readonly RadioStation[] = [
     country: '🇦🇪',
     countryCode: 'AE',
     url: 'https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/index.m3u8',
-    bk: 'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
   },
   {
     id: 'sau',

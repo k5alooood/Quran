@@ -1,18 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BookOpen, Check, Download, Play, Repeat, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Download,
+  HardDrive,
+  Play,
+  Repeat,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import {
   buildSurahAudioUrl,
   downloadSurahOffline,
   fetchReciters,
   fetchRiwayat,
   getMoshafSurahIds,
-  listOfflineAudioUrls,
+  reconcileOfflineDownloads,
   removeSurahOffline,
 } from '@/services/recitationService';
 import { getSurahName } from '@/data/surahs';
 import { useAppStore } from '@/stores/useAppStore';
-import { normalizeArabic, toArabicDigits } from '@/utils/arabic';
+import type { DownloadRecord } from '@/types/domain';
+import { formatArabicNumber, normalizeArabic, toArabicDigits } from '@/utils/arabic';
 
 export function RecitationsView() {
   const selectedRiwayahId = useAppStore((s) => s.selectedRiwayahId);
@@ -20,16 +31,21 @@ export function RecitationsView() {
   const selectedReciter = useAppStore((s) => s.selectedReciter);
   const selectedMoshaf = useAppStore((s) => s.selectedMoshaf);
   const selectReciter = useAppStore((s) => s.selectReciter);
+  const clearSelectedReciter = useAppStore((s) => s.clearSelectedReciter);
+  const setSelectedMoshaf = useAppStore((s) => s.setSelectedMoshaf);
   const currentSurahNum = useAppStore((s) => s.currentSurahNum);
   const playSurah = useAppStore((s) => s.playSurah);
+  const playOfflineDownload = useAppStore((s) => s.playOfflineDownload);
   const repeatMode = useAppStore((s) => s.repeatMode);
   const cycleRepeatMode = useAppStore((s) => s.cycleRepeatMode);
   const playback = useAppStore((s) => s.playback);
 
+  const [viewMode, setViewMode] = useState<'browse' | 'offline'>('browse');
   const [reciterSearch, setReciterSearch] = useState('');
   const [surahSearch, setSurahSearch] = useState('');
-  const [offlineUrls, setOfflineUrls] = useState<Set<string>>(new Set());
+  const [downloads, setDownloads] = useState<DownloadRecord[]>([]);
   const [downloadingSurah, setDownloadingSurah] = useState<number | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const riwayatQuery = useQuery({
     queryKey: ['riwayat'],
@@ -46,9 +62,16 @@ export function RecitationsView() {
     staleTime: 1000 * 60 * 30,
   });
 
+  const refreshDownloads = async () => {
+    const records = await reconcileOfflineDownloads();
+    setDownloads(records);
+  };
+
   useEffect(() => {
-    void listOfflineAudioUrls().then(setOfflineUrls);
+    void refreshDownloads();
   }, []);
+
+  const offlineUrls = useMemo(() => new Set(downloads.map((d) => d.url)), [downloads]);
 
   const filteredReciters = useMemo(() => {
     const list = recitersQuery.data ?? [];
@@ -70,14 +93,11 @@ export function RecitationsView() {
     if (!selectedReciter || !selectedMoshaf) return;
     const url = buildSurahAudioUrl(selectedMoshaf, surahNum);
     if (!url) return;
+    setDownloadError(null);
 
     if (offlineUrls.has(url)) {
       await removeSurahOffline(url);
-      setOfflineUrls((prev) => {
-        const next = new Set(prev);
-        next.delete(url);
-        return next;
-      });
+      await refreshDownloads();
       return;
     }
 
@@ -89,10 +109,17 @@ export function RecitationsView() {
         reciterName: selectedReciter.name,
         surahNumber: surahNum,
       });
-      setOfflineUrls((prev) => new Set(prev).add(url));
+      await refreshDownloads();
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'تعذّر حفظ التلاوة في ذاكرة الجهاز.');
     } finally {
       setDownloadingSurah(null);
     }
+  };
+
+  const handleDeleteOfflineRecord = async (url: string) => {
+    await removeSurahOffline(url);
+    await refreshDownloads();
   };
 
   return (
@@ -103,30 +130,138 @@ export function RecitationsView() {
           <span>التلاوات الكاملة</span>
         </h1>
 
-        <button
-          type="button"
-          onClick={cycleRepeatMode}
-          className="px-3 py-1.5 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
-          aria-label="وضع التكرار"
-        >
-          <Repeat className="w-3.5 h-3.5" />
-          <span>
-            {repeatMode === 'one'
-              ? 'تكرار السورة'
-              : repeatMode === 'all'
-                ? 'تشغيل متواصل'
-                : 'بدون تكرار'}
-          </span>
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <div
+            className="inline-flex rounded-full p-1 bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]"
+            role="tablist"
+            aria-label="وضع عرض التلاوات"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'browse'}
+              onClick={() => setViewMode('browse')}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                viewMode === 'browse'
+                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                  : 'text-[var(--color-text-secondary)]'
+              }`}
+            >
+              تصفح القرّاء
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'offline'}
+              onClick={() => {
+                setViewMode('offline');
+                void refreshDownloads();
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors inline-flex items-center gap-1 ${
+                viewMode === 'offline'
+                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                  : 'text-[var(--color-text-secondary)]'
+              }`}
+            >
+              <HardDrive className="w-3.5 h-3.5" />
+              <span>المحفوظة ({toArabicDigits(downloads.length)})</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={cycleRepeatMode}
+            className="px-3 py-1.5 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
+            aria-label="وضع التكرار"
+          >
+            <Repeat className="w-3.5 h-3.5" />
+            <span>
+              {repeatMode === 'one'
+                ? 'تكرار السورة'
+                : repeatMode === 'all'
+                  ? 'تشغيل متواصل'
+                  : 'بدون تكرار'}
+            </span>
+          </button>
+        </div>
       </div>
 
-      {/* Riwayah selector */}
-      {!selectedReciter && (
+      {downloadError && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-[var(--color-error-dim)] border border-[var(--color-error)]/40 text-xs font-semibold text-[var(--color-error)]"
+        >
+          {downloadError}
+        </div>
+      )}
+
+      {/* Offline Downloads View (works 100% offline without remote reciter API) */}
+      {viewMode === 'offline' && (
+        <div className="space-y-3">
+          {downloads.length === 0 ? (
+            <div className="text-center py-10 space-y-2 text-sm text-[var(--color-text-muted)]">
+              <p>لا توجد تلاوات محفوظة بدون إنترنت بعد.</p>
+              <p className="text-xs">اختر قارئًا ثم اضغط على أيقونة التنزيل بجانب أي سورة لحفظها.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="list">
+              {downloads.map((rec) => {
+                const isPlayingThis =
+                  playback.mode === 'recitation' && playback.activeUrl === rec.url;
+                const sizeMb = rec.sizeBytes ? rec.sizeBytes / (1024 * 1024) : null;
+                return (
+                  <div
+                    key={rec.url}
+                    role="listitem"
+                    className={`flex items-center justify-between gap-2 p-3 rounded-xl border ${
+                      isPlayingThis
+                        ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)]'
+                        : 'bg-[var(--color-bg-secondary)]/70 border-[var(--color-separator)]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => playOfflineDownload(rec)}
+                      className="flex items-center gap-2.5 min-w-0 flex-1 text-start"
+                    >
+                      <span className="w-8 h-8 rounded-full bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        {toArabicDigits(rec.surahNumber)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                          سورة {rec.surahName}
+                        </span>
+                        <span className="block text-xs text-[var(--color-text-secondary)] truncate">
+                          {rec.reciterName}
+                          {sizeMb ? ` · ${formatArabicNumber(sizeMb, 1)} م.ب` : ''}
+                        </span>
+                      </span>
+                      <Play className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteOfflineRecord(rec.url)}
+                      aria-label={`حذف سورة ${rec.surahName} من المحفوظات`}
+                      className="touch-target flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-error)] shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Browse Reciters */}
+      {viewMode === 'browse' && !selectedReciter && (
         <div className="space-y-3">
           <div>
             <label
               htmlFor="riwayahSelect"
-              className="block text-xs font-bold text-[var(--color-text-muted)] mb-1.5"
+              className="block text-xs font-bold text-[var(--color-text-secondary)] mb-1.5"
             >
               الرواية
             </label>
@@ -168,7 +303,7 @@ export function RecitationsView() {
           ) : recitersQuery.isError ? (
             <div className="text-center py-8 space-y-2">
               <p className="text-sm text-[var(--color-error)]">
-                تعذّر تحميل قائمة القرّاء. تحقق من اتصالك بالإنترنت.
+                تعذّر تحميل قائمة القرّاء. تحقق من اتصالك بالإنترنت أو افتح تبويب المحفوظة.
               </p>
               <button
                 type="button"
@@ -209,12 +344,12 @@ export function RecitationsView() {
       )}
 
       {/* Surah list for selected reciter */}
-      {selectedReciter && (
+      {viewMode === 'browse' && selectedReciter && (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--color-separator)]">
             <button
               type="button"
-              onClick={() => selectReciter(null as unknown as never)}
+              onClick={clearSelectedReciter}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] hover:underline"
             >
               <ArrowRight className="w-4 h-4" />
@@ -224,6 +359,32 @@ export function RecitationsView() {
               {selectedReciter.name}
             </div>
           </div>
+
+          {selectedReciter.moshaf.length > 1 && selectedMoshaf && (
+            <div>
+              <label
+                htmlFor="moshafSelect"
+                className="block text-xs font-bold text-[var(--color-text-secondary)] mb-1"
+              >
+                المصحف / التلاوة
+              </label>
+              <select
+                id="moshafSelect"
+                value={selectedMoshaf.id}
+                onChange={(e) => {
+                  const found = selectedReciter.moshaf.find((m) => m.id === Number(e.target.value));
+                  if (found) setSelectedMoshaf(found);
+                }}
+                className="w-full px-3.5 py-2 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-primary)]"
+              >
+                {selectedReciter.moshaf.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="relative">
             <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />

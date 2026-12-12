@@ -1,6 +1,6 @@
 {
   "name": "quran-kareem-live",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "description": "القرآن الكريم مباشر — بث حي لإذاعات القرآن، التلاوات، مواقيت الصلاة، القبلة والأذكار",
@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "validate:stations": "node scripts/validate-stations.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.71.0",

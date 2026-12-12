@@ -15,6 +15,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'autoUpdate',
       includeAssets: [
         'favicon-16.png',
@@ -25,7 +28,6 @@ export default defineConfig({
         'icon-simple.svg',
         'audio/takbeer.mp3',
         'data/worldwide-quran-radio.json',
-        'sw-offline-audio.js',
       ],
       manifest: {
         name: 'القرآن الكريم مباشر',
@@ -72,37 +74,8 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        cleanupOutdatedCaches: true,
-        skipWaiting: true,
-        clientsClaim: true,
-        importScripts: ['./sw-offline-audio.js'],
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
-        navigateFallback: 'index.html',
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/mp3quran\.net\/api\/v3\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'quran-mp3quran-api-v1',
-              expiration: {
-                maxEntries: 40,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'quran-google-fonts-v1',
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-            },
-          },
-        ],
       },
     }),
   ],

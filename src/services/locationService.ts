@@ -270,6 +270,48 @@ function containsArabic(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);
 }
 
+const CITY_AR_MAP: Record<string, string> = {
+  dubai: 'دبي',
+  'abu dhabi': 'أبوظبي',
+  sharjah: 'الشارقة',
+  ajman: 'عجمان',
+  cairo: 'القاهرة',
+  giza: 'الجيزة',
+  alexandria: 'الإسكندرية',
+  minya: 'المنيا',
+  'al minya': 'المنيا',
+  makkah: 'مكة المكرمة',
+  mecca: 'مكة المكرمة',
+  madinah: 'المدينة المنورة',
+  medina: 'المدينة المنورة',
+  riyadh: 'الرياض',
+  jeddah: 'جدة',
+  dammam: 'الدمام',
+  doha: 'الدوحة',
+  kuwait: 'الكويت',
+  'kuwait city': 'الكويت',
+  manama: 'المنامة',
+  muscat: 'مسقط',
+  amman: 'عمّان',
+  jerusalem: 'القدس',
+  beirut: 'بيروت',
+  baghdad: 'بغداد',
+  rabat: 'الرباط',
+  casablanca: 'الدار البيضاء',
+  algiers: 'الجزائر',
+  tunis: 'تونس',
+  istanbul: 'إسطنبول',
+  london: 'لندن',
+  paris: 'باريس',
+  'new york': 'نيويورك',
+};
+
+function localizeCityName(city: string): string {
+  const trimmed = city.trim();
+  if (!trimmed || containsArabic(trimmed)) return trimmed;
+  return CITY_AR_MAP[trimmed.toLowerCase()] ?? trimmed;
+}
+
 async function detectFromIp(): Promise<LocationData | null> {
   const endpoints = [
     {
@@ -319,7 +361,7 @@ async function detectFromIp(): Promise<LocationData | null> {
       const mapped = ep.map(raw);
       if (!Number.isFinite(mapped.lat) || !Number.isFinite(mapped.lon)) continue;
 
-      let city = mapped.city.slice(0, 80);
+      let city = localizeCityName(mapped.city.slice(0, 80));
       let country = mapped.country.slice(0, 80);
       if (!containsArabic(city)) {
         const ar = await reverseGeocodeArabic(mapped.lat, mapped.lon);

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Radio, Search, X } from 'lucide-react';
+import { BookOpen, Radio, Search, User, X } from 'lucide-react';
 import { SURAHS } from '@/data/surahs';
-import { loadWorldwideStations } from '@/services/worldwideRadioService';
+import { useDialogFocusTrap } from '@/hooks/useDialogFocusTrap';
+import { getAllCachedReciters } from '@/services/recitationService';
 import { searchUnified } from '@/services/searchService';
+import { loadWorldwideStations } from '@/services/worldwideRadioService';
 import { useAppStore } from '@/stores/useAppStore';
+import type { Reciter } from '@/types/domain';
 import { toArabicDigits } from '@/utils/arabic';
 
 export function QuickSearchModal() {
@@ -13,10 +16,15 @@ export function QuickSearchModal() {
   const worldwideStations = useAppStore((s) => s.worldwideStations);
   const setWorldwideStations = useAppStore((s) => s.setWorldwideStations);
   const playStation = useAppStore((s) => s.playStation);
+  const selectReciter = useAppStore((s) => s.selectReciter);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
 
   const [query, setQuery] = useState('');
+  const [cachedReciters, setCachedReciters] = useState<Reciter[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocusTrap(searchOpen, dialogRef, () => setSearchOpen(false), inputRef);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -25,16 +33,8 @@ export function QuickSearchModal() {
         if (list.length > 0) setWorldwideStations(list);
       });
     }
-    const t = window.setTimeout(() => inputRef.current?.focus(), 20);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSearchOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [searchOpen, setSearchOpen, setWorldwideStations, worldwideStations.length]);
+    void getAllCachedReciters().then(setCachedReciters);
+  }, [searchOpen, setWorldwideStations, worldwideStations.length]);
 
   const allStations = useMemo(
     () => [...stations, ...worldwideStations],
@@ -46,9 +46,9 @@ export function QuickSearchModal() {
       searchUnified(query, {
         stations: allStations,
         surahs: SURAHS,
-        reciters: [],
+        reciters: cachedReciters,
       }),
-    [allStations, query],
+    [allStations, cachedReciters, query],
   );
 
   if (!searchOpen) return null;
@@ -62,6 +62,7 @@ export function QuickSearchModal() {
       onClick={() => setSearchOpen(false)}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-lg surface-elevated overflow-hidden flex flex-col max-h-[80dvh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -114,6 +115,34 @@ export function QuickSearchModal() {
             </div>
           )}
 
+          {results.reciters.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold text-[var(--color-primary)] px-2">القرّاء</div>
+              {results.reciters.map((rec) => (
+                <button
+                  key={rec.id}
+                  type="button"
+                  onClick={() => {
+                    selectReciter(rec);
+                    setActiveTab('recitations');
+                    setSearchOpen(false);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl hover:bg-[var(--color-primary-dim)] text-start transition-colors"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <User className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                    <span className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
+                      {rec.name}
+                    </span>
+                  </span>
+                  <span className="text-xs text-[var(--color-text-muted)] shrink-0">
+                    {toArabicDigits(rec.moshaf[0]?.surah_total ?? 114)} سورة
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {results.surahs.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-bold text-[var(--color-primary)] px-2">سور القرآن</div>
@@ -141,11 +170,13 @@ export function QuickSearchModal() {
             </div>
           )}
 
-          {results.stations.length === 0 && results.surahs.length === 0 && (
-            <div className="py-8 text-center text-sm text-[var(--color-text-muted)]">
-              لا توجد نتائج مطابقة
-            </div>
-          )}
+          {results.stations.length === 0 &&
+            results.reciters.length === 0 &&
+            results.surahs.length === 0 && (
+              <div className="py-8 text-center text-sm text-[var(--color-text-muted)]">
+                لا توجد نتائج مطابقة
+              </div>
+            )}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass, X } from 'lucide-react';
+import { useDialogFocusTrap } from '@/hooks/useDialogFocusTrap';
 import { detectLocation, MAKKAH_FALLBACK } from '@/services/locationService';
 import {
   calculateQiblaBearing,
@@ -34,6 +35,9 @@ export default function QiblaModal() {
   const [sensorStatus, setSensorStatus] = useState<SensorStatus>('idle');
   const [needsCalibration, setNeedsCalibration] = useState(false);
   const smoothedHeadingRef = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocusTrap(qiblaOpen, dialogRef, () => setQiblaOpen(false));
 
   const activeLoc = location ?? MAKKAH_FALLBACK;
   const bearing = calculateQiblaBearing(activeLoc.lat, activeLoc.lon);
@@ -136,6 +140,7 @@ export default function QiblaModal() {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[var(--z-modal)] bg-[var(--color-bg)] flex flex-col"
       role="dialog"
       aria-modal="true"

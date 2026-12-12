@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 import type { AppTab } from '@/types/domain';
+import { parseDeepLink } from '@/utils/deepLink';
 
 interface AppShellProps {
   children: ReactNode;
@@ -56,18 +57,19 @@ export function AppShell({ children }: AppShellProps) {
   const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
 
   useEffect(() => {
-    const onHashChange = () => {
-      const h = window.location.hash;
-      if (h === '#prayerSection') setActiveTab('prayer');
-      else if (h === '#azCard') setActiveTab('azkar');
-      else if (h === '#radio') setActiveTab('radio');
-      else if (h === '#recitations') setActiveTab('recitations');
-      else if (h === '#favorites') setActiveTab('favorites');
-      else if (h === '#settings') setActiveTab('settings');
+    const syncFromUrl = () => {
+      const { tab } = parseDeepLink(window.location.search, window.location.hash);
+      if (tab && tab !== activeTab) {
+        setActiveTab(tab);
+      }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [setActiveTab]);
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, [activeTab, setActiveTab]);
 
   return (
     <div className="min-h-dvh flex flex-col lg:flex-row">
@@ -88,7 +90,9 @@ export function AppShell({ children }: AppShellProps) {
             <div className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
               القرآن الكريم مباشر
             </div>
-            <div className="text-xs text-[var(--color-text-muted)]">الإصدار ٧٫٠</div>
+            <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
+              الإصدار ٧٫١
+            </div>
           </div>
         </div>
 

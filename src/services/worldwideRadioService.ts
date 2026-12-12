@@ -28,6 +28,10 @@ export async function loadWorldwideStations(): Promise<RadioStation[]> {
         if (seen.has(rec.url)) continue;
         seen.add(rec.url);
 
+        const fallbacks = (rec.fallbacks ?? [])
+          .map((f) => (typeof f === 'string' ? f : f.url))
+          .filter((u) => u && u !== rec.url);
+
         const station: RadioStation = {
           id: rec.id,
           name: rec.name_ar || rec.name_en || rec.id,
@@ -35,6 +39,7 @@ export async function loadWorldwideStations(): Promise<RadioStation[]> {
           country: rec.country_code || '🌐',
           url: rec.url,
           external: true,
+          ...(fallbacks.length > 0 ? { fallbacks } : {}),
           ...(rec.name_en ? { nameEn: rec.name_en } : {}),
           ...(rec.country_code ? { countryCode: rec.country_code } : {}),
           ...(rec.source ? { source: rec.source } : {}),

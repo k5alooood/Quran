@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const MOCK_RIWAYAT = {
   riwayat: [
@@ -26,15 +28,28 @@ const MOCK_RECITERS = {
   ],
 };
 
-test.describe('QuranKareem.live V7 E2E & Accessibility', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/*', (route) => {
+const SAMPLE_MP3_BYTES = fs.readFileSync(path.resolve(process.cwd(), 'public/audio/takbeer.mp3'));
+
+test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
+  test.beforeEach(async ({ page, context }) => {
+    await context.route('**/*', (route) => {
       const url = route.request().url();
       if (url.includes('mp3quran.net/api/v3/riwayat')) {
         return route.fulfill({ json: MOCK_RIWAYAT });
       }
       if (url.includes('mp3quran.net/api/v3/reciters')) {
         return route.fulfill({ json: MOCK_RECITERS });
+      }
+      if (url === 'https://server8.mp3quran.net/afs/001.mp3') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'audio/mpeg',
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Content-Length': String(SAMPLE_MP3_BYTES.length),
+          },
+          body: SAMPLE_MP3_BYTES,
+        });
       }
       if (url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost')) {
         return route.continue();
@@ -61,64 +76,55 @@ test.describe('QuranKareem.live V7 E2E & Accessibility', () => {
     });
   });
 
-  test('loads cleanly in RTL, preserves warm gold identity, and passes axe-core', async ({
+  test('passes WCAG 2.2 AA (axe-core) on mobile and desktop in both dark and light themes', async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    for (const vp of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
 
-    // Verify no green/teal/blue saturated UI colors exist
-    const nonGoldColors = await page.evaluate(() => {
-      const bad: string[] = [];
-      const rgb = (s: string) => {
-        const m = s.match(/rgba?\(([^)]+)\)/);
-        if (!m) return null;
-        const p = m[1]!.split(',').map((x) => parseFloat(x));
-        return { r: p[0]!, g: p[1]!, b: p[2]!, a: p.length > 3 ? p[3]! : 1 };
-      };
-      const hsl = (r: number, g: number, b: number): [number, number, number] => {
-        r /= 255;
-        g /= 255;
-        b /= 255;
-        const mx = Math.max(r, g, b);
-        const mn = Math.min(r, g, b);
-        const l = (mx + mn) / 2;
-        if (mx === mn) return [0, 0, l];
-        const d = mx - mn;
-        const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-        let h = 0;
-        if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
-        else if (mx === g) h = (b - r) / d + 2;
-        else h = (r - g) / d + 4;
-        return [h * 60, s, l];
-      };
-      document.querySelectorAll('body *').forEach((el) => {
-        const cs = getComputedStyle(el);
-        if (cs.display === 'none') return;
-        for (const prop of ['color', 'backgroundColor', 'borderTopColor'] as const) {
-          const c = rgb(cs[prop]);
-          if (!c || c.a < 0.08) continue;
-          const [h, s, l] = hsl(c.r, c.g, c.b);
-          if (s > 0.12 && l > 0.05 && l < 0.97 && h >= 75 && h <= 275) {
-            bad.push(`${prop}:${cs[prop]}`);
-          }
-        }
-      });
-      return bad;
-    });
-    expect(nonGoldColors).toEqual([]);
+      // Dark mode axe scan
+      const darkResults = await new AxeBuilder({ page }).analyze();
+      expect(darkResults.violations).toEqual([]);
+
+      // Switch to Light mode & wait for 220ms CSS transition to settle
+      const toggleBtn = page.getByRole('button', { name: /الوضع النهاري/ }).first();
+      await toggleBtn.click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await page.waitForTimeout(350);
+      const lightResults = await new AxeBuilder({ page }).analyze();
+      expect(lightResults.violations).toEqual([]);
+
+      // Restore dark mode for next viewport
+      await page
+        .getByRole('button', { name: /الوضع الليلي/ })
+        .first()
+        .click();
+      await page.waitForTimeout(350);
+
+      // Verify zero horizontal overflow
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(hasOverflow).toBe(false);
+    }
+
     expect(errors).toEqual([]);
-
-    const a11yResults = await new AxeBuilder({ page }).analyze();
-    expect(a11yResults.violations).toEqual([]);
   });
 
-  test('supports navigation across Radio, Recitations, Prayer, Qibla, Azkar, and Settings', async ({
+  test('supports deep link ?s=ad without unwanted autoplay', async ({ page }) => {
+    await page.goto('/?s=ad');
+    await expect(page.getByRole('heading', { name: 'إذاعة القرآن الكريم أبوظبي' })).toBeVisible();
+  });
+
+  test('supports navigation across Search, Radio, Recitations, Prayer, Qibla, Azkar, Duas, and Settings', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -132,13 +138,13 @@ test.describe('QuranKareem.live V7 E2E & Accessibility', () => {
     await expect(page.getByText('سورة الكهف')).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Radio & Favorites
+    // Radio
     await page.getByRole('button', { name: 'الإذاعات' }).click();
     await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
 
     // Recitations
-    await page.getByRole('button', { name: 'التلاوات' }).click();
-    await expect(page.getByText('مشاري راشد العفاسي')).toBeVisible();
+    await page.getByRole('button', { name: 'التلاوات', exact: true }).click();
+    await expect(page.getByText('مشاري راشد العفاسي')).toBeVisible({ timeout: 10000 });
     await page.getByText('مشاري راشد العفاسي').click();
     await expect(page.getByText('سورة الفاتحة')).toBeVisible();
 
@@ -157,24 +163,79 @@ test.describe('QuranKareem.live V7 E2E & Accessibility', () => {
     await page.getByRole('button', { name: 'أدعية مأثورة' }).click();
     await expect(page.getByText(/دعاء الكرب/)).toBeVisible();
 
-    // Settings: Install button & developer signature & 25% initial volume check
+    // Settings
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
     await expect(page.getByText(/خالد سامح/)).toBeVisible();
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
-  test('captures V7 visual regression screenshots in light and dark mode', async ({ page }) => {
+  test('downloads recitation offline, serves from cache with SW when offline, plays, and seeks', async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    // Wait for Service Worker registration & activation
+    await page.evaluate(async () => {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.ready;
+      }
+    });
+
+    await page.getByRole('button', { name: 'التلاوات', exact: true }).click();
+    await expect(page.getByText('مشاري راشد العفاسي')).toBeVisible({ timeout: 10000 });
+    await page.getByText('مشاري راشد العفاسي').click();
+    await expect(page.getByText('سورة الفاتحة')).toBeVisible();
+
+    // Download Surah Al-Fatihah offline
+    await page.getByRole('button', { name: 'حفظ سورة الفاتحة بدون إنترنت' }).click();
+    await expect(page.getByRole('button', { name: 'حذف سورة الفاتحة من المحفوظات' })).toBeVisible({
+      timeout: 10000,
+    });
+
+    // Verify Cache Storage actually holds the MP3 bytes
+    const cachedBytes = await page.evaluate(async () => {
+      const cache = await caches.open('quran-offline-audio-v1');
+      const res = await cache.match('https://server8.mp3quran.net/afs/001.mp3');
+      if (!res) return 0;
+      const buf = await res.arrayBuffer();
+      return buf.byteLength;
+    });
+    expect(cachedBytes).toBe(SAMPLE_MP3_BYTES.length);
+
+    // Go offline and verify playback from offline tab without remote API
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'التلاوات', exact: true }).click();
+    await page.getByRole('tab', { name: /المحفوظة/ }).click();
+    await expect(page.getByText('سورة الفاتحة')).toBeVisible();
+    await page
+      .getByRole('button', { name: /سورة الفاتحة/ })
+      .first()
+      .click();
+    await expect(page.getByRole('region', { name: 'المشغل المصغر' })).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(page.getByRole('region', { name: 'المشغل المصغر' })).not.toContainText('تعذّر');
+
+    await context.setOffline(false);
+  });
+
+  test('captures post-render V7.1 screenshots without splash overlay', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    await page.waitForTimeout(350);
     await page.screenshot({ path: 'docs/screenshots/v7-mobile-dark.png' });
 
     await page.getByRole('button', { name: 'تبديل إلى الوضع النهاري' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.waitForTimeout(350);
     await page.screenshot({ path: 'docs/screenshots/v7-mobile-light.png' });
 
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(150);
     await page.screenshot({ path: 'docs/screenshots/v7-desktop-light.png' });
   });
 

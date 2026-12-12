@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { isStandaloneInstalled } from '@/pwa/installHelper';
 
 export function PwaSplashScreen() {
   const [phase, setPhase] = useState<'visible' | 'fading' | 'gone'>(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (typeof window === 'undefined') return 'gone';
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // Only show splash entrance in installed standalone PWA mode so web LCP is 0ms delayed
+    if (reducedMotion || !isStandaloneInstalled()) {
       return 'gone';
     }
     return 'visible';
@@ -33,7 +34,7 @@ export function PwaSplashScreen() {
       <div className="pwa-splash-emblem flex flex-col items-center gap-5">
         <div className="relative w-28 h-28 flex items-center justify-center">
           <div className="pwa-splash-ring absolute inset-0 rounded-full border border-dashed border-[var(--color-primary)]/45" />
-          <div className="absolute inset-2 rounded-full border border-[var(--color-border)] bg-[var(--color-primary-dim)] shadow-[0_0_32px_var(--color-primary-glow)]" />
+          <div className="absolute inset-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[0_0_24px_var(--color-primary-glow)]" />
           <img src="./icon-simple.svg" alt="" className="relative w-12 h-12" />
         </div>
 
