@@ -85,58 +85,24 @@ export function NowPlayingCard() {
         <span>{statusText}</span>
       </div>
 
-      {/* Pre-Stream Connecting Broadcast Waves OR Active Equalizer Visualizer */}
-      <div className="h-12 flex items-center justify-center" aria-hidden="true">
-        {isBusy ? (
-          <svg
-            viewBox="0 0 64 48"
-            className="w-16 h-12 text-[var(--color-primary)] drop-shadow-[0_0_8px_var(--color-primary-glow)]"
-          >
-            <circle cx="32" cy="24" r="4.5" fill="currentColor" className="stream-wave-dot" />
-            <path
-              d="M23 16a12 12 0 0 0 0 16M41 16a12 12 0 0 1 0 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              className="stream-wave-arc-1"
-            />
-            <path
-              d="M17 11a20 20 0 0 0 0 26M47 11a20 20 0 0 1 0 26"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="stream-wave-arc-2"
-            />
-            <path
-              d="M11 6a28 28 0 0 0 0 36M53 6a28 28 0 0 1 0 36"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              className="stream-wave-arc-3"
-            />
-          </svg>
-        ) : (
-          <div
-            className={`h-11 flex items-end justify-center gap-1.5 ${isPlaying ? 'viz-on' : ''}`}
-          >
-            {VIZ_BARS.map((bar, idx) => (
-              <span
-                key={idx}
-                className="viz-bar w-1.5 rounded-full bg-[var(--color-primary)]"
-                style={
-                  {
-                    height: `${bar.h}px`,
-                    '--dur': bar.dur,
-                    '--delay': bar.delay,
-                  } as CSSProperties
-                }
-              />
-            ))}
-          </div>
-        )}
+      {/* Active Equalizer Visualizer */}
+      <div
+        className={`h-11 flex items-end justify-center gap-1.5 ${isPlaying ? 'viz-on' : ''}`}
+        aria-hidden="true"
+      >
+        {VIZ_BARS.map((bar, idx) => (
+          <span
+            key={idx}
+            className="viz-bar w-1.5 rounded-full bg-[var(--color-primary)]"
+            style={
+              {
+                height: `${bar.h}px`,
+                '--dur': bar.dur,
+                '--delay': bar.delay,
+              } as CSSProperties
+            }
+          />
+        ))}
       </div>
 
       {/* Title & Subtitle */}

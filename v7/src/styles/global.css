@@ -104,6 +104,7 @@
 }
 
 .tabular-nums {
+  font-family: var(--font-numerals);
   font-variant-numeric: tabular-nums;
 }
 
@@ -183,49 +184,6 @@ input[type='range'].gold-slider::-webkit-slider-thumb {
 
 .play-btn-playing::after {
   animation-delay: 1.2s;
-}
-
-/* Pre-stream broadcast wave animation */
-@keyframes streamArcPulse {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes streamDotPulse {
-  0%,
-  100% {
-    transform: scale(0.92);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
-  }
-}
-
-.stream-wave-dot {
-  transform-origin: center;
-  animation: streamDotPulse 1.6s ease-in-out infinite;
-}
-
-.stream-wave-arc-1 {
-  animation: streamArcPulse 1.6s ease-in-out infinite;
-  animation-delay: 0s;
-}
-
-.stream-wave-arc-2 {
-  animation: streamArcPulse 1.6s ease-in-out infinite;
-  animation-delay: 0.25s;
-}
-
-.stream-wave-arc-3 {
-  animation: streamArcPulse 1.6s ease-in-out infinite;
-  animation-delay: 0.5s;
 }
 
 /* PWA Entrance Splash */
