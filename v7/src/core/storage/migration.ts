@@ -72,11 +72,12 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
   const themeMode: ThemeMode = rawThemeMode === 'system' ? 'system' : 'manual';
   const theme: ResolvedTheme = rawTheme === 'light' ? 'light' : 'dark';
 
-  // Volume & mute
-  const parsedVol = Number(storage.getItem('qr_vol'));
+  // Volume & mute (default 25% when no saved value)
+  const rawVol = storage.getItem('qr_vol');
+  const parsedVol = rawVol !== null && rawVol.trim() !== '' ? Number(rawVol) : Number.NaN;
   const volume = Number.isFinite(parsedVol)
     ? Math.min(100, Math.max(0, Math.round(parsedVol)))
-    : 80;
+    : 25;
   const rawMuted = storage.getItem('qr_muted');
   const muted = rawMuted === '1' || rawMuted === 'true';
 
@@ -97,7 +98,11 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
   // Azkar progress (with date-aware reset)
   const today = getLocalDateKey();
   const storedDate = storage.getItem('qr_azdate') ?? '';
-  let azkarProgress: Record<AzkarPeriod, Record<string, number>> = { morning: {}, evening: {} };
+  let azkarProgress: Record<AzkarPeriod, Record<string, number>> = {
+    morning: {},
+    evening: {},
+    duas: {},
+  };
   if (storedDate === today) {
     const parsedAz = LegacyAzkarProgressSchema.safeParse(
       safeJsonParse(storage.getItem('qr_azprog')),
@@ -106,6 +111,7 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
       azkarProgress = {
         morning: parsedAz.data.morning,
         evening: parsedAz.data.evening,
+        duas: parsedAz.data.duas,
       };
     }
   }

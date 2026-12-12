@@ -145,7 +145,7 @@ export interface QiblaState {
   readonly needsCalibration: boolean;
 }
 
-export type AzkarPeriod = 'morning' | 'evening';
+export type AzkarPeriod = 'morning' | 'evening' | 'duas';
 
 export interface AzkarItem {
   readonly id: string;

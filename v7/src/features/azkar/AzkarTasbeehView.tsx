@@ -137,24 +137,24 @@ export function AzkarTasbeehView() {
         )}
       </section>
 
-      {/* Azkar Section */}
-      <section className="surface-card p-4 sm:p-6 space-y-4" aria-label="أذكار الصباح والمساء">
+      {/* Azkar & Documented Duas Section */}
+      <section className="surface-card p-4 sm:p-6 space-y-4" aria-label="الأذكار والأدعية المأثورة">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 className="font-display font-bold text-xl text-[var(--color-primary)]">
-              أذكار الصباح والمساء
+              الأذكار والأدعية المأثورة
             </h2>
             <p className="text-xs text-[var(--color-text-muted)]">
               أنجزت {toArabicDigits(completedCount)} من {toArabicDigits(items.length)}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="inline-flex rounded-full p-1 bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
               <button
                 type="button"
                 onClick={() => setPeriod('morning')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
                   period === 'morning'
                     ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
                     : 'text-[var(--color-text-secondary)]'
@@ -165,7 +165,7 @@ export function AzkarTasbeehView() {
               <button
                 type="button"
                 onClick={() => setPeriod('evening')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
                   period === 'evening'
                     ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
                     : 'text-[var(--color-text-secondary)]'
@@ -173,12 +173,23 @@ export function AzkarTasbeehView() {
               >
                 المساء
               </button>
+              <button
+                type="button"
+                onClick={() => setPeriod('duas')}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  period === 'duas'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                    : 'text-[var(--color-text-secondary)]'
+                }`}
+              >
+                أدعية مأثورة
+              </button>
             </div>
 
             <button
               type="button"
               onClick={() => resetAzkarPeriod(period)}
-              aria-label="إعادة ضبط أذكار الفترة"
+              aria-label="إعادة ضبط القسم"
               className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] flex items-center justify-center"
             >
               <RotateCcw className="w-4 h-4" />
@@ -223,7 +234,7 @@ export function AzkarTasbeehView() {
                         <span>تم</span>
                       </>
                     ) : (
-                      <span>تكرار</span>
+                      <span>{period === 'duas' ? 'قرأتُه' : 'تكرار'}</span>
                     )}
                   </button>
                 </div>

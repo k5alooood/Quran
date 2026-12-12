@@ -169,7 +169,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   theme: 'dark',
   themeMode: 'manual',
-  volume: 80,
+  volume: 25,
   muted: false,
   madhab: 'shafi',
   prayerBellEnabled: false,
@@ -191,7 +191,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   tasbeehCount: 0,
   tasbeehTarget: 99,
   azkarDate: '',
-  azkarProgress: { morning: {}, evening: {} },
+  azkarProgress: { morning: {}, evening: {}, duas: {} },
 
   location: null,
 
@@ -470,6 +470,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const nextProg: Record<AzkarPeriod, Record<string, number>> = {
         morning: { ...s.azkarProgress.morning },
         evening: { ...s.azkarProgress.evening },
+        duas: { ...s.azkarProgress.duas },
       };
       nextProg[period][id] = current + 1;
       safeSetItem('qr_azprog', JSON.stringify(nextProg));
@@ -483,6 +484,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const nextProg: Record<AzkarPeriod, Record<string, number>> = {
         morning: period === 'morning' ? {} : { ...s.azkarProgress.morning },
         evening: period === 'evening' ? {} : { ...s.azkarProgress.evening },
+        duas: period === 'duas' ? {} : { ...s.azkarProgress.duas },
       };
       safeSetItem('qr_azprog', JSON.stringify(nextProg));
       return { azkarProgress: nextProg };

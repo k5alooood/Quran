@@ -1,7 +1,20 @@
+import type { CSSProperties } from 'react';
 import { Maximize2, Pause, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import { audioEngine } from '@/core/audio/audioEngine';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatDurationAr, toArabicDigits } from '@/utils/arabic';
+
+const VIZ_BARS = [
+  { h: 24, dur: '0.62s', delay: '0.00s' },
+  { h: 38, dur: '0.78s', delay: '0.12s' },
+  { h: 28, dur: '0.55s', delay: '0.24s' },
+  { h: 42, dur: '0.84s', delay: '0.08s' },
+  { h: 32, dur: '0.66s', delay: '0.20s' },
+  { h: 40, dur: '0.72s', delay: '0.32s' },
+  { h: 26, dur: '0.58s', delay: '0.16s' },
+  { h: 36, dur: '0.80s', delay: '0.28s' },
+  { h: 22, dur: '0.64s', delay: '0.04s' },
+] as const;
 
 export function NowPlayingCard() {
   const playback = useAppStore((s) => s.playback);
@@ -72,6 +85,26 @@ export function NowPlayingCard() {
         <span>{statusText}</span>
       </div>
 
+      {/* Animated Golden Equalizer Visualizer (active when playing) */}
+      <div
+        className={`h-11 flex items-end justify-center gap-1.5 ${isPlaying ? 'viz-on' : ''}`}
+        aria-hidden="true"
+      >
+        {VIZ_BARS.map((bar, idx) => (
+          <span
+            key={idx}
+            className="viz-bar w-1.5 rounded-full bg-[var(--color-primary)]"
+            style={
+              {
+                height: `${bar.h}px`,
+                '--dur': bar.dur,
+                '--delay': bar.delay,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
       {/* Title & Subtitle */}
       <div className="space-y-1 max-w-full">
         <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] truncate">
@@ -82,12 +115,14 @@ export function NowPlayingCard() {
         </p>
       </div>
 
-      {/* Play / Pause & Retry Controls */}
-      <div className="flex items-center justify-center gap-3">
+      {/* Play / Pause & Retry Controls with V6-style Ripple Ring */}
+      <div className="flex items-center justify-center gap-4 py-1">
         <button
           type="button"
           onClick={togglePlayPause}
-          className="w-16 h-16 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] flex items-center justify-center shadow-lg hover:opacity-95 active:scale-95 transition-transform"
+          className={`relative w-16 h-16 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] flex items-center justify-center shadow-lg hover:opacity-95 active:scale-95 transition-transform ${
+            isPlaying ? 'play-btn-playing' : ''
+          }`}
           aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
         >
           {isBusy ? (
@@ -111,7 +146,7 @@ export function NowPlayingCard() {
         )}
       </div>
 
-      {/* Real Seek Bar ONLY for On-Demand Recitations (never for Live Radio) */}
+      {/* Real Seek Bar ONLY for On-Demand Recitations */}
       {playback.mode === 'recitation' && (
         <div className="w-full max-w-md space-y-1.5">
           <input

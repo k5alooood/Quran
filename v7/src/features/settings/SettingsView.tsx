@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Download, Monitor, Moon, Settings, Sun, Trash2 } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Monitor,
+  Moon,
+  PlusSquare,
+  Settings,
+  Share,
+  Smartphone,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { usePwaInstall } from '@/pwa/installHelper';
 import { listOfflineAudioUrls } from '@/services/recitationService';
 import { useAppStore } from '@/stores/useAppStore';
 import { toArabicDigits } from '@/utils/arabic';
@@ -15,11 +28,23 @@ export function SettingsView() {
   const togglePrayerBell = useAppStore((s) => s.togglePrayerBell);
   const resetAllUserData = useAppStore((s) => s.resetAllUserData);
 
+  const { hasPrompt, isInstalled, isIOS, triggerPrompt } = usePwaInstall();
+
   const [offlineCount, setOfflineCount] = useState(0);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
 
   useEffect(() => {
     void listOfflineAudioUrls().then((set) => setOfflineCount(set.size));
   }, []);
+
+  const handleInstallClick = async () => {
+    if (isInstalled) return;
+    if (hasPrompt) {
+      const accepted = await triggerPrompt();
+      if (accepted) return;
+    }
+    setShowInstallGuide(true);
+  };
 
   const handleReset = () => {
     if (
@@ -121,6 +146,70 @@ export function SettingsView() {
         </div>
       </div>
 
+      {/* PWA Install inside Settings (iPhone/iOS & Android/Desktop) */}
+      <div className="space-y-2.5 pt-2 border-t border-[var(--color-separator)]">
+        <div className="text-sm font-bold text-[var(--color-text-primary)]">تثبيت التطبيق</div>
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          disabled={isInstalled}
+          className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-start hover:border-[var(--color-primary)] transition-colors disabled:opacity-60"
+        >
+          <span className="flex items-center gap-2.5">
+            <Smartphone className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+            <span className="text-sm font-bold text-[var(--color-text-primary)]">
+              {isInstalled ? 'التطبيق مثبّت بالفعل' : 'تثبيت القرآن الكريم مباشر على جهازك'}
+            </span>
+          </span>
+          {!isInstalled && (
+            <span className="px-3 py-1 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold shrink-0">
+              تثبيت
+            </span>
+          )}
+        </button>
+
+        {showInstallGuide && (
+          <div
+            className="p-4 rounded-2xl bg-[var(--color-bg-secondary)] border border-[var(--color-primary)]/40 space-y-2.5"
+            role="region"
+            aria-label="تعليمات التثبيت"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[var(--color-primary)]">
+                {isIOS ? 'طريقة التثبيت على الآيفون والآيباد (Safari)' : 'طريقة التثبيت من المتصفح'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowInstallGuide(false)}
+                aria-label="إغلاق التعليمات"
+                className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {isIOS ? (
+              <ol className="text-xs text-[var(--color-text-secondary)] space-y-2 list-decimal list-inside leading-relaxed">
+                <li className="flex items-center gap-1.5">
+                  <Share className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                  <span>اضغط على أيقونة المشاركة (Share) في أسفل متصفح Safari.</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <PlusSquare className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                  <span>
+                    اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen) ثم اضغط «إضافة».
+                  </span>
+                </li>
+              </ol>
+            ) : (
+              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+                من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» للوصول
+                السريع والعمل دون اتصال.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Offline Downloads Info */}
       <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
         <div className="flex items-center gap-2.5">
@@ -145,6 +234,25 @@ export function SettingsView() {
           <span>إعادة تعيين بيانات التطبيق</span>
         </button>
       </div>
+
+      {/* Electronic Signature / Developer Credit */}
+      <footer className="pt-3 border-t border-[var(--color-separator)] text-center text-xs text-[var(--color-text-muted)] space-y-1">
+        <p className="flex items-center justify-center gap-1.5 flex-wrap">
+          <span>تم التطوير بواسطة</span>
+          <a
+            href="https://www.linkedin.com/in/k5aloood"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="خالد سامح على LinkedIn"
+            className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:underline"
+          >
+            <span>خالد سامح</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+          <span>·</span>
+          <span dir="ltr">v7.0.0</span>
+        </p>
+      </footer>
     </section>
   );
 }

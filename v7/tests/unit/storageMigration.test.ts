@@ -48,4 +48,9 @@ describe('Legacy V6 Storage Migration', () => {
     expect(state.tasbeehTarget).toBe(99);
     expect(state.location).toBeNull();
   });
+
+  it('defaults initial volume to 25% when no saved qr_vol exists', () => {
+    const state = migrateLegacyV6Storage();
+    expect(state.volume).toBe(25);
+  });
 });

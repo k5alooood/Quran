@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Download, RefreshCw, X } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { usePwaInstall } from '@/pwa/installHelper';
 import { useAppStore } from '@/stores/useAppStore';
 
 const DISMISS_KEY = 'quran-pwa-install-dismissed-v24';
 const VISITS_KEY = 'qr_visits';
 const DISMISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
 export function PwaPrompts() {
   const playback = useAppStore((s) => s.playback);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const { hasPrompt, isInstalled, triggerPrompt } = usePwaInstall();
   const [showInstallBanner, setShowInstallBanner] = useState(false);
 
   const {
@@ -23,6 +19,7 @@ export function PwaPrompts() {
   } = useRegisterSW();
 
   useEffect(() => {
+    if (!hasPrompt || isInstalled) return;
     try {
       const visits = (Number(localStorage.getItem(VISITS_KEY)) || 0) + 1;
       localStorage.setItem(VISITS_KEY, String(visits));
@@ -32,24 +29,19 @@ export function PwaPrompts() {
         return;
       }
 
-      const onBeforeInstall = (e: Event) => {
-        e.preventDefault();
-        setInstallPrompt(e as BeforeInstallPromptEvent);
-        if (visits >= 2) {
-          window.setTimeout(() => setShowInstallBanner(true), 8000);
-        }
-      };
-
-      window.addEventListener('beforeinstallprompt', onBeforeInstall);
-      return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      if (visits >= 2) {
+        const t = window.setTimeout(() => setShowInstallBanner(true), 8000);
+        return () => window.clearTimeout(t);
+      }
     } catch {
       return undefined;
     }
-  }, []);
+    return undefined;
+  }, [hasPrompt, isInstalled]);
 
   // Intent-based prompt: after 20s of active listening
   useEffect(() => {
-    if (!installPrompt || showInstallBanner) return;
+    if (!hasPrompt || isInstalled || showInstallBanner) return;
     if (playback.state !== 'playing') return;
 
     const timer = window.setTimeout(() => {
@@ -64,7 +56,7 @@ export function PwaPrompts() {
     }, 20000);
 
     return () => window.clearTimeout(timer);
-  }, [installPrompt, playback.state, showInstallBanner]);
+  }, [hasPrompt, isInstalled, playback.state, showInstallBanner]);
 
   const dismissInstall = () => {
     setShowInstallBanner(false);
@@ -75,17 +67,9 @@ export function PwaPrompts() {
     }
   };
 
-  const triggerInstall = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
-    setShowInstallBanner(false);
-    setInstallPrompt(null);
-  };
-
   return (
     <>
-      {showInstallBanner && installPrompt && (
+      {showInstallBanner && hasPrompt && !isInstalled && (
         <div
           className="fixed bottom-20 lg:bottom-6 inset-x-3 sm:inset-x-auto sm:start-6 sm:w-96 z-[var(--z-install)] surface-elevated p-3.5 flex items-center justify-between gap-3"
           role="region"
@@ -105,7 +89,9 @@ export function PwaPrompts() {
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={() => void triggerInstall()}
+              onClick={() => {
+                void triggerPrompt().then(() => setShowInstallBanner(false));
+              }}
               className="px-3.5 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold inline-flex items-center gap-1"
             >
               <Download className="w-3.5 h-3.5" />

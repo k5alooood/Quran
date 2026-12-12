@@ -95,4 +95,5 @@ export const LegacyReciteStateSchema = z.object({
 export const LegacyAzkarProgressSchema = z.object({
   morning: z.record(z.string(), z.number().int().nonnegative()).default({}),
   evening: z.record(z.string(), z.number().int().nonnegative()).default({}),
+  duas: z.record(z.string(), z.number().int().nonnegative()).default({}),
 });

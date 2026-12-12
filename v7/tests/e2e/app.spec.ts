@@ -149,11 +149,19 @@ test.describe('QuranKareem.live V7 E2E & Accessibility', () => {
     await expect(page.getByRole('dialog', { name: 'بوصلة القبلة' })).toBeVisible();
     await page.getByRole('button', { name: 'إغلاق بوصلة القبلة' }).click();
 
-    // Azkar & Tasbeeh
+    // Azkar & Tasbeeh & Duas
     await page.getByRole('button', { name: 'الأذكار' }).click();
     await expect(page.getByRole('heading', { name: 'السبحة الرقمية' })).toBeVisible();
     await page.getByLabel(/تسبيح، العدد الحالي/).click();
     await expect(page.getByLabel('تسبيح، العدد الحالي ١ من ٩٩')).toBeVisible();
+    await page.getByRole('button', { name: 'أدعية مأثورة' }).click();
+    await expect(page.getByText(/دعاء الكرب/)).toBeVisible();
+
+    // Settings: Install button & developer signature & 25% initial volume check
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'الإعدادات' }).click();
+    await expect(page.getByText(/خالد سامح/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
   test('captures V7 visual regression screenshots in light and dark mode', async ({ page }) => {
