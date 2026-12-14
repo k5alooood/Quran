@@ -38,13 +38,19 @@
 
 ## Core Capabilities
 
+<div align="center">
+
+![QuranKareem.live v7.1 Feature Showcase](docs/features-showcase-v7.jpg)
+
+</div>
+
 - **Live Quran Radio & Smart Failover**: 38 primary stations + 59 verified worldwide stations across 8 countries, powered by `FailoverEngine` with weighted health scoring, 5-minute circuit-breaker cooldown, and exponential backoff with jitter.
-- **Full Recitations & Offline Playback**: MP3 Quran API v3 integration for all 114 Surahs with explicit offline downloads (`quran-offline-audio-v1`), custom `injectManifest` Service Worker (`src/sw.ts`) supporting **HTTP 206 Range requests** for offline seeking, and a dedicated offline library view.
-- **Unified Audio Engine**: Finite-state machine (`AudioEngine`) preventing radio/recitation overlap and stale callbacks, with smooth fade-in/fade-out transitions, lazy-loaded `HLS.js`, Media Session API, and Focus Mode.
-- **Prayer Times & Qibla Compass**: Local `Adhan` calculations across 39 country methods, Shafi/Hanafi Asr madhhab, Arabic city localization, optional Takbeer alerts, and a lazy-loaded Qibla compass with circular EMA smoothing.
-- **Azkar, Documented Duas & Tasbeeh**: Preserved Morning/Evening Azkar, authenticated Duas, daily progress persistence, and configurable digital Tasbeeh (`33`, `66`, `99`, `100`, `1000`).
-- **Unified Arabic Search (`/` or `Ctrl+K`)**: Diacritic-insensitive, Alef-normalized search across stations, Surahs, and cached reciters.
-- **Warm Gold Identity & WCAG 2.2 AA**: Verified 0 Axe-core violations across mobile and desktop in both dark (`#0E0D0A` / `#D4AF37`) and light (`#F0F1EE` / `#7A5A16`) themes.
+- **Full Recitations & Offline Playback**: MP3 Quran API v3 integration for all 114 Surahs with explicit offline downloads (`quran-offline-audio-v1`), custom `injectManifest` Service Worker (`src/sw.ts`) supporting **HTTP 206 Range requests** for offline seeking, offline Next/Prev Surah navigation, and 1-tap resume of the last recitation.
+- **Unified Audio Engine**: Finite-state machine (`AudioEngine`) preventing radio/recitation overlap, pause/resume race conditions, and stale callbacks, with smooth fade-in/fade-out transitions, lazy-loaded `HLS.js` with `NotAllowedError` handling, Media Session API, and Focus Mode.
+- **Prayer Times & Multi-Tier Qibla Compass**: Local `Adhan` calculations across 39 country methods, Shafi/Hanafi Asr madhhab, Arabic city localization, optional Takbeer alerts, and a lazy-loaded Qibla compass supporting W3C `AbsoluteOrientationSensor`, `deviceorientationabsolute`, `iOS Safari` permission flow, circular EMA smoothing, and in-modal GPS refresh.
+- **Azkar, Documented Duas & Tasbeeh**: Preserved Morning/Evening Azkar, authenticated Duas, daily progress persistence, custom Warm Gold confirmation dialogs, and configurable digital Tasbeeh (`33`, `66`, `99`, `100`, `1000`).
+- **Unified Arabic Search (`/` or `Ctrl+K`) & Deep Links**: Diacritic-insensitive, Alef-normalized search across stations, Surahs, and cached reciters, plus full `?s=` and `#hash` deep-link support.
+- **Warm Gold Identity & WCAG 2.2 AA**: Verified 0 Axe-core violations across mobile and desktop in both dark (`#0E0D0A` / `#D4AF37`) and light (`#F0F1EE` / `#7A5A16`) themes (`25/25` unit tests, `7/7` Playwright E2E tests).
 
 ---
 
