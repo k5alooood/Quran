@@ -11,6 +11,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { GoldSelect } from '@/components/ui/GoldSelect';
 import {
   buildSurahAudioUrl,
   downloadSurahOffline,
@@ -258,26 +259,16 @@ export function RecitationsView() {
       {/* Browse Reciters */}
       {viewMode === 'browse' && !selectedReciter && (
         <div className="space-y-3">
-          <div>
-            <label
-              htmlFor="riwayahSelect"
-              className="block text-xs font-bold text-[var(--color-text-secondary)] mb-1.5"
-            >
-              الرواية
-            </label>
-            <select
-              id="riwayahSelect"
-              value={activeRiwayahId}
-              onChange={(e) => setSelectedRiwayahId(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-primary)]"
-            >
-              {(riwayatQuery.data ?? [{ id: 1, name: 'حفص عن عاصم' }]).map((rw) => (
-                <option key={rw.id} value={rw.id}>
-                  {rw.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <GoldSelect
+            id="riwayahSelect"
+            label="الرواية"
+            value={activeRiwayahId}
+            options={(riwayatQuery.data ?? [{ id: 1, name: 'حفص عن عاصم' }]).map((rw) => ({
+              value: rw.id,
+              label: rw.name,
+            }))}
+            onChange={(id) => setSelectedRiwayahId(id)}
+          />
 
           <div className="relative">
             <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
@@ -361,29 +352,19 @@ export function RecitationsView() {
           </div>
 
           {selectedReciter.moshaf.length > 1 && selectedMoshaf && (
-            <div>
-              <label
-                htmlFor="moshafSelect"
-                className="block text-xs font-bold text-[var(--color-text-secondary)] mb-1"
-              >
-                المصحف / التلاوة
-              </label>
-              <select
-                id="moshafSelect"
-                value={selectedMoshaf.id}
-                onChange={(e) => {
-                  const found = selectedReciter.moshaf.find((m) => m.id === Number(e.target.value));
-                  if (found) setSelectedMoshaf(found);
-                }}
-                className="w-full px-3.5 py-2 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-primary)]"
-              >
-                {selectedReciter.moshaf.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <GoldSelect
+              id="moshafSelect"
+              label="المصحف / التلاوة"
+              value={selectedMoshaf.id}
+              options={selectedReciter.moshaf.map((m) => ({
+                value: m.id,
+                label: m.name,
+              }))}
+              onChange={(id) => {
+                const found = selectedReciter.moshaf.find((m) => m.id === id);
+                if (found) setSelectedMoshaf(found);
+              }}
+            />
           )}
 
           <div className="relative">

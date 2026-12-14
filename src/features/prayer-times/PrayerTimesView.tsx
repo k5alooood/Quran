@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, BellOff, Compass, MapPin, RefreshCw } from 'lucide-react';
+import { GoldSelect } from '@/components/ui/GoldSelect';
 import {
   PRESET_CITIES,
   detectGpsLocation,
@@ -154,27 +155,20 @@ export function PrayerTimesView() {
           </button>
         </div>
 
-        <select
-          aria-label="اختيار المدينة يدويًا"
+        <GoldSelect
+          ariaLabel="اختيار المدينة يدويًا"
           value={location?.city ?? ''}
-          onChange={(e) => {
-            const preset = PRESET_CITIES.find((c) => c.city === e.target.value);
+          placeholder="اختر مدينة..."
+          options={PRESET_CITIES.map((c) => ({ value: c.city, label: c.city }))}
+          onChange={(cityName) => {
+            const preset = PRESET_CITIES.find((c) => c.city === cityName);
             if (preset) {
               saveCachedLocation(preset);
               setLocation(preset);
             }
           }}
-          className="px-3 py-1.5 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-primary)]"
-        >
-          <option value="" disabled>
-            اختر مدينة...
-          </option>
-          {PRESET_CITIES.map((c) => (
-            <option key={c.city} value={c.city}>
-              {c.city}
-            </option>
-          ))}
-        </select>
+          className="min-w-[180px]"
+        />
       </div>
 
       {/* Next Prayer Countdown */}
