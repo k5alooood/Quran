@@ -16,7 +16,12 @@ declare const self: ServiceWorkerGlobalScope & {
 
 const OFFLINE_AUDIO_CACHE = 'quran-offline-audio-v1';
 
-self.skipWaiting();
+// Activate new SW only when the user explicitly triggers updateServiceWorker(true)
+self.addEventListener('message', (event) => {
+  if (event.data && (event.data as { type?: string }).type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
+});
 clientsClaim();
 
 cleanupOutdatedCaches();

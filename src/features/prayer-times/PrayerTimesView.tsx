@@ -9,6 +9,7 @@ import {
 } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
+  getLocalDateKey,
   getNextPrayer,
   getPrayerDisplayName,
 } from '@/services/prayerService';
@@ -25,6 +26,7 @@ export function PrayerTimesView() {
   const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const dateKey = getLocalDateKey(new Date(nowMs));
   const [detecting, setDetecting] = useState(false);
   const takbeerRef = useRef<HTMLAudioElement | null>(null);
   const lastAlertedTsRef = useRef<number | null>(null);
@@ -46,8 +48,8 @@ export function PrayerTimesView() {
 
   const schedule = useMemo(() => {
     if (!location) return null;
-    return calculatePrayerSchedule(location, madhab, new Date(nowMs));
-  }, [location, madhab, nowMs]);
+    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
+  }, [location, madhab, dateKey]);
 
   const nextPrayer = useMemo(() => {
     if (!schedule) return null;

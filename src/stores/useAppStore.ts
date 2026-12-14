@@ -56,6 +56,10 @@ interface AppState {
   selectedMoshaf: Moshaf | null;
   currentSurahNum: number;
   repeatMode: 'off' | 'one' | 'all';
+  savedReciterId: number | null;
+  savedReciteTime: number;
+  offlineDownloads: DownloadRecord[];
+  activeOfflineUrl: string | null;
 
   // Worship
   tasbeehCount: number;
@@ -89,6 +93,7 @@ interface AppState {
   selectReciter: (reciter: Reciter) => void;
   clearSelectedReciter: () => void;
   setSelectedMoshaf: (moshaf: Moshaf) => void;
+  setOfflineDownloads: (records: DownloadRecord[]) => void;
   playSurah: (surahNum: number, initialTime?: number) => void;
   playOfflineDownload: (record: DownloadRecord) => void;
   playNextSurah: () => void;
@@ -194,6 +199,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedMoshaf: null,
   currentSurahNum: 1,
   repeatMode: 'off',
+  savedReciterId: null,
+  savedReciteTime: 0,
+  offlineDownloads: [],
+  activeOfflineUrl: null,
 
   tasbeehCount: 0,
   tasbeehTarget: 99,
@@ -289,6 +298,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       selectedRiwayahId: migrated.reciteState.riwayahId,
       currentSurahNum: migrated.reciteState.surahNum,
       repeatMode: migrated.reciteState.repeatMode,
+      savedReciterId: migrated.reciteState.reciterId,
+      savedReciteTime: migrated.reciteState.time,
       location: migrated.location,
     });
   },
@@ -426,8 +437,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setSelectedMoshaf: (moshaf) => set({ selectedMoshaf: moshaf }),
 
+  setOfflineDownloads: (offlineDownloads) => set({ offlineDownloads }),
+
   playOfflineDownload: (record) => {
-    set({ currentSurahNum: record.surahNumber });
+    set({ currentSurahNum: record.surahNumber, activeOfflineUrl: record.url });
     void audioEngine.playRecitation(
       {
         reciterId: record.reciterId,
@@ -447,7 +460,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!s.selectedReciter || !s.selectedMoshaf) return;
     const url = buildSurahAudioUrl(s.selectedMoshaf, surahNum);
     if (!url) return;
-    set({ currentSurahNum: surahNum });
+    set({
+      currentSurahNum: surahNum,
+      activeOfflineUrl: null,
+      savedReciterId: s.selectedReciter.id,
+      savedReciteTime: initialTime,
+    });
     safeSetItem(
       'qr_recite_state',
       JSON.stringify({
@@ -475,6 +493,12 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   playNextSurah: () => {
     const s = get();
+    if (s.activeOfflineUrl && s.offlineDownloads.length > 0) {
+      const idx = s.offlineDownloads.findIndex((d) => d.url === s.activeOfflineUrl);
+      const next = s.offlineDownloads[(idx + 1) % s.offlineDownloads.length];
+      if (next) s.playOfflineDownload(next);
+      return;
+    }
     const ids = getMoshafSurahIds(s.selectedMoshaf);
     const idx = ids.indexOf(s.currentSurahNum);
     const nextNum = ids[(idx + 1) % ids.length] ?? 1;
@@ -483,6 +507,13 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   playPrevSurah: () => {
     const s = get();
+    if (s.activeOfflineUrl && s.offlineDownloads.length > 0) {
+      const idx = s.offlineDownloads.findIndex((d) => d.url === s.activeOfflineUrl);
+      const prev =
+        s.offlineDownloads[(idx - 1 + s.offlineDownloads.length) % s.offlineDownloads.length];
+      if (prev) s.playOfflineDownload(prev);
+      return;
+    }
     const ids = getMoshafSurahIds(s.selectedMoshaf);
     const idx = ids.indexOf(s.currentSurahNum);
     const prevNum = ids[(idx - 1 + ids.length) % ids.length] ?? 1;

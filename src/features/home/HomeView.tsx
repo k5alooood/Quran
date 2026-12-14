@@ -4,6 +4,7 @@ import { NowPlayingCard } from '@/components/player/NowPlayingCard';
 import { detectLocation } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
+  getLocalDateKey,
   getNextPrayer,
   getPrayerDisplayName,
 } from '@/services/prayerService';
@@ -14,12 +15,15 @@ export function HomeView() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
   const stations = useAppStore((s) => s.stations);
+  const lastStationId = useAppStore((s) => s.lastStationId);
   const playStation = useAppStore((s) => s.playStation);
   const location = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
   const madhab = useAppStore((s) => s.madhab);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const dateKey = getLocalDateKey(new Date(nowMs));
+  const featuredStation = stations.find((st) => st.id === lastStationId) ?? stations[0];
 
   useEffect(() => {
     if (!location) {
@@ -33,7 +37,7 @@ export function HomeView() {
   }, []);
 
   const { hijriStr, gregStr, dayStr } = useMemo(() => {
-    const d = new Date(nowMs);
+    const d = new Date(`${dateKey}T12:00:00`);
     let hijri = '';
     try {
       hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
@@ -55,13 +59,17 @@ export function HomeView() {
       gregStr: toArabicDigits(greg),
       dayStr: day,
     };
-  }, [nowMs]);
+  }, [dateKey]);
+
+  const schedule = useMemo(() => {
+    if (!location) return null;
+    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
+  }, [location, madhab, dateKey]);
 
   const nextPrayer = useMemo(() => {
-    if (!location) return null;
-    const schedule = calculatePrayerSchedule(location, madhab, new Date(nowMs));
+    if (!schedule) return null;
     return getNextPrayer(schedule, nowMs);
-  }, [location, madhab, nowMs]);
+  }, [schedule, nowMs]);
 
   return (
     <div className="space-y-4">
@@ -91,12 +99,13 @@ export function HomeView() {
           <button
             type="button"
             onClick={() => {
-              const first = stations[0];
-              if (first) playStation(first);
+              if (featuredStation) playStation(featuredStation);
             }}
             className="px-6 py-3 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold text-sm shadow-md hover:opacity-95 transition-opacity"
           >
-            استمع الآن — إذاعة القاهرة
+            {featuredStation
+              ? `استمع الآن — ${featuredStation.name}`
+              : 'استمع الآن — إذاعة القاهرة'}
           </button>
           <button
             type="button"

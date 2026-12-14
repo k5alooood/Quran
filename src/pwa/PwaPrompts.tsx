@@ -67,11 +67,14 @@ export function PwaPrompts() {
     }
   };
 
+  const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
+  const mobileBottomClass = showMiniPlayer ? 'bottom-36 lg:bottom-6' : 'bottom-20 lg:bottom-6';
+
   return (
     <>
-      {showInstallBanner && hasPrompt && !isInstalled && (
+      {showInstallBanner && hasPrompt && !isInstalled && !needRefresh && (
         <div
-          className="fixed bottom-20 lg:bottom-6 inset-x-3 sm:inset-x-auto sm:start-6 sm:w-96 z-[var(--z-install)] surface-elevated p-3.5 flex items-center justify-between gap-3"
+          className={`fixed ${mobileBottomClass} inset-x-3 sm:inset-x-auto sm:start-6 sm:w-96 z-[var(--z-install)] surface-elevated p-3.5 flex items-center justify-between gap-3`}
           role="region"
           aria-label="تثبيت التطبيق"
         >
@@ -111,7 +114,7 @@ export function PwaPrompts() {
 
       {needRefresh && (
         <div
-          className="fixed bottom-20 lg:bottom-6 inset-x-3 sm:inset-x-auto sm:end-6 sm:w-96 z-[var(--z-toast-update)] surface-elevated p-3.5 flex items-center justify-between gap-3"
+          className={`fixed ${mobileBottomClass} inset-x-3 sm:inset-x-auto sm:end-6 sm:w-96 z-[var(--z-toast-update)] surface-elevated p-3.5 flex items-center justify-between gap-3`}
           role="status"
         >
           <span className="text-xs font-semibold text-[var(--color-text-primary)]">

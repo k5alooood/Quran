@@ -58,4 +58,31 @@ describe('AudioEngine FSM', () => {
     expect(engine.getSession().state).toBe('error');
     expect(engine.getSession().activeUrl).toBeNull();
   });
+
+  it('prevents stale pause() fade-out from pausing an immediately resumed recitation', async () => {
+    vi.useFakeTimers();
+    const engine = new AudioEngine();
+    await engine.playRecitation({
+      reciterId: 1,
+      reciterName: 'مشاري العفاسي',
+      riwayahId: 1,
+      moshafId: 1,
+      surahNumber: 1,
+      surahName: 'الفاتحة',
+      audioUrl: 'https://server8.mp3quran.net/afs/001.mp3',
+    });
+
+    // Simulate playing state
+    const internalAudio = (
+      engine as unknown as { audio: { paused: boolean; pause: ReturnType<typeof vi.fn> } }
+    ).audio;
+    internalAudio.paused = false;
+
+    engine.pause();
+    await engine.resume();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(internalAudio.pause).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

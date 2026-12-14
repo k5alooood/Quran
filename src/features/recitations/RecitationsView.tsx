@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -35,6 +35,9 @@ export function RecitationsView() {
   const clearSelectedReciter = useAppStore((s) => s.clearSelectedReciter);
   const setSelectedMoshaf = useAppStore((s) => s.setSelectedMoshaf);
   const currentSurahNum = useAppStore((s) => s.currentSurahNum);
+  const savedReciterId = useAppStore((s) => s.savedReciterId);
+  const savedReciteTime = useAppStore((s) => s.savedReciteTime);
+  const setOfflineDownloads = useAppStore((s) => s.setOfflineDownloads);
   const playSurah = useAppStore((s) => s.playSurah);
   const playOfflineDownload = useAppStore((s) => s.playOfflineDownload);
   const repeatMode = useAppStore((s) => s.repeatMode);
@@ -63,14 +66,15 @@ export function RecitationsView() {
     staleTime: 1000 * 60 * 30,
   });
 
-  const refreshDownloads = async () => {
+  const refreshDownloads = useCallback(async () => {
     const records = await reconcileOfflineDownloads();
     setDownloads(records);
-  };
+    setOfflineDownloads(records);
+  }, [setOfflineDownloads]);
 
   useEffect(() => {
     void refreshDownloads();
-  }, []);
+  }, [refreshDownloads]);
 
   const offlineUrls = useMemo(() => new Set(downloads.map((d) => d.url)), [downloads]);
 
@@ -259,6 +263,36 @@ export function RecitationsView() {
       {/* Browse Reciters */}
       {viewMode === 'browse' && !selectedReciter && (
         <div className="space-y-3">
+          {savedReciterId &&
+            recitersQuery.data &&
+            (() => {
+              const savedReciter = recitersQuery.data.find((r) => r.id === savedReciterId);
+              if (!savedReciter) return null;
+              return (
+                <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-primary-dim)] border border-[var(--color-border)]">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-[var(--color-primary)]">
+                      متابعة آخر تلاوة
+                    </div>
+                    <div className="text-sm font-bold text-[var(--color-text-primary)] truncate">
+                      سورة {getSurahName(currentSurahNum)} — {savedReciter.name}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectReciter(savedReciter);
+                      playSurah(currentSurahNum, savedReciteTime);
+                    }}
+                    className="touch-target px-4 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>استئناف</span>
+                  </button>
+                </div>
+              );
+            })()}
+
           <GoldSelect
             id="riwayahSelect"
             label="الرواية"

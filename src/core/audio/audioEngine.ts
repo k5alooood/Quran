@@ -242,6 +242,47 @@ export class AudioEngine {
     });
   }
 
+  private async playAudioSafely(sid: number): Promise<boolean> {
+    try {
+      await this.audio.play();
+      return true;
+    } catch (err) {
+      if (sid !== this.sessionId) return false;
+      if (err instanceof DOMException && err.name === 'NotAllowedError') {
+        this.wantPlaying = false;
+        this.clearTimers();
+        this.emit({
+          state: 'paused',
+          errorMessage: 'اضغط على زر التشغيل لبدء الاستماع',
+        });
+        return false;
+      }
+      this.handlePlaybackFailure(sid);
+      return false;
+    }
+  }
+
+  private applyInitialTime(sid: number, initialTime: number): void {
+    if (initialTime <= 0) return;
+    if (this.audio.readyState >= 1) {
+      try {
+        this.audio.currentTime = initialTime;
+      } catch {
+        // Ignore seek errors before duration is known
+      }
+      return;
+    }
+    const onMetadata = () => {
+      if (sid !== this.sessionId) return;
+      try {
+        this.audio.currentTime = initialTime;
+      } catch {
+        // Ignore seek errors
+      }
+    };
+    this.audio.addEventListener('loadedmetadata', onMetadata, { once: true });
+  }
+
   private async startStreamUrl(url: string, sid: number, initialTime = 0): Promise<void> {
     if (sid !== this.sessionId) return;
     this.destroyHls();
@@ -276,7 +317,7 @@ export class AudioEngine {
           });
           hls.loadSource(url);
           hls.attachMedia(this.audio);
-          await this.audio.play();
+          await this.playAudioSafely(sid);
           return;
         }
       } catch {
@@ -287,24 +328,8 @@ export class AudioEngine {
     }
 
     this.audio.src = url;
-    if (initialTime > 0) {
-      this.audio.currentTime = initialTime;
-    }
-    try {
-      await this.audio.play();
-    } catch (err) {
-      if (sid !== this.sessionId) return;
-      if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        this.wantPlaying = false;
-        this.clearTimers();
-        this.emit({
-          state: 'paused',
-          errorMessage: 'اضغط على زر التشغيل لبدء الاستماع',
-        });
-        return;
-      }
-      this.handlePlaybackFailure(sid);
-    }
+    this.applyInitialTime(sid, initialTime);
+    await this.playAudioSafely(sid);
   }
 
   private handlePlaybackFailure(sid: number): void {
@@ -460,7 +485,7 @@ export class AudioEngine {
     this.wantPlaying = false;
     this.clearTimers();
     void this.fadeOutIfPlaying(200).then(() => {
-      if (sid !== this.sessionId && this.wantPlaying) return;
+      if (sid !== this.sessionId || this.wantPlaying) return;
       this.audio.pause();
       if (this.session.state !== 'idle') {
         this.emit({ state: 'paused' as PlaybackState });
@@ -475,14 +500,19 @@ export class AudioEngine {
       return;
     }
     if (this.session.mode === 'recitation' && this.activeRecitation) {
+      this.cancelFade();
       this.wantPlaying = true;
-      const sid = this.sessionId;
+      const sid = ++this.sessionId;
       try {
         await this.audio.play();
-      } catch {
-        if (sid === this.sessionId) {
-          await this.playRecitation(this.activeRecitation, this.session.currentTime);
+      } catch (err) {
+        if (sid !== this.sessionId) return;
+        if (err instanceof DOMException && err.name === 'NotAllowedError') {
+          this.wantPlaying = false;
+          this.emit({ state: 'paused', errorMessage: 'اضغط على زر التشغيل لبدء الاستماع' });
+          return;
         }
+        await this.playRecitation(this.activeRecitation, this.session.currentTime);
       }
     }
   }

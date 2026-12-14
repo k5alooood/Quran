@@ -17,6 +17,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { audioEngine } from '@/core/audio/audioEngine';
 import { useAppStore } from '@/stores/useAppStore';
 import type { AppTab } from '@/types/domain';
 import { parseDeepLink } from '@/utils/deepLink';
@@ -44,6 +45,10 @@ export function AppShell({ children }: AppShellProps) {
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
 
+  const stations = useAppStore((s) => s.stations);
+  const worldwideStations = useAppStore((s) => s.worldwideStations);
+  const activeStationId = useAppStore((s) => s.activeStationId);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isPlaying = playback.state === 'playing';
@@ -58,9 +63,18 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const { tab } = parseDeepLink(window.location.search, window.location.hash);
+      const { tab, stationId } = parseDeepLink(window.location.search, window.location.hash);
       if (tab && tab !== activeTab) {
         setActiveTab(tab);
+      }
+      if (stationId && stationId !== activeStationId) {
+        const matched =
+          stations.find((st) => st.id === stationId) ??
+          worldwideStations.find((st) => st.id === stationId);
+        if (matched) {
+          audioEngine.selectStationPreview(matched);
+          useAppStore.setState({ activeStationId: matched.id });
+        }
       }
     };
     window.addEventListener('hashchange', syncFromUrl);
@@ -69,7 +83,7 @@ export function AppShell({ children }: AppShellProps) {
       window.removeEventListener('hashchange', syncFromUrl);
       window.removeEventListener('popstate', syncFromUrl);
     };
-  }, [activeTab, setActiveTab]);
+  }, [activeStationId, activeTab, setActiveTab, stations, worldwideStations]);
 
   return (
     <div className="min-h-dvh flex flex-col lg:flex-row">
