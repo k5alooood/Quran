@@ -160,6 +160,10 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await expect(page.getByRole('heading', { name: 'السبحة الرقمية' })).toBeVisible();
     await page.getByLabel(/تسبيح، العدد الحالي/).click();
     await expect(page.getByLabel('تسبيح، العدد الحالي ١ من ٩٩')).toBeVisible();
+    await page.getByRole('button', { name: 'تصفير السبحة' }).click();
+    await expect(page.getByRole('dialog', { name: 'تصفير عدّاد السبحة' })).toBeVisible();
+    await page.getByRole('button', { name: 'تصفير', exact: true }).click();
+    await expect(page.getByLabel('تسبيح، العدد الحالي ٠ من ٩٩')).toBeVisible();
     await page.getByRole('button', { name: 'أدعية مأثورة' }).click();
     await expect(page.getByText(/دعاء الكرب/)).toBeVisible();
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AZKAR_DATA, TASBEEH_MILESTONES } from '@/data/azkar';
 import { useAppStore } from '@/stores/useAppStore';
 import type { AzkarPeriod } from '@/types/domain';
@@ -21,6 +22,7 @@ export function AzkarTasbeehView() {
 
   const [period, setPeriod] = useState<AzkarPeriod>('morning');
   const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState<'tasbeeh' | 'azkar' | null>(null);
 
   const progressRatio = Math.min(
     1,
@@ -47,9 +49,13 @@ export function AzkarTasbeehView() {
 
   const handleResetTasbeeh = () => {
     if (tasbeehCount === 0) return;
-    if (window.confirm('هل تريد تصفير عدّاد السبحة؟')) {
-      resetTasbeeh();
-    }
+    setConfirmReset('tasbeeh');
+  };
+
+  const handleResetAzkar = () => {
+    const hasProgress = Object.keys(azkarProgress[period]).length > 0;
+    if (!hasProgress) return;
+    setConfirmReset('azkar');
   };
 
   const items = AZKAR_DATA[period];
@@ -188,7 +194,7 @@ export function AzkarTasbeehView() {
 
             <button
               type="button"
-              onClick={() => resetAzkarPeriod(period)}
+              onClick={handleResetAzkar}
               aria-label="إعادة ضبط القسم"
               className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] flex items-center justify-center"
             >
@@ -243,6 +249,24 @@ export function AzkarTasbeehView() {
           })}
         </div>
       </section>
+
+      <ConfirmDialog
+        open={confirmReset !== null}
+        title={confirmReset === 'tasbeeh' ? 'تصفير عدّاد السبحة' : 'إعادة ضبط الأذكار'}
+        message={
+          confirmReset === 'tasbeeh'
+            ? 'هل تريد تصفير عدّاد السبحة والبدء من جديد؟'
+            : 'هل تريد إعادة ضبط التقدم المسجّل لهذا القسم؟'
+        }
+        confirmLabel={confirmReset === 'tasbeeh' ? 'تصفير' : 'إعادة ضبط'}
+        cancelLabel="إلغاء"
+        onConfirm={() => {
+          if (confirmReset === 'tasbeeh') resetTasbeeh();
+          else if (confirmReset === 'azkar') resetAzkarPeriod(period);
+          setConfirmReset(null);
+        }}
+        onCancel={() => setConfirmReset(null)}
+      />
     </div>
   );
 }

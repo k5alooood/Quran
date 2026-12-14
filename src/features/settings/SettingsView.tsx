@@ -12,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { usePwaInstall } from '@/pwa/installHelper';
 import { listOfflineAudioUrls } from '@/services/recitationService';
 import { useAppStore } from '@/stores/useAppStore';
@@ -32,6 +33,7 @@ export function SettingsView() {
 
   const [offlineCount, setOfflineCount] = useState(0);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   useEffect(() => {
     void listOfflineAudioUrls().then((set) => setOfflineCount(set.size));
@@ -47,13 +49,7 @@ export function SettingsView() {
   };
 
   const handleReset = () => {
-    if (
-      window.confirm(
-        'سيتم مسح المفضلة، عداد السبحة، تقدّم الأذكار، والتفضيلات المحفوظة على هذا الجهاز. متابعة؟',
-      )
-    ) {
-      resetAllUserData();
-    }
+    setConfirmResetOpen(true);
   };
 
   return (
@@ -253,6 +249,20 @@ export function SettingsView() {
           <span dir="ltr">v7.1.0</span>
         </p>
       </footer>
+
+      <ConfirmDialog
+        open={confirmResetOpen}
+        title="إعادة تعيين بيانات التطبيق"
+        message="سيتم مسح المفضلة، عداد السبحة، تقدّم الأذكار، والتفضيلات المحفوظة على هذا الجهاز. هل تريد المتابعة؟"
+        confirmLabel="نعم، مسح البيانات"
+        cancelLabel="إلغاء"
+        variant="danger"
+        onConfirm={() => {
+          setConfirmResetOpen(false);
+          resetAllUserData();
+        }}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </section>
   );
 }
