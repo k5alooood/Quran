@@ -61,6 +61,14 @@ export function GoldSelect<T extends string | number>({
     };
   }, [open]);
 
+  const displayValue = selectedOption ? selectedOption.label : placeholder;
+  const baseLabel = ariaLabel ?? label;
+  const triggerAriaLabel = baseLabel
+    ? displayValue
+      ? `${baseLabel}: ${displayValue}`
+      : baseLabel
+    : undefined;
+
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       {label && (
@@ -79,11 +87,11 @@ export function GoldSelect<T extends string | number>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
-        aria-label={ariaLabel ?? label}
+        aria-label={triggerAriaLabel}
         onClick={() => setOpen((prev) => !prev)}
         className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] hover:border-[var(--color-border)] focus-visible:border-[var(--color-primary)] flex items-center justify-between gap-2 text-sm font-semibold text-[var(--color-text-primary)] transition-colors"
       >
-        <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
+        <span className="truncate">{displayValue}</span>
         <ChevronDown
           className={`w-4 h-4 text-[var(--color-primary)] shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''

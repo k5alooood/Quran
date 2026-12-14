@@ -292,4 +292,31 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
       .analyze();
     expect(accessibilityScanResults.violations).toEqual([]);
   });
+
+  test('passes Axe-core across Radio, Recitations, Prayer, Azkar, and Settings with >=44px mobile touch targets', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+
+    const viewAllBox = await page.getByRole('button', { name: 'عرض الكل' }).boundingBox();
+    expect(viewAllBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    for (const tabName of ['الإذاعات', 'التلاوات', 'المواقيت', 'الأذكار']) {
+      await page.getByRole('button', { name: tabName, exact: true }).click();
+      await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
+      await page.waitForTimeout(200);
+      const res = await new AxeBuilder({ page }).analyze();
+      expect(res.violations, `Axe violations on ${tabName}`).toEqual([]);
+    }
+
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'الإعدادات' }).click();
+    await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
+    await page.waitForTimeout(200);
+    const settingsAxe = await new AxeBuilder({ page }).analyze();
+    expect(settingsAxe.violations, 'Axe violations on Settings').toEqual([]);
+  });
 });

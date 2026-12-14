@@ -46,6 +46,7 @@ export function RecitationsView() {
 
   const [viewMode, setViewMode] = useState<'browse' | 'offline'>('browse');
   const [reciterSearch, setReciterSearch] = useState('');
+  const [reciterLimit, setReciterLimit] = useState(60);
   const [surahSearch, setSurahSearch] = useState('');
   const [downloads, setDownloads] = useState<DownloadRecord[]>([]);
   const [downloadingSurah, setDownloadingSurah] = useState<number | null>(null);
@@ -78,12 +79,17 @@ export function RecitationsView() {
 
   const offlineUrls = useMemo(() => new Set(downloads.map((d) => d.url)), [downloads]);
 
-  const filteredReciters = useMemo(() => {
+  const filteredRecitersAll = useMemo(() => {
     const list = recitersQuery.data ?? [];
     const normQ = normalizeArabic(reciterSearch);
-    if (!normQ) return list.slice(0, 60);
-    return list.filter((r) => normalizeArabic(r.name).includes(normQ)).slice(0, 60);
+    if (!normQ) return list;
+    return list.filter((r) => normalizeArabic(r.name).includes(normQ));
   }, [recitersQuery.data, reciterSearch]);
+
+  const filteredReciters = useMemo(
+    () => filteredRecitersAll.slice(0, reciterLimit),
+    [filteredRecitersAll, reciterLimit],
+  );
 
   const availableSurahs = useMemo(() => {
     const ids = getMoshafSurahIds(selectedMoshaf);
@@ -176,8 +182,14 @@ export function RecitationsView() {
           <button
             type="button"
             onClick={cycleRepeatMode}
-            className="px-3 py-1.5 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
-            aria-label="وضع التكرار"
+            className="touch-target px-3 py-1.5 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
+            aria-label={`${
+              repeatMode === 'one'
+                ? 'تكرار السورة'
+                : repeatMode === 'all'
+                  ? 'تشغيل متواصل'
+                  : 'بدون تكرار'
+            } — تغيير وضع التكرار`}
           >
             <Repeat className="w-3.5 h-3.5" />
             <span>
@@ -339,31 +351,48 @@ export function RecitationsView() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="list">
-              {filteredReciters.map((reciter) => {
-                const initial = reciter.name.trim().charAt(0) || 'ق';
-                return (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {filteredReciters.map((reciter) => {
+                  const initial = reciter.name.trim().charAt(0) || 'ق';
+                  return (
+                    <button
+                      key={reciter.id}
+                      type="button"
+                      onClick={() => selectReciter(reciter)}
+                      className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--color-bg-secondary)]/70 border border-[var(--color-separator)] hover:border-[var(--color-primary)] text-start transition-colors"
+                    >
+                      <span className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center font-display font-bold text-lg text-[var(--color-primary)] shrink-0">
+                        {initial}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                          {reciter.name}
+                        </span>
+                        <span className="block text-xs text-[var(--color-text-muted)]">
+                          {toArabicDigits(reciter.moshaf[0]?.surah_total ?? 114)} سورة
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {filteredRecitersAll.length > filteredReciters.length && (
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  <span className="text-xs text-[var(--color-text-muted)]">
+                    يتم عرض {toArabicDigits(filteredReciters.length)} من أصل{' '}
+                    {toArabicDigits(filteredRecitersAll.length)} قارئًا
+                  </span>
                   <button
-                    key={reciter.id}
                     type="button"
-                    onClick={() => selectReciter(reciter)}
-                    className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--color-bg-secondary)]/70 border border-[var(--color-separator)] hover:border-[var(--color-primary)] text-start transition-colors"
+                    onClick={() => setReciterLimit((n) => n + 60)}
+                    className="touch-target px-5 py-2 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-contrast)] transition-colors"
                   >
-                    <span className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center font-display font-bold text-lg text-[var(--color-primary)] shrink-0">
-                      {initial}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
-                        {reciter.name}
-                      </span>
-                      <span className="block text-xs text-[var(--color-text-muted)]">
-                        {toArabicDigits(reciter.moshaf[0]?.surah_total ?? 114)} سورة
-                      </span>
-                    </span>
+                    عرض المزيد من القرّاء
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

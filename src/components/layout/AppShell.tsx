@@ -171,7 +171,7 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2.5 min-w-0 text-start"
+            className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-start"
           >
             <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
               <img src="./icon-simple.svg" alt="" className="w-5 h-5" />

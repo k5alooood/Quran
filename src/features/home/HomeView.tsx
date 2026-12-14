@@ -157,7 +157,7 @@ export function HomeView() {
           <button
             type="button"
             onClick={() => setActiveTab('radio')}
-            className="text-xs font-bold text-[var(--color-primary)] hover:underline"
+            className="touch-target inline-flex items-center px-2 text-xs font-bold text-[var(--color-primary)] hover:underline"
           >
             عرض الكل
           </button>

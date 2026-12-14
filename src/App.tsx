@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { AppShell } from '@/components/layout/AppShell';
 import { FocusModeOverlay } from '@/components/player/FocusModeOverlay';
 import { HomeView } from '@/features/home/HomeView';
@@ -36,7 +37,12 @@ const queryClient = new QueryClient({
 
 function TabFallback() {
   return (
-    <div className="surface-card p-6 space-y-3" aria-busy="true" aria-label="جاري التحميل">
+    <div
+      role="status"
+      className="surface-card p-6 space-y-3"
+      aria-busy="true"
+      aria-label="جاري التحميل"
+    >
       <div className="h-6 w-40 rounded-lg bg-[var(--color-primary-dim)] animate-pulse" />
       <div className="h-24 rounded-2xl bg-[var(--color-primary-dim)] animate-pulse" />
     </div>
@@ -106,30 +112,32 @@ export function App() {
   }, [playNextSurah, playPrevSurah, setSearchOpen, toggleMute, togglePlayPause]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AppShell>
-        {activeTab === 'home' && <HomeView />}
-        {activeTab !== 'home' && (
-          <Suspense fallback={<TabFallback />}>
-            {activeTab === 'radio' && <RadioView />}
-            {activeTab === 'favorites' && <RadioView favoritesOnly />}
-            {activeTab === 'recitations' && <RecitationsView />}
-            {activeTab === 'prayer' && <PrayerTimesView />}
-            {activeTab === 'azkar' && <AzkarTasbeehView />}
-            {activeTab === 'settings' && <SettingsView />}
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AppShell>
+          {activeTab === 'home' && <HomeView />}
+          {activeTab !== 'home' && (
+            <Suspense fallback={<TabFallback />}>
+              {activeTab === 'radio' && <RadioView />}
+              {activeTab === 'favorites' && <RadioView favoritesOnly />}
+              {activeTab === 'recitations' && <RecitationsView />}
+              {activeTab === 'prayer' && <PrayerTimesView />}
+              {activeTab === 'azkar' && <AzkarTasbeehView />}
+              {activeTab === 'settings' && <SettingsView />}
+            </Suspense>
+          )}
+        </AppShell>
+
+        <QuickSearchModal />
+        <FocusModeOverlay />
+        <PwaPrompts />
+        <PwaSplashScreen />
+        {qiblaOpen && (
+          <Suspense fallback={null}>
+            <QiblaModal />
           </Suspense>
         )}
-      </AppShell>
-
-      <QuickSearchModal />
-      <FocusModeOverlay />
-      <PwaPrompts />
-      <PwaSplashScreen />
-      {qiblaOpen && (
-        <Suspense fallback={null}>
-          <QiblaModal />
-        </Suspense>
-      )}
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

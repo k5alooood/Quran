@@ -71,16 +71,16 @@ export function AzkarTasbeehView() {
         aria-label="السبحة الرقمية"
       >
         <div className="w-full flex items-center justify-between gap-2">
-          <h2 className="font-display font-bold text-xl text-[var(--color-primary)] flex items-center gap-2">
+          <h1 className="font-display font-bold text-xl text-[var(--color-primary)] flex items-center gap-2">
             <Sparkles className="w-5 h-5" />
             <span>السبحة الرقمية</span>
-          </h2>
+          </h1>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={cycleTasbeehTarget}
-              className="px-3.5 py-1.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]"
-              aria-label="تغيير هدف التسبيح"
+              className="touch-target inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]"
+              aria-label={`الهدف: ${toArabicDigits(tasbeehTarget)} — اضغط لتغيير هدف التسبيح`}
             >
               الهدف: {toArabicDigits(tasbeehTarget)}
             </button>

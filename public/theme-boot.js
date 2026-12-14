@@ -20,5 +20,9 @@
           ? 'light'
           : 'dark';
     document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.getElementById('themeColorMeta');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#f0f1ee' : '#0e0d0a');
+    }
   } catch (_) {}
 })();
