@@ -66,10 +66,17 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
     favorites = rawFavs.filter((id): id is string => typeof id === 'string' && id.length > 0);
   }
 
-  // Theme
+  // Theme (default to 'system' so new users follow device light/dark mode automatically)
   const rawThemeMode = storage.getItem('qr_theme_mode');
   const rawTheme = storage.getItem('qr_theme');
-  const themeMode: ThemeMode = rawThemeMode === 'system' ? 'system' : 'manual';
+  const themeMode: ThemeMode =
+    rawThemeMode === 'manual'
+      ? 'manual'
+      : rawThemeMode === 'system'
+        ? 'system'
+        : rawTheme === 'light' || rawTheme === 'dark'
+          ? 'manual'
+          : 'system';
   const theme: ResolvedTheme = rawTheme === 'light' ? 'light' : 'dark';
 
   // Volume & mute (default 25% when no saved value)

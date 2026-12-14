@@ -87,8 +87,12 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
       { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(vp);
+      await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto('/');
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
       await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
       // Dark mode axe scan
       const darkResults = await new AxeBuilder({ page }).analyze();
@@ -101,13 +105,6 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
       await page.waitForTimeout(350);
       const lightResults = await new AxeBuilder({ page }).analyze();
       expect(lightResults.violations).toEqual([]);
-
-      // Restore dark mode for next viewport
-      await page
-        .getByRole('button', { name: /الوضع الليلي/ })
-        .first()
-        .click();
-      await page.waitForTimeout(350);
 
       // Verify zero horizontal overflow
       const hasOverflow = await page.evaluate(
@@ -228,8 +225,10 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
 
   test('captures post-render V7.1 screenshots without splash overlay', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(350);
     await page.screenshot({ path: 'docs/screenshots/v7-mobile-dark.png' });
 

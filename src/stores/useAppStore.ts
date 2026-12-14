@@ -179,7 +179,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   focusMode: false,
 
   theme: 'dark',
-  themeMode: 'manual',
+  themeMode: 'system',
   volume: 25,
   muted: false,
   madhab: 'shafi',
@@ -217,6 +217,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     const resolvedTheme = migrated.themeMode === 'system' ? getSystemTheme() : migrated.theme;
     applyDomTheme(resolvedTheme);
     audioEngine.setVolume(migrated.volume, migrated.muted);
+
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const media = window.matchMedia('(prefers-color-scheme: light)');
+      media.addEventListener('change', (e) => {
+        if (get().themeMode === 'system') {
+          const nextTheme: ResolvedTheme = e.matches ? 'light' : 'dark';
+          applyDomTheme(nextTheme);
+          set({ theme: nextTheme });
+        }
+      });
+    }
 
     let lastSavedTime = -1;
     audioEngine.subscribe((session) => {

@@ -49,8 +49,9 @@ describe('Legacy V6 Storage Migration', () => {
     expect(state.location).toBeNull();
   });
 
-  it('defaults initial volume to 25% when no saved qr_vol exists', () => {
+  it('defaults initial volume to 25% and themeMode to system when no saved preferences exist', () => {
     const state = migrateLegacyV6Storage();
     expect(state.volume).toBe(25);
+    expect(state.themeMode).toBe('system');
   });
 });
