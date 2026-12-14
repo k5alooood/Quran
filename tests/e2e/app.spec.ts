@@ -256,4 +256,41 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
+
+  test('Qibla compass updates live from deviceorientationabsolute and passes Axe-core', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 30.0444, longitude: 31.2357 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    await page.getByRole('button', { name: 'المواقيت' }).click();
+    await page.getByRole('button', { name: 'بوصلة القبلة' }).click();
+    const dialog = page.getByRole('dialog', { name: 'بوصلة القبلة' });
+    await expect(dialog).toBeVisible();
+
+    await page.getByRole('button', { name: /تحديد موقعي بدقة/ }).click();
+    await expect(dialog).toContainText('١٣٦°');
+
+    // Dispatch absolute orientation pointing at Cairo Qibla (~136°, so alpha = 360 - 136 = 224)
+    await page.evaluate(() => {
+      const evt = new DeviceOrientationEvent('deviceorientationabsolute', {
+        alpha: 224,
+        beta: 0,
+        gamma: 0,
+        absolute: true,
+      });
+      window.dispatchEvent(evt);
+    });
+
+    await expect(dialog.getByRole('status')).toContainText('أنت متجه نحو القبلة تمامًا');
+    await expect(dialog).toContainText('اتجاهك الحالي: ١٣٦°');
+
+    const accessibilityScanResults = await new AxeBuilder({ page })
+      .include('[role="dialog"]')
+      .analyze();
+    expect(accessibilityScanResults.violations).toEqual([]);
+  });
 });

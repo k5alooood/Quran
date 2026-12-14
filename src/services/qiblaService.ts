@@ -100,6 +100,73 @@ export function getAlignmentState(absDiff: number): QiblaAlignment {
   return 'off';
 }
 
+/**
+ * Converts a W3C AbsoluteOrientationSensor unit quaternion [qx, qy, qz, qw]
+ * (Earth ENU -> device frame) into a clockwise compass heading (0° = North, 90° = East).
+ * Falls back to the device -Z (back camera) axis when held nearly vertical.
+ */
+export function quaternionToCompassHeading(
+  quaternion: readonly [number, number, number, number],
+  screenAngle = 0,
+): number | null {
+  const [qx, qy, qz, qw] = quaternion;
+  if (
+    !Number.isFinite(qx) ||
+    !Number.isFinite(qy) ||
+    !Number.isFinite(qz) ||
+    !Number.isFinite(qw)
+  ) {
+    return null;
+  }
+
+  // Earth-frame (East, North) projection of device +Y (top of portrait screen)
+  const exY = 2 * (qx * qy - qw * qz);
+  const eyY = 1 - 2 * (qx * qx + qz * qz);
+  const horizY = Math.hypot(exY, eyY);
+
+  let azimuthRad: number;
+  if (horizY >= 0.25) {
+    azimuthRad = Math.atan2(exY, eyY);
+  } else {
+    // Device held nearly upright: use -Z (forward/back-camera direction)
+    const exNegZ = -2 * (qx * qz + qw * qy);
+    const eyNegZ = -2 * (qy * qz - qw * qx);
+    if (Math.hypot(exNegZ, eyNegZ) < 0.05) return null;
+    azimuthRad = Math.atan2(exNegZ, eyNegZ);
+  }
+
+  return normalizeAngle(toDeg(azimuthRad) + screenAngle);
+}
+
+export interface OrientationLikeEvent {
+  type?: string;
+  alpha: number | null;
+  absolute?: boolean;
+  webkitCompassHeading?: number;
+}
+
+/**
+ * Extracts an absolute clockwise compass heading (0..360) from a
+ * DeviceOrientationEvent. Ignores relative (non-absolute) alpha readings so
+ * arbitrary device-relative angles never corrupt true-north Qibla alignment.
+ */
+export function extractCompassHeading(evt: OrientationLikeEvent, screenAngle = 0): number | null {
+  if (typeof evt.webkitCompassHeading === 'number' && Number.isFinite(evt.webkitCompassHeading)) {
+    return normalizeAngle(evt.webkitCompassHeading);
+  }
+
+  const isAbsoluteEvent = evt.type === 'deviceorientationabsolute' || evt.absolute === true;
+  if (!isAbsoluteEvent) {
+    return null;
+  }
+
+  if (typeof evt.alpha === 'number' && Number.isFinite(evt.alpha)) {
+    return normalizeAngle(360 - evt.alpha + screenAngle);
+  }
+
+  return null;
+}
+
 export function saveQiblaCache(data: {
   lat: number;
   lon: number;
