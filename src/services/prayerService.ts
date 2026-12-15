@@ -126,7 +126,13 @@ export function isSequential(times: readonly { ts: number }[]): boolean {
 function getCalculationParams(methodKey: string, madhab: Madhab) {
   const map: Record<string, () => ReturnType<typeof CalculationMethod.MuslimWorldLeague>> = {
     UmmAlQura: () => CalculationMethod.UmmAlQura(),
-    Dubai: () => CalculationMethod.Dubai(),
+    Dubai: () => {
+      const p = CalculationMethod.Dubai();
+      // adhan-js applies hardcoded -3/+3/+3/+3 offsets on Dubai that shift Asr/Maghrib by +3m
+      // and Sunrise by -3m compared to official Dubai IACAD & Aladhan method=16 timetables.
+      p.methodAdjustments = { fajr: 0, sunrise: 0, dhuhr: 1, asr: 0, maghrib: 0, isha: 0 };
+      return p;
+    },
     Kuwait: () => CalculationMethod.Kuwait(),
     Qatar: () => CalculationMethod.Qatar(),
     Egyptian: () => CalculationMethod.Egyptian(),
@@ -143,6 +149,32 @@ function getCalculationParams(methodKey: string, madhab: Madhab) {
   const params = factory();
   params.madhab = madhab === 'hanafi' ? AdhanMadhab.Hanafi : AdhanMadhab.Shafi;
   return params;
+}
+
+function resolveCalendarDateForTimezone(
+  date: Date,
+  timezone: string,
+): { calcDate: Date; dateKey: string } {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: timezone || undefined,
+    }).formatToParts(date);
+    const y = Number(parts.find((p) => p.type === 'year')?.value);
+    const m = Number(parts.find((p) => p.type === 'month')?.value);
+    const d = Number(parts.find((p) => p.type === 'day')?.value);
+    if (Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d)) {
+      return {
+        calcDate: new Date(y, m - 1, d, 12, 0, 0),
+        dateKey: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+      };
+    }
+  } catch {
+    // Fallback to local Date
+  }
+  return { calcDate: date, dateKey: getLocalDateKey(date) };
 }
 
 function formatPrayerTime(date: Date, timezone: string): { timeStr: string; timeRaw: string } {
@@ -181,7 +213,8 @@ export function calculatePrayerSchedule(
   const methodKey = METHOD_MAP[location.countryCode.toUpperCase()] ?? 'MWL';
   const params = getCalculationParams(methodKey, madhab);
   const coords = new Coordinates(location.lat, location.lon);
-  const pt = new PrayerTimes(coords, date, params);
+  const { calcDate, dateKey } = resolveCalendarDateForTimezone(date, location.timezone);
+  const pt = new PrayerTimes(coords, calcDate, params);
 
   const rawDates: Record<PrayerKey, Date> = {
     fajr: pt.fajr,
@@ -206,7 +239,7 @@ export function calculatePrayerSchedule(
   });
 
   const schedule: PrayerSchedule = {
-    dateKey: getLocalDateKey(date),
+    dateKey,
     madhab,
     methodKey,
     methodLabel: METHOD_LABELS_AR[methodKey] ?? 'رابطة العالم الإسلامي',

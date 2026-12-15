@@ -70,4 +70,24 @@ describe('PrayerService', () => {
     expect(next?.isTomorrow).toBe(true);
     expect(next?.prayer.key).toBe('fajr');
   });
+
+  it('matches official Dubai IACAD Asr (15:12), Sunrise (06:56), Dhuhr (12:15), and Maghrib (17:31) on 2026-12-15', () => {
+    const dubai: LocationData = {
+      lat: 25.2048,
+      lon: 55.2708,
+      city: 'دبي',
+      country: 'الإمارات العربية المتحدة',
+      countryCode: 'AE',
+      timezone: 'Asia/Dubai',
+      src: 'manual',
+    };
+    const date = new Date('2026-12-15T08:00:00Z');
+    const schedule = calculatePrayerSchedule(dubai, 'shafi', date);
+
+    const byKey = Object.fromEntries(schedule.prayers.map((p) => [p.key, p.timeRaw]));
+    expect(byKey.sunrise).toBe('06:56');
+    expect(byKey.dhuhr).toBe('12:15');
+    expect(byKey.asr).toBe('15:12');
+    expect(byKey.maghrib).toBe('17:31');
+  });
 });
