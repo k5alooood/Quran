@@ -139,7 +139,11 @@ function getCalculationParams(methodKey: string, madhab: Madhab) {
     Tehran: () => CalculationMethod.Tehran(),
     Turkey: () => CalculationMethod.Turkey(),
     Karachi: () => CalculationMethod.Karachi(),
-    MoonsightingCommittee: () => CalculationMethod.MoonsightingCommittee(),
+    MoonsightingCommittee: () => {
+      const p = CalculationMethod.MoonsightingCommittee();
+      p.methodAdjustments = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+      return p;
+    },
     MWL: () => CalculationMethod.MuslimWorldLeague(),
     NorthAmerica: () => CalculationMethod.NorthAmerica(),
     Singapore: () => CalculationMethod.Singapore(),

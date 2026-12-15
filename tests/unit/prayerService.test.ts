@@ -90,4 +90,20 @@ describe('PrayerService', () => {
     expect(byKey.asr).toBe('15:12');
     expect(byKey.maghrib).toBe('17:31');
   });
+
+  it('aligns MoonsightingCommittee (France/Belgium) without +5m/+3m artificial Dhuhr/Maghrib offsets', () => {
+    const paris: LocationData = {
+      lat: 48.8566,
+      lon: 2.3522,
+      city: 'باريس',
+      country: 'فرنسا',
+      countryCode: 'FR',
+      timezone: 'Europe/Paris',
+      src: 'manual',
+    };
+    const schedule = calculatePrayerSchedule(paris, 'shafi', new Date('2026-12-15T12:00:00Z'));
+    const byKey = Object.fromEntries(schedule.prayers.map((p) => [p.key, p.timeRaw]));
+    expect(byKey.dhuhr).toBe('12:46');
+    expect(byKey.maghrib).toBe('16:54');
+  });
 });
