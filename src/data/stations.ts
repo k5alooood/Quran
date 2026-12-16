@@ -8,7 +8,8 @@ export const PRIMARY_STATIONS: readonly RadioStation[] = [
     country: '🇪🇬',
     countryCode: 'EG',
     url: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
-    bk: 'https://n8.radiojar.com/8s5u5tpdtwzuv',
+    bk: 'https://n0a.radiojar.com/8s5u5tpdtwzuv',
+    bk2: 'https://n12.radiojar.com/8s5u5tpdtwzuv',
   },
   {
     id: 'shj',
