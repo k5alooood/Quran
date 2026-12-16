@@ -7,6 +7,11 @@ import { HomeView } from '@/features/home/HomeView';
 import { QuickSearchModal } from '@/features/search/QuickSearchModal';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
 import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
+import {
+  getTelegramWebApp,
+  initTelegramMiniApp,
+  syncTelegramThemeColors,
+} from '@/pwa/telegramMiniApp';
 import { useAppStore } from '@/stores/useAppStore';
 
 const RadioView = lazy(() =>
@@ -52,8 +57,14 @@ function TabFallback() {
 export function App() {
   const initFromStorage = useAppStore((s) => s.initFromStorage);
   const activeTab = useAppStore((s) => s.activeTab);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const theme = useAppStore((s) => s.theme);
+  const searchOpen = useAppStore((s) => s.searchOpen);
+  const focusMode = useAppStore((s) => s.focusMode);
   const qiblaOpen = useAppStore((s) => s.qiblaOpen);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
+  const setFocusMode = useAppStore((s) => s.setFocusMode);
+  const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const toggleMute = useAppStore((s) => s.toggleMute);
   const playNextSurah = useAppStore((s) => s.playNextSurah);
@@ -62,6 +73,48 @@ export function App() {
   useEffect(() => {
     initFromStorage();
   }, [initFromStorage]);
+
+  useEffect(() => {
+    initTelegramMiniApp(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    syncTelegramThemeColors(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const tg = getTelegramWebApp();
+    const backBtn = tg?.BackButton;
+    if (!backBtn) return;
+
+    const hasSubView = qiblaOpen || searchOpen || focusMode || activeTab !== 'home';
+    if (hasSubView) {
+      backBtn.show();
+    } else {
+      backBtn.hide();
+    }
+
+    const onBack = () => {
+      if (qiblaOpen) setQiblaOpen(false);
+      else if (searchOpen) setSearchOpen(false);
+      else if (focusMode) setFocusMode(false);
+      else if (activeTab !== 'home') setActiveTab('home');
+    };
+
+    backBtn.onClick(onBack);
+    return () => {
+      backBtn.offClick(onBack);
+    };
+  }, [
+    activeTab,
+    focusMode,
+    qiblaOpen,
+    searchOpen,
+    setActiveTab,
+    setFocusMode,
+    setQiblaOpen,
+    setSearchOpen,
+  ]);
 
   // Global keyboard shortcuts matching V6 behavior
   useEffect(() => {
