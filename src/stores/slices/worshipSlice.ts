@@ -1,4 +1,4 @@
-import { TASBEEH_TARGETS } from '@/data/azkar';
+import { TASBEEH_TARGETS } from '@/data/constants';
 import { safeSetItem } from '@/stores/storeHelpers';
 import type { AppSliceCreator, WorshipSlice } from '@/stores/storeTypes';
 import type { AzkarPeriod } from '@/types/domain';

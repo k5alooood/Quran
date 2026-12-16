@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand';
-import type { TASBEEH_TARGETS } from '@/data/azkar';
+import type { TASBEEH_TARGETS } from '@/data/constants';
 import type {
   AppTab,
   AzkarPeriod,

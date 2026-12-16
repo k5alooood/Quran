@@ -1,4 +1,4 @@
-import { LocationDataSchema } from '@/core/validation/schemas';
+import { parseLocationData } from '@/core/validation/localParsers';
 import type { LocationData } from '@/types/domain';
 
 const CACHE_KEY = 'qr_location_v3';
@@ -216,8 +216,7 @@ export function getCachedLocation(): LocationData | null {
     if (!raw) return null;
     const obj = JSON.parse(raw) as { ts?: unknown; data?: unknown };
     if (!obj || typeof obj.ts !== 'number' || Date.now() - obj.ts > CACHE_TTL_MS) return null;
-    const parsed = LocationDataSchema.safeParse(obj.data);
-    return parsed.success ? parsed.data : null;
+    return parseLocationData(obj.data);
   } catch {
     return null;
   }

@@ -68,7 +68,9 @@ export function PwaPrompts() {
   };
 
   const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
-  const mobileBottomClass = showMiniPlayer ? 'bottom-36 lg:bottom-6' : 'bottom-20 lg:bottom-6';
+  const mobileBottomClass = showMiniPlayer
+    ? 'bottom-[calc(9.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6'
+    : 'bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:bottom-6';
 
   return (
     <>

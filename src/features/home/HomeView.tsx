@@ -9,7 +9,72 @@ import {
   getPrayerDisplayName,
 } from '@/services/prayerService';
 import { useAppStore } from '@/stores/useAppStore';
+import type { LocationData, PrayerSchedule } from '@/types/domain';
 import { formatCountdownWordsAr, toArabicDigits } from '@/utils/arabic';
+
+function NextPrayerQuickChip({
+  schedule,
+  location,
+  onOpenPrayer,
+}: {
+  schedule: PrayerSchedule | null;
+  location: LocationData | null;
+  onOpenPrayer: () => void;
+}) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const tick = () => setNowMs(Date.now());
+    let id = window.setInterval(tick, 10000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        window.clearInterval(id);
+        id = window.setInterval(tick, 10000);
+      } else {
+        window.clearInterval(id);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  const nextPrayer = useMemo(() => {
+    if (!schedule) return null;
+    return getNextPrayer(schedule, nowMs);
+  }, [schedule, nowMs]);
+
+  if (!nextPrayer || !location) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={onOpenPrayer}
+      className="w-full surface-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
+    >
+      <div className="min-w-0">
+        <div className="text-xs text-[var(--color-text-muted)]">
+          الصلاة القادمة · {location.city || 'مكة المكرمة'}
+        </div>
+        <div className="font-display font-bold text-lg text-[var(--color-text-primary)]">
+          {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))} —{' '}
+          <span className="text-[var(--color-primary)] tabular-nums">
+            {toArabicDigits(nextPrayer.prayer.timeStr)}
+          </span>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="text-sm font-extrabold text-[var(--color-primary)] tabular-nums">
+          {formatCountdownWordsAr(nextPrayer.remainingMs)}
+        </span>
+        <ChevronLeft className="w-4 h-4 text-[var(--color-text-muted)]" />
+      </div>
+    </button>
+  );
+}
 
 export function HomeView() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
@@ -21,8 +86,7 @@ export function HomeView() {
   const setLocation = useAppStore((s) => s.setLocation);
   const madhab = useAppStore((s) => s.madhab);
 
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  const dateKey = getLocalDateKey(new Date(nowMs));
+  const [dateKey, setDateKey] = useState(() => getLocalDateKey());
   const featuredStation = stations.find((st) => st.id === lastStationId) ?? stations[0];
 
   useEffect(() => {
@@ -32,8 +96,16 @@ export function HomeView() {
   }, [location, setLocation]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    const syncDate = () => {
+      const nextKey = getLocalDateKey();
+      setDateKey((prev) => (prev === nextKey ? prev : nextKey));
+    };
+    const id = window.setInterval(syncDate, 60_000);
+    document.addEventListener('visibilitychange', syncDate);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', syncDate);
+    };
   }, []);
 
   const { hijriStr, gregStr, dayStr } = useMemo(() => {
@@ -65,11 +137,6 @@ export function HomeView() {
     if (!location) return null;
     return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
   }, [location, madhab, dateKey]);
-
-  const nextPrayer = useMemo(() => {
-    if (!schedule) return null;
-    return getNextPrayer(schedule, nowMs);
-  }, [schedule, nowMs]);
 
   return (
     <div className="space-y-4">
@@ -117,32 +184,12 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* Next Prayer Quick Chip */}
-      {nextPrayer && location && (
-        <button
-          type="button"
-          onClick={() => setActiveTab('prayer')}
-          className="w-full surface-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
-        >
-          <div>
-            <div className="text-xs text-[var(--color-text-muted)]">
-              الصلاة القادمة · {location.city || 'مكة المكرمة'}
-            </div>
-            <div className="font-display font-bold text-lg text-[var(--color-text-primary)]">
-              {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))} —{' '}
-              <span className="text-[var(--color-primary)]">
-                {toArabicDigits(nextPrayer.prayer.timeStr)}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-sm font-extrabold text-[var(--color-primary)] tabular-nums">
-              {formatCountdownWordsAr(nextPrayer.remainingMs)}
-            </span>
-            <ChevronLeft className="w-4 h-4 text-[var(--color-text-muted)]" />
-          </div>
-        </button>
-      )}
+      {/* Next Prayer Quick Chip (isolated timer avoids re-rendering HomeView) */}
+      <NextPrayerQuickChip
+        schedule={schedule}
+        location={location}
+        onOpenPrayer={() => setActiveTab('prayer')}
+      />
 
       {/* Main Audio Player */}
       <NowPlayingCard />

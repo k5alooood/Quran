@@ -207,7 +207,8 @@ export const AZKAR_DATA: Record<AzkarPeriod, readonly AzkarItem[]> = {
   ],
 };
 
-export const TASBEEH_TARGETS = [33, 66, 99, 100, 1000] as const;
+import { TASBEEH_TARGETS } from '@/data/constants';
+export { TASBEEH_TARGETS };
 
 export const TASBEEH_MILESTONES: Record<number, string> = {
   33: 'سُبْحَانَ اللَّهِ ٣٣',

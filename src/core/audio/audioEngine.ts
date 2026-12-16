@@ -1,6 +1,6 @@
 import type HlsType from 'hls.js';
 import { failoverEngine } from '@/core/streaming/failoverEngine';
-import { isSafeHttpsUrl } from '@/core/validation/schemas';
+import { isSafeHttpsUrl } from '@/utils/urlSafety';
 import type { PlaybackSession, PlaybackState, RadioStation, Recitation } from '@/types/domain';
 
 type Listener = (session: PlaybackSession) => void;

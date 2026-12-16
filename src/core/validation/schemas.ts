@@ -1,14 +1,7 @@
 import { z } from 'zod';
+import { isSafeHttpsUrl } from '@/utils/urlSafety';
 
-export function isSafeHttpsUrl(url: unknown): url is string {
-  if (typeof url !== 'string' || !url.trim()) return false;
-  try {
-    const parsed = new URL(url.trim());
-    return parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
+export { isSafeHttpsUrl };
 
 export const HttpsUrlSchema = z.string().refine(isSafeHttpsUrl, {
   message: 'Stream URL must use HTTPS',

@@ -30,12 +30,7 @@ const TELEGRAM_CHANNEL_URL = 'https://t.me/Quran_Live24h';
 
 function TelegramIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
     </svg>
   );
@@ -65,6 +60,15 @@ export function AppShell({ children }: AppShellProps) {
   const activeStationId = useAppStore((s) => s.activeStationId);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const isPlaying = playback.state === 'playing';
   const isBusy =
@@ -250,32 +254,39 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </header>
 
-        {/* Mobile Secondary Menu Sheet */}
+        {/* Mobile Secondary Menu Sheet with Backdrop */}
         {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-[60px] z-[var(--z-menu)] mx-4 p-2 surface-elevated flex flex-col gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('favorites');
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
-            >
-              <Heart className="w-4 h-4 text-[var(--color-primary)]" />
-              <span>المفضلة</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('settings');
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
-            >
-              <Settings className="w-4 h-4 text-[var(--color-primary)]" />
-              <span>الإعدادات</span>
-            </button>
-          </div>
+          <>
+            <div
+              className="lg:hidden fixed inset-0 z-[var(--z-menu)]"
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div className="lg:hidden fixed inset-x-0 top-[60px] z-[var(--z-menu)] mx-4 p-2 surface-elevated flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('favorites');
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
+              >
+                <Heart className="w-4 h-4 text-[var(--color-primary)]" />
+                <span>المفضلة</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('settings');
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
+              >
+                <Settings className="w-4 h-4 text-[var(--color-primary)]" />
+                <span>الإعدادات</span>
+              </button>
+            </div>
+          </>
         )}
 
         <main
@@ -291,7 +302,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Persistent Mini Player */}
       {showMiniPlayer && (
         <div
-          className="fixed inset-x-0 bottom-[68px] lg:bottom-4 lg:inset-x-auto lg:end-6 lg:w-96 z-[var(--z-player)] px-3 lg:px-0"
+          className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 lg:inset-x-auto lg:end-6 lg:w-96 z-[var(--z-player)] px-3 lg:px-0"
           role="region"
           aria-label="المشغل المصغر"
         >

@@ -4,7 +4,7 @@ import {
   buildSurahAudioUrl,
   getMoshafSurahIds,
   pickPreferredMoshaf,
-} from '@/services/recitationService';
+} from '@/utils/recitationHelpers';
 import { persistPrefs, safeSetItem } from '@/stores/storeHelpers';
 import type { AppSliceCreator, RecitationSlice } from '@/stores/storeTypes';
 

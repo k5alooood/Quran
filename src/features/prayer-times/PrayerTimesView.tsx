@@ -42,8 +42,22 @@ export function PrayerTimesView() {
   }, [location, setLocation]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    const tick = () => setNowMs(Date.now());
+    let id = window.setInterval(tick, 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        window.clearInterval(id);
+        id = window.setInterval(tick, 1000);
+      } else {
+        window.clearInterval(id);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   const schedule = useMemo(() => {

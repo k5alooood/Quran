@@ -1,10 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { AppShell } from '@/components/layout/AppShell';
-import { FocusModeOverlay } from '@/components/player/FocusModeOverlay';
 import { HomeView } from '@/features/home/HomeView';
-import { QuickSearchModal } from '@/features/search/QuickSearchModal';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
 import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
 import {
@@ -13,6 +10,13 @@ import {
   syncTelegramThemeColors,
 } from '@/pwa/telegramMiniApp';
 import { useAppStore } from '@/stores/useAppStore';
+
+const QuickSearchModal = lazy(() =>
+  import('@/features/search/QuickSearchModal').then((m) => ({ default: m.QuickSearchModal })),
+);
+const FocusModeOverlay = lazy(() =>
+  import('@/components/player/FocusModeOverlay').then((m) => ({ default: m.FocusModeOverlay })),
+);
 
 const RadioView = lazy(() =>
   import('@/features/radio/RadioView').then((m) => ({ default: m.RadioView })),
@@ -30,15 +34,6 @@ const SettingsView = lazy(() =>
   import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
 );
 const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 2,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
 
 function TabFallback() {
   return (
@@ -75,7 +70,16 @@ export function App() {
   }, [initFromStorage]);
 
   useEffect(() => {
-    initTelegramMiniApp(theme);
+    if (initTelegramMiniApp(theme)) return;
+    const tgScript = document.querySelector<HTMLScriptElement>(
+      'script[src*="telegram-web-app.js"]',
+    );
+    if (!tgScript) return;
+    const onLoad = () => {
+      initTelegramMiniApp(theme);
+    };
+    tgScript.addEventListener('load', onLoad, { once: true });
+    return () => tgScript.removeEventListener('load', onLoad);
   }, [theme]);
 
   useEffect(() => {
@@ -166,31 +170,37 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AppShell>
-          {activeTab === 'home' && <HomeView />}
-          {activeTab !== 'home' && (
-            <Suspense fallback={<TabFallback />}>
-              {activeTab === 'radio' && <RadioView />}
-              {activeTab === 'favorites' && <RadioView favoritesOnly />}
-              {activeTab === 'recitations' && <RecitationsView />}
-              {activeTab === 'prayer' && <PrayerTimesView />}
-              {activeTab === 'azkar' && <AzkarTasbeehView />}
-              {activeTab === 'settings' && <SettingsView />}
-            </Suspense>
-          )}
-        </AppShell>
-
-        <QuickSearchModal />
-        <FocusModeOverlay />
-        <PwaPrompts />
-        <PwaSplashScreen />
-        {qiblaOpen && (
-          <Suspense fallback={null}>
-            <QiblaModal />
+      <AppShell>
+        {activeTab === 'home' && <HomeView />}
+        {activeTab !== 'home' && (
+          <Suspense fallback={<TabFallback />}>
+            {activeTab === 'radio' && <RadioView />}
+            {activeTab === 'favorites' && <RadioView favoritesOnly />}
+            {activeTab === 'recitations' && <RecitationsView />}
+            {activeTab === 'prayer' && <PrayerTimesView />}
+            {activeTab === 'azkar' && <AzkarTasbeehView />}
+            {activeTab === 'settings' && <SettingsView />}
           </Suspense>
         )}
-      </QueryClientProvider>
+      </AppShell>
+
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <QuickSearchModal />
+        </Suspense>
+      )}
+      {focusMode && (
+        <Suspense fallback={null}>
+          <FocusModeOverlay />
+        </Suspense>
+      )}
+      <PwaPrompts />
+      <PwaSplashScreen />
+      {qiblaOpen && (
+        <Suspense fallback={null}>
+          <QiblaModal />
+        </Suspense>
+      )}
     </ErrorBoundary>
   );
 }

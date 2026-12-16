@@ -1,10 +1,10 @@
 import {
-  LegacyAzkarProgressSchema,
-  LegacyReciteStateSchema,
-  LocationDataSchema,
-  StreamHealthSchema,
-  isSafeHttpsUrl,
-} from '@/core/validation/schemas';
+  parseLegacyAzkarProgress,
+  parseLegacyReciteState,
+  parseLocationData,
+  parseStreamHealth,
+} from '@/core/validation/localParsers';
+import { isSafeHttpsUrl } from '@/utils/urlSafety';
 import type {
   AzkarPeriod,
   LocationData,
@@ -13,7 +13,7 @@ import type {
   StreamHealth,
   ThemeMode,
 } from '@/types/domain';
-import { TASBEEH_TARGETS } from '@/data/azkar';
+import { TASBEEH_TARGETS } from '@/data/constants';
 
 export const V7_PREFS_KEY = 'qr_v7_prefs';
 export const V7_MIGRATION_KEY = 'qr_v7_migrated_v1';
@@ -111,29 +111,21 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
     duas: {},
   };
   if (storedDate === today) {
-    const parsedAz = LegacyAzkarProgressSchema.safeParse(
-      safeJsonParse(storage.getItem('qr_azprog')),
-    );
-    if (parsedAz.success) {
-      azkarProgress = {
-        morning: parsedAz.data.morning,
-        evening: parsedAz.data.evening,
-        duas: parsedAz.data.duas,
-      };
+    const parsedAz = parseLegacyAzkarProgress(safeJsonParse(storage.getItem('qr_azprog')));
+    if (parsedAz) {
+      azkarProgress = parsedAz;
     }
   }
 
   // Recite state
-  const parsedRecite = LegacyReciteStateSchema.safeParse(
-    safeJsonParse(storage.getItem('qr_recite_state')),
-  );
-  const reciteState = parsedRecite.success
+  const parsedRecite = parseLegacyReciteState(safeJsonParse(storage.getItem('qr_recite_state')));
+  const reciteState = parsedRecite
     ? {
-        riwayahId: parsedRecite.data.riwayahId ?? null,
-        reciterId: parsedRecite.data.reciterId ?? null,
-        surahNum: parsedRecite.data.surahNum ?? 1,
-        time: parsedRecite.data.time ?? 0,
-        repeatMode: parsedRecite.data.repeatMode ?? 'off',
+        riwayahId: parsedRecite.riwayahId ?? null,
+        reciterId: parsedRecite.reciterId ?? null,
+        surahNum: parsedRecite.surahNum ?? 1,
+        time: parsedRecite.time ?? 0,
+        repeatMode: parsedRecite.repeatMode ?? 'off',
       }
     : {
         riwayahId: null,
@@ -150,10 +142,7 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
     data?: unknown;
   } | null;
   if (rawLoc && typeof rawLoc === 'object' && rawLoc.data) {
-    const parsedLoc = LocationDataSchema.safeParse(rawLoc.data);
-    if (parsedLoc.success) {
-      location = parsedLoc.data;
-    }
+    location = parseLocationData(rawLoc.data);
   }
 
   // Stream health
@@ -162,9 +151,9 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
   if (rawHealth && typeof rawHealth === 'object' && !Array.isArray(rawHealth)) {
     for (const [url, entry] of Object.entries(rawHealth)) {
       if (!isSafeHttpsUrl(url)) continue;
-      const parsed = StreamHealthSchema.safeParse(entry);
-      if (parsed.success) {
-        streamHealth[url] = parsed.data;
+      const parsed = parseStreamHealth(entry);
+      if (parsed) {
+        streamHealth[url] = parsed;
       }
     }
   }

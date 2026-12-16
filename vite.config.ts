@@ -76,7 +76,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
-        globIgnores: ['**/hls-*.js'],
+        globIgnores: ['**/hls-*.js', 'docs/**'],
       },
     }),
   ],
@@ -85,9 +85,21 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'zustand', '@tanstack/react-query', 'zod'],
-          adhan: ['adhan'],
+        manualChunks(id) {
+          const norm = id.replace(/\\/g, '/');
+          if (norm.includes('node_modules/hls.js')) return 'hls';
+          if (norm.includes('node_modules/adhan')) return 'adhan';
+          if (norm.includes('node_modules/dexie')) return 'dexie';
+          if (norm.includes('node_modules/zod')) return 'zod';
+          if (
+            norm.includes('node_modules/react/') ||
+            norm.includes('node_modules/react-dom/') ||
+            norm.includes('node_modules/scheduler/') ||
+            norm.includes('node_modules/zustand/')
+          ) {
+            return 'vendor';
+          }
+          return undefined;
         },
       },
     },

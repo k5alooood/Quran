@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   BookOpen,
@@ -26,7 +26,24 @@ import { useAppStore } from '@/stores/useAppStore';
 import type { DownloadRecord } from '@/types/domain';
 import { formatArabicNumber, normalizeArabic, toArabicDigits } from '@/utils/arabic';
 
+const recitationsQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 2,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
 export function RecitationsView() {
+  return (
+    <QueryClientProvider client={recitationsQueryClient}>
+      <RecitationsViewContent />
+    </QueryClientProvider>
+  );
+}
+
+function RecitationsViewContent() {
   const selectedRiwayahId = useAppStore((s) => s.selectedRiwayahId);
   const setSelectedRiwayahId = useAppStore((s) => s.setSelectedRiwayahId);
   const selectedReciter = useAppStore((s) => s.selectedReciter);

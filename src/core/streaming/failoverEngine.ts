@@ -1,4 +1,5 @@
-import { isSafeHttpsUrl, StreamHealthSchema } from '@/core/validation/schemas';
+import { parseStreamHealth } from '@/core/validation/localParsers';
+import { isSafeHttpsUrl } from '@/utils/urlSafety';
 import type { RadioStation, StreamHealth } from '@/types/domain';
 
 const HEALTH_KEY = 'qr_stream_health_v1';
@@ -29,9 +30,9 @@ export class FailoverEngine {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
       for (const [url, val] of Object.entries(parsed)) {
         if (!isSafeHttpsUrl(url)) continue;
-        const result = StreamHealthSchema.safeParse(val);
-        if (result.success) {
-          this.healthMap.set(url, result.data);
+        const parsedHealth = parseStreamHealth(val);
+        if (parsedHealth) {
+          this.healthMap.set(url, parsedHealth);
         }
       }
     } catch {

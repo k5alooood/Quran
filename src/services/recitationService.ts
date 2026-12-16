@@ -1,11 +1,15 @@
 import { db } from '@/core/storage/db';
-import {
-  RecitersApiResponseSchema,
-  RiwayatApiResponseSchema,
-  isSafeHttpsUrl,
-} from '@/core/validation/schemas';
+import { RecitersApiResponseSchema, RiwayatApiResponseSchema } from '@/core/validation/schemas';
 import { getSurahName } from '@/data/surahs';
-import type { DownloadRecord, Moshaf, Reciter, Riwayah } from '@/types/domain';
+import type { DownloadRecord, Reciter, Riwayah } from '@/types/domain';
+import {
+  buildSurahAudioUrl,
+  getMoshafSurahIds,
+  pickPreferredMoshaf,
+} from '@/utils/recitationHelpers';
+import { isSafeHttpsUrl } from '@/utils/urlSafety';
+
+export { buildSurahAudioUrl, getMoshafSurahIds, pickPreferredMoshaf };
 
 const API_BASE = 'https://mp3quran.net/api/v3';
 export const OFFLINE_AUDIO_CACHE = 'quran-offline-audio-v1';
@@ -114,32 +118,6 @@ export async function getAllCachedReciters(): Promise<Reciter[]> {
   } catch {
     return [];
   }
-}
-
-export function pickPreferredMoshaf(reciter: Reciter): Moshaf | null {
-  const list = reciter.moshaf;
-  if (!list.length) return null;
-  const full = list.find((m) => m.surah_list.split(',').filter(Boolean).length >= 110);
-  return full ?? list[0] ?? null;
-}
-
-export function getMoshafSurahIds(moshaf: Moshaf | null): number[] {
-  if (!moshaf || !moshaf.surah_list) {
-    return Array.from({ length: 114 }, (_, i) => i + 1);
-  }
-  const ids = moshaf.surah_list
-    .split(',')
-    .map((s) => Number.parseInt(s.trim(), 10))
-    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 114);
-  return ids.length > 0 ? ids : Array.from({ length: 114 }, (_, i) => i + 1);
-}
-
-export function buildSurahAudioUrl(moshaf: Moshaf | null, surahNumber: number): string {
-  if (!moshaf || !moshaf.server) return '';
-  const server = moshaf.server.replace(/\/+$/, '').replace(/^http:\/\//i, 'https://');
-  const padded = String(surahNumber).padStart(3, '0');
-  const candidate = `${server}/${padded}.mp3`;
-  return isSafeHttpsUrl(candidate) ? candidate : '';
 }
 
 export async function listOfflineAudioUrls(): Promise<Set<string>> {
