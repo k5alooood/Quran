@@ -121,9 +121,14 @@ export function createLibrarySlice(
                 typeof rawPos.verseNumber === 'number' && rawPos.verseNumber >= 1
                   ? rawPos.verseNumber
                   : 1,
+              ...(typeof rawPos.pageNumber === 'number' &&
+              rawPos.pageNumber >= 1 &&
+              rawPos.pageNumber <= 604
+                ? { pageNumber: Math.round(rawPos.pageNumber) }
+                : {}),
               updatedAt: typeof rawPos.updatedAt === 'number' ? rawPos.updatedAt : Date.now(),
             }
-          : { chapterNumber: 1, verseNumber: 1, updatedAt: 0 };
+          : { chapterNumber: 1, verseNumber: 1, pageNumber: 1, updatedAt: 0 };
 
       const rawBookmarks = readStoredJson<unknown>(MUSHAF_BOOKMARKS_KEY, []);
       const mushafBookmarks: MushafBookmark[] = Array.isArray(rawBookmarks)
@@ -384,10 +389,13 @@ export function createLibrarySlice(
 
     clearQueue: () => set({ queue: [], activePlaylistId: null, activePlaylistIndex: -1 }),
 
-    setMushafPosition: (chapterNumber, verseNumber = 1) => {
+    setMushafPosition: (chapterNumber, verseNumber = 1, pageNumber) => {
       const next: MushafReadingPosition = {
         chapterNumber: Math.min(114, Math.max(1, chapterNumber)),
         verseNumber: Math.max(1, verseNumber),
+        ...(typeof pageNumber === 'number' && Number.isFinite(pageNumber)
+          ? { pageNumber: Math.min(604, Math.max(1, Math.round(pageNumber))) }
+          : {}),
         updatedAt: Date.now(),
       };
       safeSetItem(MUSHAF_POS_KEY, JSON.stringify(next));

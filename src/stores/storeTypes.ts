@@ -100,7 +100,7 @@ export interface LibrarySlice {
   playPlaylist: (playlistId: string, startIndex?: number) => void;
   addToQueueNext: (item: Omit<PlaylistItem, 'id' | 'addedAt'>) => void;
   clearQueue: () => void;
-  setMushafPosition: (chapterNumber: number, verseNumber?: number) => void;
+  setMushafPosition: (chapterNumber: number, verseNumber?: number, pageNumber?: number) => void;
   toggleMushafBookmark: (bookmark: Omit<MushafBookmark, 'savedAt'>) => void;
   setMushafFontSize: (size: number) => void;
   showToast: (message: string) => void;

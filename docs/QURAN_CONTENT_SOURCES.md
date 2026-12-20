@@ -1,11 +1,11 @@
 # مصادر المحتوى الديني والبث — QuranKareem.live V8.0
 
-## 1. النص القرآني العثماني وبيانات السور
-- **المصدر:** `Quran.com API v4` — نص الرسم العثماني المطابق لمصحف مجمع الملك فهد لطباعة المصحف الشريف (`https://api.quran.com/api/v4/verses/by_chapter/{id}?fields=text_uthmani,page_number,juz_number,hizb_number,sajdah_number`).
+## 1. النص القرآني العثماني وبيانات السور والصفحات الـ ٦٠٤
+- **المصدر:** `Quran.com API v4` — الحقل الرسمي **`qpc_uthmani_hafs`** المقترن مباشرةً بخط مجمع الملك فهد لطباعة المصحف الشريف (`https://api.quran.com/api/v4/verses/by_page/{1..604}?words=false&fields=qpc_uthmani_hafs,text_uthmani,chapter_id,juz_number,page_number,hizb_number,sajdah_number&per_page=50`) مع حفظ `text_uthmani` للمشاركة والنسخ عبر تطبيقات المحادثة.
 - **بيانات السور الـ 114:** محفوظة محليًا في `public/data/surahs-meta.json` (114 سورة موثقة، `16,988` بايت) من `https://api.quran.com/api/v4/chapters?language=ar`.
-- **الخط القرآني:** `@fontsource/amiri-quran` (`v5.3.1`) يُحمّل كسولًا فقط داخل `MushafView` للحفاظ على حجم الحزمة الابتدائية.
-- **قاعدة السلامة:** يُحظر تعديل أي حرف أو تشكيل أو استخدام نماذج لغوية لتوليد النص القرآني. يُفصل نص العرض العثماني الأصلي عن نصوص التطبيع المستخدمة في البحث فقط.
-- **القراءة بدون إنترنت:** تُخزّن السور التي يفتحها المستخدم داخل جدول `mushafChapters` في IndexedDB (`Dexie.js v2`).
+- **الخط القرآني الرسمي:** **`KFGQPC Uthmanic Script HAFS v18`** (`public/fonts/UthmanicHafs.woff2` — `87,760` بايت) محمّل كسولًا فقط داخل `MushafView` ومخزّن مؤقتًا دون إنترنت عبر `quran-mushaf-font-v2` (مستبعد من التحميل الأولي للموقع).
+- **قاعدة السلامة:** يُحظر تعديل أي حرف أو تشكيل أو استخدام نماذج لغوية لتوليد النص القرآني. يُقسّم فقط الرقم الختامي لتلوينه بالذهبي داخل الصفحة دون مساس بأي رمز قرآني.
+- **القراءة بدون إنترنت:** تُخزّن الصفحات التي يفتحها المستخدم داخل جدول `mushafPages` (إلى جانب `mushafChapters`) في IndexedDB (`Dexie.js v3`).
 
 ## 2. توقيت الآيات المتزامن مع التلاوات
 - **المصدر:** `https://api.quran.com/api/v4/chapter_recitations/{reciterId}/{chapterId}?segments=true`.

@@ -105,7 +105,9 @@ export interface MushafVerse {
   readonly id: number;
   readonly verse_number: number;
   readonly verse_key: string;
+  readonly chapter_id?: number;
   readonly text_uthmani: string;
+  readonly qpc_uthmani_hafs?: string;
   readonly page_number: number;
   readonly juz_number: number;
   readonly hizb_number?: number;
@@ -114,6 +116,13 @@ export interface MushafVerse {
 
 export interface MushafChapterData {
   readonly chapterNumber: number;
+  readonly verses: readonly MushafVerse[];
+  readonly savedAt: number;
+  readonly source: string;
+}
+
+export interface MushafPageData {
+  readonly pageNumber: number;
   readonly verses: readonly MushafVerse[];
   readonly savedAt: number;
   readonly source: string;
@@ -131,6 +140,7 @@ export interface MushafBookmark {
 export interface MushafReadingPosition {
   readonly chapterNumber: number;
   readonly verseNumber: number;
+  readonly pageNumber?: number;
   readonly updatedAt: number;
 }
 

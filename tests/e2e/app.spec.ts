@@ -178,7 +178,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
   }) => {
     await context.route('**/api.quran.com/**', (route) => {
       const url = route.request().url();
-      if (url.includes('/verses/by_chapter/1')) {
+      if (url.includes('/verses/by_page/1')) {
         return route.fulfill({
           json: {
             verses: [
@@ -186,8 +186,122 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
                 id: 1,
                 verse_number: 1,
                 verse_key: '1:1',
+                chapter_id: 1,
                 text_uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
                 page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 2,
+                verse_number: 2,
+                verse_key: '1:2',
+                chapter_id: 1,
+                text_uthmani: 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ',
+                page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 3,
+                verse_number: 3,
+                verse_key: '1:3',
+                chapter_id: 1,
+                text_uthmani: 'ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
+                page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 4,
+                verse_number: 4,
+                verse_key: '1:4',
+                chapter_id: 1,
+                text_uthmani: 'مَـٰلِكِ يَوْمِ ٱلدِّينِ',
+                page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 5,
+                verse_number: 5,
+                verse_key: '1:5',
+                chapter_id: 1,
+                text_uthmani: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+                page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 6,
+                verse_number: 6,
+                verse_key: '1:6',
+                chapter_id: 1,
+                text_uthmani: 'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
+                page_number: 1,
+                juz_number: 1,
+              },
+              {
+                id: 7,
+                verse_number: 7,
+                verse_key: '1:7',
+                chapter_id: 1,
+                text_uthmani: 'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+                page_number: 1,
+                juz_number: 1,
+              },
+            ],
+          },
+        });
+      }
+      if (url.includes('/verses/by_page/2')) {
+        return route.fulfill({
+          json: {
+            verses: [
+              {
+                id: 8,
+                verse_number: 1,
+                verse_key: '2:1',
+                chapter_id: 2,
+                text_uthmani: 'الٓمٓ',
+                qpc_uthmani_hafs: 'الٓمٓ\u00A0١',
+                page_number: 2,
+                juz_number: 1,
+              },
+              {
+                id: 9,
+                verse_number: 2,
+                verse_key: '2:2',
+                chapter_id: 2,
+                text_uthmani: 'ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ',
+                qpc_uthmani_hafs: 'ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدٗى لِّلۡمُتَّقِينَ\u00A0٢',
+                page_number: 2,
+                juz_number: 1,
+              },
+              {
+                id: 10,
+                verse_number: 3,
+                verse_key: '2:3',
+                chapter_id: 2,
+                text_uthmani: 'ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ',
+                qpc_uthmani_hafs: 'ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقۡنَٰهُمۡ يُنفِقُونَ\u00A0٣',
+                page_number: 2,
+                juz_number: 1,
+              },
+              {
+                id: 11,
+                verse_number: 4,
+                verse_key: '2:4',
+                chapter_id: 2,
+                text_uthmani: 'وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ',
+                qpc_uthmani_hafs:
+                  'وَٱلَّذِينَ يُؤۡمِنُونَ بِمَآ أُنزِلَ إِلَيۡكَ وَمَآ أُنزِلَ مِن قَبۡلِكَ وَبِٱلۡأٓخِرَةِ هُمۡ يُوقِنُونَ\u00A0٤',
+                page_number: 2,
+                juz_number: 1,
+              },
+              {
+                id: 12,
+                verse_number: 5,
+                verse_key: '2:5',
+                chapter_id: 2,
+                text_uthmani: 'أُو۟لَـٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ',
+                qpc_uthmani_hafs: 'أُوْلَٰٓئِكَ عَلَىٰ هُدٗى مِّن رَّبِّهِمۡۖ وَأُوْلَٰٓئِكَ هُمُ ٱلۡمُفۡلِحُونَ\u00A0٥',
+                page_number: 2,
                 juz_number: 1,
               },
             ],
@@ -217,16 +331,78 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await expect(page.getByRole('heading', { name: 'المصحف الشريف' })).toBeVisible();
     await expect(page.getByText('بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ').first()).toBeVisible();
     await expect(page.getByText(/توقيت الآيات الدقيق غير متاح/)).toBeVisible();
+    // Verify official KFGQPC Uthmanic Script HAFS font is actually loaded AND computed on the ayah element
+    const fontCheck = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const ayah = document.querySelector('[data-testid="mushaf-ayah"]');
+      const computed = ayah ? getComputedStyle(ayah).fontFamily : '';
+      const loaded = [...document.fonts].some(
+        (f) =>
+          f.family.replace(/['"]/g, '') === 'KFGQPC Uthmanic Script HAFS' && f.status === 'loaded',
+      );
+      return { computed, loaded };
+    });
+    expect(fontCheck.computed).toContain('KFGQPC Uthmanic Script HAFS');
+    expect(fontCheck.loaded).toBe(true);
+    await page.locator('.mushaf-page').scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     await page.screenshot({ path: 'docs/screenshots/v8-mushaf-dark.png' });
     const mushafAxe = await new AxeBuilder({ page }).analyze();
     expect(mushafAxe.violations, 'Axe violations on Mushaf').toEqual([]);
+    // Capture light-theme Mushaf parchment page & check Axe
+    await page.getByRole('button', { name: 'تبديل إلى الوضع النهاري' }).click();
+    await page.locator('.mushaf-page').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'docs/screenshots/v8-mushaf-light.png' });
+    const mushafLightAxe = await new AxeBuilder({ page }).analyze();
+    expect(mushafLightAxe.violations, 'Axe violations on Mushaf light').toEqual([]);
+    // Flip to Page 2 (opening of Surah Al-Baqarah) and verify real pagination + auto-turn toggle
+    await expect(page.getByRole('button', { name: 'انتقال تلقائي' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'الصفحة التالية' }).first().click();
+    await expect(page.getByText('الٓمٓ')).toBeVisible();
+    await expect(page.getByText('سُورَةُ البقرة')).toBeVisible();
+    await page.locator('.mushaf-page').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'docs/screenshots/v8-mushaf-page2-light.png' });
+
+    // Verify adaptive Mushaf font scaling across Fold cover, Phone, Fold inner, Tablet, and Desktop
+    const sizes: Record<string, number> = {};
+    for (const [label, vp] of [
+      ['fold-cover', { width: 320, height: 740 }],
+      ['phone', { width: 390, height: 844 }],
+      ['fold-inner', { width: 680, height: 800 }],
+      ['tablet', { width: 768, height: 1024 }],
+      ['desktop', { width: 1440, height: 900 }],
+    ] as const) {
+      await page.setViewportSize(vp);
+      await page.locator('.mushaf-page').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(150);
+      const px = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="mushaf-text"]');
+        return el ? parseFloat(getComputedStyle(el).fontSize) : 0;
+      });
+      sizes[label] = px;
+      if (label === 'fold-inner' || label === 'tablet' || label === 'desktop') {
+        await page.screenshot({ path: `docs/screenshots/v8-mushaf-${label}.png` });
+      }
+    }
+    expect(sizes['fold-cover']).toBeLessThan(sizes['phone']!);
+    expect(sizes['phone']).toBeLessThan(sizes['fold-inner']!);
+    expect(sizes['fold-inner']).toBeLessThanOrEqual(sizes['tablet']!);
+    expect(sizes['tablet']).toBeLessThan(sizes['desktop']!);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'تبديل إلى الوضع الليلي' }).click();
+    await page.waitForTimeout(200);
 
     // Sleep timer modal opens and sets a preset (also verify Arabic digits toast)
     await page.getByRole('button', { name: 'الرئيسية', exact: true }).click();
     await page.getByRole('button', { name: 'مؤقت النوم' }).click();
     await expect(page.getByRole('dialog', { name: 'مؤقت النوم' })).toBeVisible();
-    await page.getByRole('button', { name: '١٥ د' }).click();
+    await page.getByRole('button', { name: '١٥ د', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'مؤقت النوم' })).toBeHidden();
     await expect(page.getByText('تم تفعيل مؤقت النوم لمدة ١٥ دقيقة')).toBeVisible();
 

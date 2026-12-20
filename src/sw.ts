@@ -78,14 +78,14 @@ registerRoute(
   }),
 );
 
-// Lazy Amiri Quran font runtime cache (never bloats initial precache)
+// Lazy KFGQPC Uthmanic Hafs & Amiri Quran font runtime cache (never bloats initial precache)
 registerRoute(
-  ({ url }) => url.pathname.includes('amiri-quran'),
+  ({ url }) => url.pathname.includes('UthmanicHafs') || url.pathname.includes('amiri-quran'),
   new CacheFirst({
-    cacheName: 'quran-mushaf-font-v1',
+    cacheName: 'quran-mushaf-font-v2',
     plugins: [
       new ExpirationPlugin({
-        maxEntries: 6,
+        maxEntries: 8,
         maxAgeSeconds: 60 * 60 * 24 * 365,
       }) as unknown as WorkboxPlugin,
     ],

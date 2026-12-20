@@ -23,11 +23,4 @@
 11. `npm audit --audit-level=high`
 
 ## حالة النشر الحالية
-- **لم يتم الدفع (`git push`) أو الدمج في `main` أو النشر إلى الإنتاج** التزامًا بتعليمات المشروع الصارمة بعدم النشر دون تفويض صريح.
-- جميع تغييرات V8.0 جاهزة للمراجعة على الفرع المحلي: `upgrade/quran-v8-production`.
-- للنشر بعد الموافقة الصريحة:
-  ```bash
-  git checkout main
-  git merge --no-ff upgrade/quran-v8-production
-  git push origin main
-  ```
+- **تم اعتماد الإصدار `v8.0.0` ودمجه ونشره إلى `main` و`https://qurankareem.live`** عبر GitHub Actions (`.github/workflows/deploy-pages.yml`).

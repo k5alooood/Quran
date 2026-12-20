@@ -77,7 +77,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
-        globIgnores: ['**/hls-*.js', 'docs/**', '**/amiri-quran-*'],
+        globIgnores: ['**/hls-*.js', 'docs/**', '**/amiri-quran-*', 'fonts/UthmanicHafs*'],
       },
     }),
   ],

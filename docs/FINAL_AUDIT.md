@@ -2,7 +2,7 @@
 
 - **الإصدار:** `7.1.1` → **`8.0.0`**
 - **الفرع المحلي:** `upgrade/quran-v8-production` (مبني على `main` `b64db56`)
-- **حالة النشر:** **غير مدفوع وغير منشور للإنتاج** (بانتظار تفويض صريح)
+- **حالة النشر:** معتمد ومرفوع للإنتاج على `main` و`qurankareem.live` (Tag `v8.0.0`)
 
 ## مقارنة قبل وبعد (النتائج المقاسة فعليًا فقط)
 
@@ -16,11 +16,11 @@
 | خطأ الشروق كصلاة مفروضة (P0) | كان يُعرض «الصلاة القادمة — الشروق» | مستبعد كليًا مع سطر فلكي مستقل + فجر الغد الفعلي | `prayerService.ts` + اختبارات الوحدة | ✅ مُصلح |
 | الموقع غير المحسوم / سباق IP | استبدال صامت بمكة أو سبق IP | `locationEpoch` + تنبيه واضح وزر تحديد/اختيار المدينة | `locationService.ts` + `PrayerTimesView.tsx` | ✅ مُصلح |
 | تكرار المشغّل المصغّر | يظهر فوق الرئيسية | مخفي تلقائيًا عبر `IntersectionObserver` عند ظهور الرئيسي | `NowPlayingCard.tsx` + `AppShell.tsx` + لقطات V8 | ✅ مُصلح |
-| المصحف الشريف الموثق | غير موجود | نص عثماني رسمي + `Amiri Quran` كسول + أوفلاين + وضع الحفظ + صدق التوقيت | `MushafView.tsx` + `v8-mushaf-dark.png` | ✅ مكتمل |
+| المصحف الشريف الموثق | غير موجود | خط مجمع الملك فهد الأصلي `KFGQPC Uthmanic Script HAFS v18` + `qpc_uthmani_hafs` + ٦٠٤ صفحات حقيقية + انتقال تلقائي + تحميل مسبق + خط متدرج متجاوب (`clamp()`) + أوفلاين (`Dexie v3`) | `MushafView.tsx` + `v8-mushaf-*.png` | ✅ مكتمل |
 | ميزات الاستماع المتقدمة | غير موجودة | مؤقت النوم (أرقام عربية) + سجل الاستماع + قوائم التشغيل + مشاركة | `SleepTimerModal`, `PlaylistsView`, `HistoryView`, `shareHelper` | ✅ مكتمل |
 | الأذكار والتنزيلات والخصوصية | `3` تبويبات أذكار | `7` تبويبات + `DownloadsView` + صفحات `about/privacy/sources/faq/contact` + تصدير/استيراد JSON | `AzkarTasbeehView`, `DownloadsView`, `InfoPageView`, `userDataBackup` | ✅ مكتمل |
 | صفحات SEO الثابتة و `sitemap.xml` | رابط واحد فقط | `29` صفحة ثابتة + `404.html` + `sitemap.xml` (`30` رابطًا) + إصلاح `base: '/'` | `npm run validate:seo` + E2E `/privacy/` & `/radio/egypt/` | ✅ مكتمل |
-| الحزمة الابتدائية (`entry + vendor` gzip) | `97.98 kB` | `103.34 KiB` (تحت سقف `200 KiB`) | `npm run check:perf` | ✅ PASSED |
+| الحزمة الابتدائية (`entry + vendor` gzip) | `97.98 kB` | `103.41 KiB` (تحت سقف `200 KiB`) | `npm run check:perf` | ✅ PASSED |
 | التجاوب (11 عرضًا `320px–1920px`) | فحص محدود | `0` تمرير أفقي عبر 11 عرضًا (Chromium) | `tests/e2e/app.spec.ts` | ✅ ناجح |
 | بوابات CI/CD | جزئية | كاملة (`format`, `typecheck`, `lint`, `test`, `stations`, `build`, `seo`, `perf`, `e2e`, `audit`) | `.github/workflows/ci.yml`, `deploy-pages.yml` | ✅ مكتمل |
 
