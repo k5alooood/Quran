@@ -1,10 +1,11 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { AppShell } from '@/components/layout/AppShell';
 import { HomeView } from '@/features/home/HomeView';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
 import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
 import {
+  ensureTelegramSdkLoaded,
   getTelegramWebApp,
   initTelegramMiniApp,
   syncTelegramThemeColors,
@@ -85,6 +86,7 @@ export function App() {
   const toggleMute = useAppStore((s) => s.toggleMute);
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
+  const [tgReady, setTgReady] = useState(false);
 
   useEffect(() => {
     initFromStorage();
@@ -117,16 +119,20 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (initTelegramMiniApp(theme)) return;
-    const tgScript = document.querySelector<HTMLScriptElement>(
-      'script[src*="telegram-web-app.js"]',
-    );
-    if (!tgScript) return;
-    const onLoad = () => {
-      initTelegramMiniApp(theme);
+    let active = true;
+    if (initTelegramMiniApp(theme)) {
+      setTgReady(true);
+      return;
+    }
+    void ensureTelegramSdkLoaded().then((tg) => {
+      if (!active || !tg) return;
+      if (initTelegramMiniApp(useAppStore.getState().theme)) {
+        setTgReady(true);
+      }
+    });
+    return () => {
+      active = false;
     };
-    tgScript.addEventListener('load', onLoad, { once: true });
-    return () => tgScript.removeEventListener('load', onLoad);
   }, [theme]);
 
   useEffect(() => {
@@ -164,6 +170,7 @@ export function App() {
     qiblaOpen,
     searchOpen,
     sleepTimerOpen,
+    tgReady,
     setActiveTab,
     setFocusMode,
     setQiblaOpen,

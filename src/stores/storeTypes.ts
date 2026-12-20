@@ -153,8 +153,9 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   togglePrayerBell: () => void;
   togglePlayPause: () => void;
   exportUserBackup: () => ExportedUserBackup;
-  importUserBackup: (backup: ExportedUserBackup, mode: 'merge' | 'replace') => void;
-  resetAllUserData: () => void;
+  importUserBackup: (backup: ExportedUserBackup, mode: 'merge' | 'replace') => boolean;
+  resetPreferencesOnly: () => void;
+  resetAllUserData: () => Promise<void>;
 }
 
 export type AppSliceCreator<T> = StateCreator<AppState, [], [], T>;

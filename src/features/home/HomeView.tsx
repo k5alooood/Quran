@@ -159,6 +159,7 @@ export function HomeView() {
 
   useEffect(() => {
     if (!location) {
+      // Only checks local cache unless user explicitly opted into IP estimation
       void detectLocation().then(setLocation);
     }
   }, [location, setLocation]);

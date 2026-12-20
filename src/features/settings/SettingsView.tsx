@@ -15,12 +15,17 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { usePwaInstall } from '@/pwa/installHelper';
+import {
+  clearLocationDataAndConsent,
+  getLocationConsent,
+  setLocationConsent,
+} from '@/services/locationService';
 import { listOfflineAudioUrls } from '@/services/recitationService';
 import { useAppStore } from '@/stores/useAppStore';
 import { toArabicDigits } from '@/utils/arabic';
 import {
   downloadJsonBackup,
-  isValidUserBackup,
+  parseAndMigrateUserBackupText,
   type ExportedUserBackup,
 } from '@/utils/userDataBackup';
 
@@ -33,6 +38,7 @@ export function SettingsView() {
   const setMadhab = useAppStore((s) => s.setMadhab);
   const prayerBellEnabled = useAppStore((s) => s.prayerBellEnabled);
   const togglePrayerBell = useAppStore((s) => s.togglePrayerBell);
+  const resetPreferencesOnly = useAppStore((s) => s.resetPreferencesOnly);
   const resetAllUserData = useAppStore((s) => s.resetAllUserData);
   const exportUserBackup = useAppStore((s) => s.exportUserBackup);
   const importUserBackup = useAppStore((s) => s.importUserBackup);
@@ -43,8 +49,13 @@ export function SettingsView() {
 
   const [offlineCount, setOfflineCount] = useState(0);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
+  const [confirmPrefsResetOpen, setConfirmPrefsResetOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
-  const [pendingImport, setPendingImport] = useState<ExportedUserBackup | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    backup: ExportedUserBackup;
+    migratedFromV8: boolean;
+  } | null>(null);
+  const [locConsent, setLocConsent] = useState(() => getLocationConsent());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -218,6 +229,95 @@ export function SettingsView() {
         )}
       </div>
 
+      {/* Privacy & Location Consent Controls */}
+      <div className="space-y-2.5 pt-2 border-t border-[var(--color-separator)]">
+        <div className="text-sm font-bold text-[var(--color-text-primary)]">
+          الخصوصية والموقع الجغرافي
+        </div>
+        <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
+          الاختيار اليدوي للمدينة يعمل محليًا بالكامل بدون أي طلبات خارجية. الخيارات التالية معطّلة
+          افتراضيًا ويمكنك سحب الموافقة في أي وقت.
+        </p>
+
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="space-y-0.5">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] block">
+              السماح بتقدير المدينة عبر عنوان IP
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] block">
+              يتصل بخدمة خارجية (ipwho.is / geojs.io / ipapi.co) عند عدم وجود مدينة محفوظة.
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-pressed={locConsent.allowIpLookup}
+            onClick={() => {
+              const next = setLocationConsent({ allowIpLookup: !locConsent.allowIpLookup });
+              setLocConsent(next);
+              showToast(
+                next.allowIpLookup
+                  ? 'تم تفعيل التقدير عبر IP'
+                  : 'تم سحب الموافقة على التقدير عبر IP',
+              );
+            }}
+            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold shrink-0 ${
+              locConsent.allowIpLookup
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+            }`}
+          >
+            {locConsent.allowIpLookup ? 'مسموح' : 'معطّل'}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="space-y-0.5">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] block">
+              جلب اسم المدينة العربي بعد GPS (Nominatim)
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] block">
+              يرسل إحداثيات مقرّبة لمنزلتين عشريتين فقط (~١٫١ كم) إلى OpenStreetMap.
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-pressed={locConsent.allowReverseGeocode}
+            onClick={() => {
+              const next = setLocationConsent({
+                allowReverseGeocode: !locConsent.allowReverseGeocode,
+              });
+              setLocConsent(next);
+              showToast(
+                next.allowReverseGeocode
+                  ? 'تم تفعيل جلب اسم المدينة عبر Nominatim'
+                  : 'تم سحب الموافقة على إرسال الإحداثيات إلى Nominatim',
+              );
+            }}
+            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold shrink-0 ${
+              locConsent.allowReverseGeocode
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+            }`}
+          >
+            {locConsent.allowReverseGeocode ? 'مسموح' : 'معطّل'}
+          </button>
+        </div>
+
+        {(locConsent.allowIpLookup || locConsent.allowReverseGeocode) && (
+          <button
+            type="button"
+            onClick={() => {
+              clearLocationDataAndConsent();
+              setLocConsent({ allowIpLookup: false, allowReverseGeocode: false });
+              showToast('تم سحب موافقات الموقع وحذف الكاش المحلي للموقع');
+            }}
+            className="text-xs font-bold text-[var(--color-error)] hover:underline"
+          >
+            سحب جميع موافقات الموقع ومسح موقعه المحفوظ
+          </button>
+        )}
+      </div>
+
       {/* Offline Downloads Info */}
       <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
         <div className="flex items-center gap-2.5">
@@ -266,15 +366,11 @@ export function SettingsView() {
               e.target.value = '';
               if (!file) return;
               void file.text().then((txt) => {
-                try {
-                  const parsed = JSON.parse(txt) as unknown;
-                  if (isValidUserBackup(parsed)) {
-                    setPendingImport(parsed);
-                  } else {
-                    showToast('ملف النسخة الاحتياطية غير صالح');
-                  }
-                } catch {
-                  showToast('تعذر قراءة الملف المختار');
+                const res = parseAndMigrateUserBackupText(txt);
+                if (res.ok) {
+                  setPendingImport({ backup: res.backup, migratedFromV8: res.migratedFromV8 });
+                } else {
+                  showToast(res.error);
                 }
               });
             }}
@@ -304,16 +400,28 @@ export function SettingsView() {
         ))}
       </div>
 
-      {/* Reset Data */}
-      <div className="pt-2 border-t border-[var(--color-separator)]">
-        <button
-          type="button"
-          onClick={handleReset}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[var(--color-error)]/40 bg-[var(--color-error-dim)] text-[var(--color-error)] text-sm font-bold hover:opacity-90 transition-opacity"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span>إعادة تعيين بيانات التطبيق</span>
-        </button>
+      {/* Separated Reset Preferences vs Wipe All Local Data */}
+      <div className="space-y-2.5 pt-2 border-t border-[var(--color-separator)]">
+        <div className="text-sm font-bold text-[var(--color-text-primary)]">
+          إعادة الضبط وحذف البيانات
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirmPrefsResetOpen(true)}
+            className="touch-target flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)] text-xs font-bold hover:border-[var(--color-primary)] transition-colors"
+          >
+            <span>إعادة ضبط التفضيلات فقط</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="touch-target flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[var(--color-error)]/40 bg-[var(--color-error-dim)] text-[var(--color-error)] text-xs font-bold hover:opacity-90 transition-opacity"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>حذف جميع بياناتي</span>
+          </button>
+        </div>
       </div>
 
       {/* Electronic Signature / Developer Credit */}
@@ -335,34 +443,135 @@ export function SettingsView() {
         </p>
       </footer>
 
-      <ConfirmDialog
-        open={pendingImport !== null}
-        title="استيراد نسخة احتياطية"
-        message="هل تريد استبدال بياناتك الحالية بالنسخة المستوردة؟ (اختر إلغاء للاحتفاظ ببياناتك الحالية)."
-        confirmLabel="نعم، استعادة البيانات"
-        cancelLabel="إلغاء"
-        onConfirm={() => {
-          if (pendingImport) {
-            importUserBackup(pendingImport, 'replace');
-          }
-          setPendingImport(null);
-        }}
-        onCancel={() => setPendingImport(null)}
-      />
+      {pendingImport && (
+        <div
+          className="fixed inset-0 z-[var(--z-modal)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="معاينة استيراد النسخة الاحتياطية"
+        >
+          <div className="surface-elevated w-full max-w-md p-5 space-y-4">
+            <h2 className="font-display font-bold text-lg text-[var(--color-primary)]">
+              معاينة النسخة الاحتياطية
+            </h2>
+            <div className="text-xs text-[var(--color-text-secondary)] space-y-1.5 leading-relaxed">
+              {pendingImport.migratedFromV8 && (
+                <p className="font-bold text-[var(--color-primary)]">
+                  تم اكتشاف نسخة V8 وسيتم ترحيلها تلقائيًا إلى مخطط V9.
+                </p>
+              )}
+              <ul className="grid grid-cols-2 gap-1.5 bg-[var(--color-bg-secondary)] p-3 rounded-xl border border-[var(--color-separator)]">
+                <li>المفضلة: {toArabicDigits(pendingImport.backup.favorites.length)}</li>
+                <li>العلامات: {toArabicDigits(pendingImport.backup.mushafBookmarks.length)}</li>
+                <li>قوائم التشغيل: {toArabicDigits(pendingImport.backup.playlists.length)}</li>
+                <li>السجل: {toArabicDigits(pendingImport.backup.history.length)}</li>
+              </ul>
+              <p>اختر دمج البيانات مع بياناتك الحالية أو استبدالها بالكامل.</p>
+            </div>
+            <div className="flex flex-wrap gap-2 justify-end">
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                className="touch-target px-4 rounded-xl border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)]"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  importUserBackup(pendingImport.backup, 'merge');
+                  setPendingImport(null);
+                }}
+                className="touch-target px-4 rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-xs font-bold text-[var(--color-primary)]"
+              >
+                دمج مع بياناتي
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  importUserBackup(pendingImport.backup, 'replace');
+                  setPendingImport(null);
+                }}
+                className="touch-target px-4 rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold"
+              >
+                استبدال الكل
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
-        open={confirmResetOpen}
-        title="إعادة تعيين بيانات التطبيق"
-        message="سيتم مسح المفضلة، عداد السبحة، تقدّم الأذكار، والتفضيلات المحفوظة على هذا الجهاز. هل تريد المتابعة؟"
-        confirmLabel="نعم، مسح البيانات"
+        open={confirmPrefsResetOpen}
+        title="إعادة ضبط التفضيلات فقط"
+        message="سيتم إعادة المظهر، ومستوى الصوت، والمذهب، وحجم خط المصحف إلى القيم الافتراضية فقط. ستبقى المفضلة، والإشارات المرجعية، والتنزيلات، وقوائم التشغيل، والسبحة محفوظة كما هي."
+        confirmLabel="إعادة ضبط التفضيلات"
         cancelLabel="إلغاء"
-        variant="danger"
         onConfirm={() => {
-          setConfirmResetOpen(false);
-          resetAllUserData();
+          setConfirmPrefsResetOpen(false);
+          resetPreferencesOnly();
         }}
-        onCancel={() => setConfirmResetOpen(false)}
+        onCancel={() => setConfirmPrefsResetOpen(false)}
       />
+
+      {confirmResetOpen && (
+        <div
+          className="fixed inset-0 z-[var(--z-modal)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="حذف جميع بياناتي"
+        >
+          <div className="surface-elevated w-full max-w-md p-5 space-y-4">
+            <h2 className="font-display font-bold text-lg text-[var(--color-error)]">
+              حذف جميع بياناتي المحلية
+            </h2>
+            <div className="text-xs text-[var(--color-text-secondary)] space-y-2 leading-relaxed">
+              <p>سيتم إيقاف التشغيل وحذف البيانات المحلية التالية المملوكة للتطبيق فقط:</p>
+              <ul className="list-disc list-inside space-y-0.5 bg-[var(--color-bg-secondary)] p-3 rounded-xl border border-[var(--color-separator)]">
+                <li>المفضلة وسجل الاستماع وقوائم التشغيل</li>
+                <li>موضع القراءة والإشارات المرجعية وخطط الختمة</li>
+                <li>عدّاد السبحة وتقدّم الأذكار والإحصاءات المحلية</li>
+                <li>التلاوات وصفحات المصحف المحفوظة دون إنترنت (Dexie والكاش المملوك)</li>
+                <li>إعدادات وموافقات الموقع والتنبيهات المحلية</li>
+              </ul>
+              <p className="text-[11px] text-[var(--color-text-muted)]">
+                ملاحظة: لا يؤكد هذا الإجراء حذف أي بيانات بعيدة على خادم خارجي. يُنصح بتصدير نسخة
+                احتياطية قبل المتابعة.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  downloadJsonBackup(exportUserBackup());
+                  showToast('تم تصدير النسخة الاحتياطية قبل الحذف');
+                }}
+                className="touch-target px-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-primary-dim)]/60 text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>تصدير أولًا</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(false)}
+                className="touch-target px-3.5 rounded-xl border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)]"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmResetOpen(false);
+                  void resetAllUserData().then(() => setOfflineCount(0));
+                }}
+                className="touch-target px-4 rounded-xl bg-[var(--color-error)] text-white text-xs font-bold"
+              >
+                نعم، احذف جميع بياناتي
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
