@@ -114,11 +114,16 @@ export interface MushafVerse {
   readonly sajdah_number?: number | null;
 }
 
+export const MUSHAF_DATA_VERSION = 2;
+export const MUSHAF_EDITION_ID = 'madinah-mushaf-hafs-1421h-quran-com-v4';
+
 export interface MushafChapterData {
   readonly chapterNumber: number;
   readonly verses: readonly MushafVerse[];
   readonly savedAt: number;
   readonly source: string;
+  readonly schemaVersion?: number;
+  readonly edition?: string;
 }
 
 export interface MushafPageData {
@@ -126,15 +131,26 @@ export interface MushafPageData {
   readonly verses: readonly MushafVerse[];
   readonly savedAt: number;
   readonly source: string;
+  readonly schemaVersion?: number;
+  readonly edition?: string;
+  readonly verifiedOffline?: boolean;
 }
 
 export interface MushafBookmark {
   readonly verseKey: string;
   readonly chapterNumber: number;
   readonly verseNumber: number;
+  readonly pageNumber?: number;
   readonly chapterName: string;
   readonly snippet: string;
   readonly savedAt: number;
+}
+
+export interface MushafNavigationTarget {
+  readonly chapterNumber: number;
+  readonly verseNumber: number;
+  readonly source: 'url' | 'user' | 'bookmark' | 'khatma' | 'recitation' | 'search' | 'history';
+  readonly requestId?: number;
 }
 
 export interface MushafReadingPosition {
@@ -148,6 +164,7 @@ export interface SyncedReciter {
   readonly id: number;
   readonly nameAr: string;
   readonly styleAr: string;
+  readonly riwayahAr?: string;
 }
 
 export interface AyahTiming {
@@ -159,8 +176,10 @@ export interface AyahTiming {
 export interface VerifiedChapterAudio {
   readonly reciterId: number;
   readonly chapterNumber: number;
+  readonly riwayahId?: number;
   readonly audioUrl: string;
   readonly timings: readonly AyahTiming[];
+  readonly timingsStatus: 'verified' | 'unavailable' | 'invalid_rejected';
 }
 
 export interface Recitation {

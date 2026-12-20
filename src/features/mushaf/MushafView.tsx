@@ -19,6 +19,13 @@ import {
 import { GoldSelect } from '@/components/ui/GoldSelect';
 import { audioEngine } from '@/core/audio/audioEngine';
 import {
+  getPageForVerseKey,
+  loadMushafIndex,
+  migrateBookmarksWithIndex,
+  resolveVerseToPage,
+  type MushafPagesIndex,
+} from '@/services/mushafIndex';
+import {
   SYNCED_RECITERS,
   TOTAL_MUSHAF_PAGES,
   fetchMushafPage,
@@ -64,25 +71,37 @@ function groupVersesByChapter(verses: readonly MushafVerse[]): PageSection[] {
 export function MushafView() {
   const mushafPosition = useAppStore((s) => s.mushafPosition);
   const setMushafPosition = useAppStore((s) => s.setMushafPosition);
+  const pendingMushafTarget = useAppStore((s) => s.pendingMushafTarget);
+  const setPendingMushafTarget = useAppStore((s) => s.setPendingMushafTarget);
   const mushafBookmarks = useAppStore((s) => s.mushafBookmarks);
+  const replaceMushafBookmarks = useAppStore((s) => s.replaceMushafBookmarks);
   const toggleMushafBookmark = useAppStore((s) => s.toggleMushafBookmark);
   const mushafFontSize = useAppStore((s) => s.mushafFontSize);
   const setMushafFontSize = useAppStore((s) => s.setMushafFontSize);
   const playback = useAppStore((s) => s.playback);
   const showToast = useAppStore((s) => s.showToast);
 
+  const [mushafIndex, setMushafIndex] = useState<MushafPagesIndex | null>(null);
+  const [indexError, setIndexError] = useState<string | null>(null);
   const [chaptersMeta, setChaptersMeta] = useState<MushafChapterMeta[]>([]);
   const [pageData, setPageData] = useState<MushafPageData | null>(null);
   const [offlinePages, setOfflinePages] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [targetError, setTargetError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
-  const [activePageNum, setActivePageNum] = useState<number>(
-    mushafPosition.pageNumber && mushafPosition.pageNumber >= 1 && mushafPosition.pageNumber <= 604
+  const [activePageNum, setActivePageNum] = useState<number | null>(() => {
+    if (pendingMushafTarget) return null;
+    return mushafPosition.pageNumber &&
+      mushafPosition.pageNumber >= 1 &&
+      mushafPosition.pageNumber <= TOTAL_MUSHAF_PAGES
       ? mushafPosition.pageNumber
-      : 1,
+      : null;
+  });
+  const [pageInput, setPageInput] = useState<string>(() =>
+    activePageNum ? String(activePageNum) : '',
   );
-  const [pageInput, setPageInput] = useState<string>(String(activePageNum));
   const [selectedAyahKey, setSelectedAyahKey] = useState<string>(
     `${mushafPosition.chapterNumber}:${mushafPosition.verseNumber}`,
   );
@@ -109,7 +128,17 @@ export function MushafView() {
   const repeatDoneRef = useRef(0);
   const pauseTimeoutRef = useRef<number | null>(null);
   const pageFrameRef = useRef<HTMLElement | null>(null);
-  const initializedFromMetaRef = useRef(false);
+  const initialResolvedRef = useRef(false);
+  const bookmarksMigratedRef = useRef(false);
+  const resolvingTargetRef = useRef<{
+    chapterNumber: number;
+    verseNumber: number;
+    verseKey: string;
+    pageNumber: number;
+    requestId?: number;
+    shouldFocus: boolean;
+  } | null>(null);
+  const loadSeqRef = useRef(0);
   const lastAutoTurnFromRef = useRef<number | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -118,26 +147,46 @@ export function MushafView() {
   const scalePercent = Math.round(userFontScale * 100);
 
   useEffect(() => {
+    let cancelled = false;
+    void loadMushafIndex()
+      .then((idx) => {
+        if (cancelled) return;
+        setMushafIndex(idx);
+        setIndexError(null);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setIndexError('تعذر تحميل فهرس صفحات المصحف المحلي.');
+      });
     void loadChaptersMeta()
       .then((list) => {
-        setChaptersMeta(list);
-        if (!initializedFromMetaRef.current) {
-          initializedFromMetaRef.current = true;
-          if (!mushafPosition.pageNumber) {
-            const meta = list.find((c) => c.id === mushafPosition.chapterNumber);
-            if (meta?.pages[0]) {
-              setActivePageNum(meta.pages[0]);
-              setPageInput(String(meta.pages[0]));
-            }
-          }
-        }
+        if (!cancelled) setChaptersMeta(list);
       })
-      .catch(() => setChaptersMeta([]));
-    void listOfflineMushafPages().then(setOfflinePages);
-  }, [mushafPosition.chapterNumber, mushafPosition.pageNumber]);
+      .catch(() => {
+        if (!cancelled) setChaptersMeta([]);
+      });
+    void listOfflineMushafPages().then((pages) => {
+      if (!cancelled) setOfflinePages(pages);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Safely migrate legacy bookmarks once the authoritative index is ready
+  useEffect(() => {
+    if (!mushafIndex || bookmarksMigratedRef.current) return;
+    bookmarksMigratedRef.current = true;
+    if (mushafBookmarks.length > 0) {
+      const { migrated, changed } = migrateBookmarksWithIndex(mushafBookmarks, mushafIndex);
+      if (changed) replaceMushafBookmarks(migrated);
+    }
+  }, [mushafBookmarks, mushafIndex, replaceMushafBookmarks]);
 
   const goToPage = useCallback((pageNum: number, scrollTop = false) => {
     const clamped = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.round(pageNum)));
+    setTargetError(null);
+    resolvingTargetRef.current = null;
     setActivePageNum(clamped);
     setPageInput(String(clamped));
     if (scrollTop) {
@@ -147,7 +196,102 @@ export function MushafView() {
     }
   }, []);
 
+  // Target precedence: explicit pending target (URL/bookmark/search/khatma) > saved position > 1:1
   useEffect(() => {
+    if (!mushafIndex) return;
+
+    if (pendingMushafTarget) {
+      initialResolvedRef.current = true;
+      const res = resolveVerseToPage(
+        pendingMushafTarget.chapterNumber,
+        pendingMushafTarget.verseNumber,
+        mushafIndex,
+      );
+      if (!res.ok) {
+        setTargetError(
+          `الآية المطلوبة (${toArabicDigits(pendingMushafTarget.chapterNumber)}:${toArabicDigits(pendingMushafTarget.verseNumber)}) غير موجودة في مصحف المدينة. لم يتم تغيير موضع القراءة الحالي.`,
+        );
+        setPendingMushafTarget(null);
+        // Preserve previous valid page if already showing one
+        if (activePageNum === null) {
+          const fallbackRes = resolveVerseToPage(
+            mushafPosition.chapterNumber,
+            mushafPosition.verseNumber,
+            mushafIndex,
+          );
+          const safePage = fallbackRes.ok ? fallbackRes.pageNumber : 1;
+          setActivePageNum(safePage);
+          setPageInput(String(safePage));
+        }
+        return;
+      }
+      setTargetError(null);
+      resolvingTargetRef.current = {
+        chapterNumber: res.chapterNumber,
+        verseNumber: res.verseNumber,
+        verseKey: res.verseKey,
+        pageNumber: res.pageNumber,
+        ...(pendingMushafTarget.requestId !== undefined
+          ? { requestId: pendingMushafTarget.requestId }
+          : {}),
+        shouldFocus: true,
+      };
+      setSelectedAyahKey(res.verseKey);
+      setActivePageNum(res.pageNumber);
+      setPageInput(String(res.pageNumber));
+      return;
+    }
+
+    if (!initialResolvedRef.current) {
+      initialResolvedRef.current = true;
+      const savedRes = resolveVerseToPage(
+        mushafPosition.chapterNumber,
+        mushafPosition.verseNumber,
+        mushafIndex,
+      );
+      const targetPage = savedRes.ok ? savedRes.pageNumber : 1;
+      const targetKey = savedRes.ok ? savedRes.verseKey : '1:1';
+      resolvingTargetRef.current = {
+        chapterNumber: savedRes.ok ? savedRes.chapterNumber : 1,
+        verseNumber: savedRes.ok ? savedRes.verseNumber : 1,
+        verseKey: targetKey,
+        pageNumber: targetPage,
+        shouldFocus: false,
+      };
+      setSelectedAyahKey(targetKey);
+      setActivePageNum(targetPage);
+      setPageInput(String(targetPage));
+    }
+  }, [
+    activePageNum,
+    mushafIndex,
+    mushafPosition.chapterNumber,
+    mushafPosition.verseNumber,
+    pendingMushafTarget,
+    setPendingMushafTarget,
+  ]);
+
+  // If the local index fails to load, gracefully fall back to saved page or 1 (never block forever)
+  useEffect(() => {
+    if (indexError && activePageNum === null) {
+      const safePage =
+        !pendingMushafTarget &&
+        mushafPosition.pageNumber &&
+        mushafPosition.pageNumber >= 1 &&
+        mushafPosition.pageNumber <= TOTAL_MUSHAF_PAGES
+          ? mushafPosition.pageNumber
+          : 1;
+      setActivePageNum(safePage);
+      setPageInput(String(safePage));
+    }
+  }, [activePageNum, indexError, mushafPosition.pageNumber, pendingMushafTarget]);
+
+  useEffect(() => {
+    if (activePageNum === null) {
+      setLoading(true);
+      return;
+    }
+    const seq = ++loadSeqRef.current;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -157,11 +301,55 @@ export function MushafView() {
 
     void fetchMushafPage(activePageNum)
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || seq !== loadSeqRef.current) return;
         setPageData(data);
-        setOfflinePages((prev) =>
-          prev.includes(activePageNum) ? prev : [...prev, activePageNum].sort((a, b) => a - b),
-        );
+        if (data.verifiedOffline !== false) {
+          setOfflinePages((prev) =>
+            prev.includes(activePageNum) ? prev : [...prev, activePageNum].sort((a, b) => a - b),
+          );
+        }
+
+        const pending = resolvingTargetRef.current;
+        if (pending && pending.pageNumber === activePageNum) {
+          const matchedVerse = data.verses.find((v) => v.verse_key === pending.verseKey);
+          resolvingTargetRef.current = null;
+          setPendingMushafTarget(null);
+          if (!matchedVerse) {
+            setTargetError(
+              `تعذر العثور على الآية (${toArabicDigits(pending.verseKey)}) في بيانات الصفحة المحمّلة.`,
+            );
+            return;
+          }
+          const chId =
+            matchedVerse.chapter_id ?? (Number(String(matchedVerse.verse_key).split(':')[0]) || 1);
+          setSelectedAyahKey(matchedVerse.verse_key);
+          setMushafPosition(chId, matchedVerse.verse_number, activePageNum);
+          setRangeStart(matchedVerse.verse_number);
+          const sameChVerses = data.verses.filter(
+            (v) => (v.chapter_id ?? Number(v.verse_key.split(':')[0])) === chId,
+          );
+          const lastOnPage = sameChVerses[sameChVerses.length - 1];
+          setRangeEnd(lastOnPage?.verse_number ?? matchedVerse.verse_number);
+          if (pending.shouldFocus) {
+            window.setTimeout(() => {
+              if (seq !== loadSeqRef.current) return;
+              const el = document.querySelector<HTMLElement>(
+                `[data-verse-key="${matchedVerse.verse_key}"]`,
+              );
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus({ preventScroll: true });
+              }
+            }, 80);
+          }
+          return;
+        }
+
+        // If a newer unresolved target is still waiting for another page, never overwrite mushafPosition!
+        if (pending && pending.pageNumber !== activePageNum) {
+          return;
+        }
+
         const firstVerse = data.verses[0];
         if (firstVerse) {
           const hasExistingOnPage = data.verses.some((v) => v.verse_key === selectedAyahKey);
@@ -181,20 +369,20 @@ export function MushafView() {
         }
       })
       .catch(() => {
-        if (cancelled) return;
+        if (cancelled || seq !== loadSeqRef.current) return;
         setError('تعذر تحميل صفحة المصحف حاليًا. تأكد من اتصالك بالإنترنت أو اختر صفحة محفوظة.');
         setPageData(null);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && seq === loadSeqRef.current) setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-    // Intentionally load only when activePageNum changes
+    // Intentionally load only when activePageNum or reloadTick changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePageNum]);
+  }, [activePageNum, reloadTick]);
 
   const pageSections = useMemo(
     () => (pageData ? groupVersesByChapter(pageData.verses) : []),
@@ -212,11 +400,13 @@ export function MushafView() {
 
   const activeMeta = chaptersMeta.find((c) => c.id === activeChapterNum) ?? null;
 
+  const currentPageNum = activePageNum ?? 1;
+
   useEffect(() => {
     let cancelled = false;
     void fetchVerifiedChapterAudio(reciterId, activeChapterNum).then((info) => {
       if (cancelled) return;
-      if (info && info.timings.length > 0) {
+      if (info && info.timingsStatus === 'verified' && info.timings.length > 0) {
         setChapterAudio(info);
         setSyncUnavailable(false);
       } else {
@@ -240,17 +430,17 @@ export function MushafView() {
 
   // Silent background prefetch of the next page so auto/manual page turn feels instant
   useEffect(() => {
-    if (!pageData || activePageNum >= TOTAL_MUSHAF_PAGES) return;
+    if (!pageData || currentPageNum >= TOTAL_MUSHAF_PAGES) return;
     const timer = window.setTimeout(() => {
-      void fetchMushafPage(activePageNum + 1).catch(() => undefined);
+      void fetchMushafPage(currentPageNum + 1).catch(() => undefined);
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [activePageNum, pageData]);
+  }, [currentPageNum, pageData]);
 
   // Reset auto-turn guard whenever the reader lands on a new page
   useEffect(() => {
     lastAutoTurnFromRef.current = null;
-  }, [activePageNum]);
+  }, [currentPageNum]);
 
   // Keyboard page flipping (RTL Arabic Mushaf: ArrowLeft = next page, ArrowRight = previous page)
   useEffect(() => {
@@ -260,20 +450,21 @@ export function MushafView() {
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
         return;
       }
-      if (e.key === 'ArrowLeft' && activePageNum < TOTAL_MUSHAF_PAGES) {
-        goToPage(activePageNum + 1, true);
-      } else if (e.key === 'ArrowRight' && activePageNum > 1) {
-        goToPage(activePageNum - 1, true);
+      if (e.key === 'ArrowLeft' && currentPageNum < TOTAL_MUSHAF_PAGES) {
+        goToPage(currentPageNum + 1, true);
+      } else if (e.key === 'ArrowRight' && currentPageNum > 1) {
+        goToPage(currentPageNum - 1, true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activePageNum, goToPage]);
+  }, [currentPageNum, goToPage]);
 
   // Track active ayah from verified audio timestamps ONLY
   const activePlayingAyahKey = useMemo(() => {
     if (
       !chapterAudio ||
+      chapterAudio.timingsStatus !== 'verified' ||
       chapterAudio.timings.length === 0 ||
       playback.mode !== 'recitation' ||
       playback.activeUrl !== chapterAudio.audioUrl
@@ -291,13 +482,20 @@ export function MushafView() {
       !autoTurnPage ||
       !activePlayingAyahKey ||
       !pageData ||
-      activePageNum >= TOTAL_MUSHAF_PAGES ||
-      lastAutoTurnFromRef.current === activePageNum
+      currentPageNum >= TOTAL_MUSHAF_PAGES ||
+      lastAutoTurnFromRef.current === currentPageNum
     ) {
       return;
     }
     const isOnCurrentPage = pageData.verses.some((v) => v.verse_key === activePlayingAyahKey);
     if (isOnCurrentPage) return;
+
+    const targetPageFromIndex = getPageForVerseKey(activePlayingAyahKey, mushafIndex);
+    if (targetPageFromIndex && targetPageFromIndex !== currentPageNum) {
+      lastAutoTurnFromRef.current = currentPageNum;
+      goToPage(targetPageFromIndex, true);
+      return;
+    }
 
     const [chStr, vStr] = activePlayingAyahKey.split(':');
     const playCh = Number(chStr);
@@ -311,10 +509,10 @@ export function MushafView() {
 
     const maxVerseOnPage = Math.max(...sameChOnPage.map((v) => v.verse_number));
     if (playVerse > maxVerseOnPage) {
-      lastAutoTurnFromRef.current = activePageNum;
-      goToPage(activePageNum + 1, true);
+      lastAutoTurnFromRef.current = currentPageNum;
+      goToPage(currentPageNum + 1, true);
     }
-  }, [activePageNum, activePlayingAyahKey, autoTurnPage, goToPage, pageData]);
+  }, [activePlayingAyahKey, autoTurnPage, currentPageNum, goToPage, mushafIndex, pageData]);
 
   // Auto-advance from the end of a synced page when the user reaches the end of a Surah that ends on this page
   const toggleAutoTurn = useCallback(() => {
@@ -333,7 +531,7 @@ export function MushafView() {
     (verseNumber: number) => {
       const verseKey = `${activeChapterNum}:${verseNumber}`;
       setSelectedAyahKey(verseKey);
-      setMushafPosition(activeChapterNum, verseNumber, activePageNum);
+      setMushafPosition(activeChapterNum, verseNumber, currentPageNum);
       if (!chapterAudio) {
         showToast('التلاوة المتزامنة غير متاحة حاليًا لهذه السورة');
         return;
@@ -391,8 +589,8 @@ export function MushafView() {
     [
       activeChapterNum,
       activeMeta?.name_arabic,
-      activePageNum,
       chapterAudio,
+      currentPageNum,
       memorizeMode,
       pauseSec,
       rangeEnd,
@@ -422,7 +620,7 @@ export function MushafView() {
     if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_MUSHAF_PAGES) {
       goToPage(parsed);
     } else {
-      setPageInput(String(activePageNum));
+      setPageInput(String(currentPageNum));
     }
   };
 
@@ -444,7 +642,11 @@ export function MushafView() {
           </h1>
           <p className="text-[11px] text-[var(--color-text-muted)]">
             خط مصحف المدينة العثماني — مجمع الملك فهد ({toArabicDigits(TOTAL_MUSHAF_PAGES)} صفحة)
-            {offlinePages.includes(activePageNum) ? ' · الصفحة محفوظة بدون إنترنت' : ''}
+            {activePageNum !== null &&
+            offlinePages.includes(activePageNum) &&
+            pageData?.verifiedOffline !== false
+              ? ' · الصفحة محفوظة بدون إنترنت'
+              : ''}
           </p>
         </div>
 
@@ -504,8 +706,8 @@ export function MushafView() {
           <div className="flex items-center gap-1">
             <button
               type="button"
-              disabled={activePageNum <= 1}
-              onClick={() => goToPage(activePageNum - 1)}
+              disabled={currentPageNum <= 1}
+              onClick={() => goToPage(currentPageNum - 1)}
               aria-label="الصفحة السابقة"
               className="touch-target rounded-full border border-[var(--color-separator)] flex items-center justify-center text-[var(--color-text-secondary)] disabled:opacity-40 hover:border-[var(--color-primary)]"
             >
@@ -537,8 +739,8 @@ export function MushafView() {
 
             <button
               type="button"
-              disabled={activePageNum >= TOTAL_MUSHAF_PAGES}
-              onClick={() => goToPage(activePageNum + 1)}
+              disabled={currentPageNum >= TOTAL_MUSHAF_PAGES}
+              onClick={() => goToPage(currentPageNum + 1)}
               aria-label="الصفحة التالية"
               className="touch-target rounded-full border border-[var(--color-separator)] flex items-center justify-center text-[var(--color-text-secondary)] disabled:opacity-40 hover:border-[var(--color-primary)]"
             >
@@ -591,18 +793,33 @@ export function MushafView() {
                   key={b.verseKey}
                   type="button"
                   onClick={() => {
-                    const meta = chaptersMeta.find((c) => c.id === b.chapterNumber);
-                    setSelectedAyahKey(b.verseKey);
-                    setMushafPosition(b.chapterNumber, b.verseNumber, meta?.pages[0]);
-                    if (meta?.pages[0]) {
-                      goToPage(meta.pages[0]);
+                    const resolved = resolveVerseToPage(
+                      b.chapterNumber,
+                      b.verseNumber,
+                      mushafIndex,
+                    );
+                    if (!resolved.ok) {
+                      showToast('تعذر فتح الإشارة المرجعية: الآية غير موجودة في الفهرس.');
+                      return;
                     }
+                    setTargetError(null);
+                    resolvingTargetRef.current = {
+                      chapterNumber: resolved.chapterNumber,
+                      verseNumber: resolved.verseNumber,
+                      verseKey: resolved.verseKey,
+                      pageNumber: resolved.pageNumber,
+                      shouldFocus: true,
+                    };
+                    setSelectedAyahKey(resolved.verseKey);
+                    setActivePageNum(resolved.pageNumber);
+                    setPageInput(String(resolved.pageNumber));
                     setShowBookmarks(false);
                   }}
                   className="w-full p-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-separator)] text-start hover:border-[var(--color-primary)]"
                 >
                   <div className="text-xs font-bold text-[var(--color-primary)]">
                     سورة {b.chapterName} — الآية {toArabicDigits(b.verseNumber)}
+                    {b.pageNumber ? ` · ص ${toArabicDigits(b.pageNumber)}` : ''}
                   </div>
                   <div className="text-xs text-[var(--color-text-secondary)] truncate mt-0.5">
                     {b.snippet}
@@ -624,7 +841,21 @@ export function MushafView() {
               value: String(r.id),
               label: `${r.nameAr} (${r.styleAr})`,
             }))}
-            onChange={(val) => setReciterId(Number(val))}
+            onChange={(val) => {
+              const nextReciterId = Number(val);
+              if (nextReciterId === reciterId) return;
+              // Stop any active synced recitation/repetition before switching reciters
+              audioEngine.clearSegmentWatcher();
+              if (pauseTimeoutRef.current !== null) {
+                window.clearTimeout(pauseTimeoutRef.current);
+                pauseTimeoutRef.current = null;
+              }
+              if (playback.mode === 'recitation' && playback.activeUrl === chapterAudio?.audioUrl) {
+                audioEngine.pause();
+              }
+              repeatDoneRef.current = 0;
+              setReciterId(nextReciterId);
+            }}
             className="min-w-[180px]"
           />
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -752,14 +983,31 @@ export function MushafView() {
         )}
       </div>
 
+      {/* Target Resolution Error (never silently substitute another ayah) */}
+      {targetError && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-[var(--color-error-dim)] border border-[var(--color-error)]/40 text-xs font-semibold text-[var(--color-error)]"
+        >
+          {targetError}
+        </div>
+      )}
+
       {/* Mushaf Page Content */}
       {loading ? (
         <div className="py-12 text-center text-sm text-[var(--color-text-muted)]" role="status">
-          جاري تحميل صفحة {toArabicDigits(activePageNum)} بالرسم العثماني...
+          جاري تحميل صفحة {toArabicDigits(currentPageNum)} بالرسم العثماني...
         </div>
       ) : error || !pageData ? (
-        <div className="py-10 text-center text-sm text-[var(--color-error)]" role="alert">
-          {error ?? 'تعذر عرض الصفحة'}
+        <div className="py-10 text-center space-y-3" role="alert">
+          <p className="text-sm text-[var(--color-error)]">{error ?? 'تعذر عرض الصفحة'}</p>
+          <button
+            type="button"
+            onClick={() => setReloadTick((n) => n + 1)}
+            className="touch-target px-4 py-2 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]"
+          >
+            إعادة المحاولة
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
@@ -769,7 +1017,8 @@ export function MushafView() {
               <span className="font-bold text-[var(--color-primary)]">
                 {activeMeta ? `سورة ${activeMeta.name_arabic} · ` : ''}الآية{' '}
                 {toArabicDigits(selectedVerseObj.verse_number)} · الجزء{' '}
-                {toArabicDigits(selectedVerseObj.juz_number)} · صفحة {toArabicDigits(activePageNum)}
+                {toArabicDigits(selectedVerseObj.juz_number)} · صفحة{' '}
+                {toArabicDigits(currentPageNum)}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
@@ -779,6 +1028,7 @@ export function MushafView() {
                       verseKey: selectedVerseObj.verse_key,
                       chapterNumber: activeChapterNum,
                       verseNumber: selectedVerseObj.verse_number,
+                      pageNumber: currentPageNum,
                       chapterName: activeMeta?.name_arabic ?? String(activeChapterNum),
                       snippet: selectedVerseObj.text_uthmani.slice(0, 60),
                     })
@@ -814,7 +1064,7 @@ export function MushafView() {
             ref={pageFrameRef}
             className="mushaf-page"
             style={{ '--mushaf-user-scale': String(userFontScale) } as CSSProperties}
-            aria-label={`صفحة ${toArabicDigits(activePageNum)} من المصحف الشريف`}
+            aria-label={`صفحة ${toArabicDigits(currentPageNum)} من المصحف الشريف`}
             onTouchStart={(e) => {
               const t = e.touches[0];
               if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -828,10 +1078,10 @@ export function MushafView() {
               const dy = t.clientY - start.y;
               if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
               // RTL Arabic Mushaf: swipe right -> next page, swipe left -> previous page
-              if (dx > 0 && activePageNum < TOTAL_MUSHAF_PAGES) {
-                goToPage(activePageNum + 1, true);
-              } else if (dx < 0 && activePageNum > 1) {
-                goToPage(activePageNum - 1, true);
+              if (dx > 0 && currentPageNum < TOTAL_MUSHAF_PAGES) {
+                goToPage(currentPageNum + 1, true);
+              } else if (dx < 0 && currentPageNum > 1) {
+                goToPage(currentPageNum - 1, true);
               }
             }}
           >
@@ -879,7 +1129,7 @@ export function MushafView() {
               <span className="font-display font-bold text-sm truncate">
                 {headerSurahNames ? `سورة ${headerSurahNames}` : 'المصحف الشريف'}
               </span>
-              <span>صفحة {toArabicDigits(activePageNum)}</span>
+              <span>صفحة {toArabicDigits(currentPageNum)}</span>
             </div>
 
             {/* Render each Surah segment on this real Mushaf page */}
@@ -888,10 +1138,10 @@ export function MushafView() {
                 const secMeta = chaptersMeta.find((c) => c.id === section.chapterId) ?? null;
                 const startsAtBeginning = section.verses[0]?.verse_number === 1;
                 const isCenteredPage =
-                  activePageNum <= 2 || (pageSections.length === 1 && section.verses.length <= 8);
+                  currentPageNum <= 2 || (pageSections.length === 1 && section.verses.length <= 8);
 
                 return (
-                  <div key={`${activePageNum}-${section.chapterId}`} className="space-y-2">
+                  <div key={`${currentPageNum}-${section.chapterId}`} className="space-y-2">
                     {/* Show ornate Surah cartouche ONLY when the Surah starts on this page */}
                     {startsAtBeginning && secMeta && (
                       <>
@@ -958,7 +1208,7 @@ export function MushafView() {
                         const isSynced = v.verse_key === activePlayingAyahKey;
                         const selectThis = () => {
                           setSelectedAyahKey(v.verse_key);
-                          setMushafPosition(section.chapterId, v.verse_number, activePageNum);
+                          setMushafPosition(section.chapterId, v.verse_number, currentPageNum);
                         };
                         return (
                           <span
@@ -966,6 +1216,7 @@ export function MushafView() {
                             role="button"
                             tabIndex={0}
                             data-testid="mushaf-ayah"
+                            data-verse-key={v.verse_key}
                             onClick={selectThis}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
@@ -1053,7 +1304,7 @@ export function MushafView() {
             {/* Classic Printed Mushaf Page Footer */}
             <footer className="mt-4 pt-2 border-t border-[var(--color-primary)]/25 flex items-center justify-center">
               <span className="px-4 py-0.5 rounded-full border border-[var(--color-primary)]/35 text-xs font-bold text-[var(--color-primary)] tabular-nums">
-                {toArabicDigits(activePageNum)}
+                {toArabicDigits(currentPageNum)}
               </span>
             </footer>
           </article>
@@ -1065,8 +1316,8 @@ export function MushafView() {
           >
             <button
               type="button"
-              disabled={activePageNum <= 1}
-              onClick={() => goToPage(activePageNum - 1, true)}
+              disabled={currentPageNum <= 1}
+              onClick={() => goToPage(currentPageNum - 1, true)}
               className="touch-target px-4 py-2 rounded-full bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-primary)] inline-flex items-center gap-1.5 disabled:opacity-40 hover:border-[var(--color-primary)]"
             >
               <ChevronRight className="w-4 h-4" />
@@ -1074,13 +1325,13 @@ export function MushafView() {
             </button>
 
             <span className="text-xs font-bold text-[var(--color-text-muted)] tabular-nums">
-              صفحة {toArabicDigits(activePageNum)} من {toArabicDigits(TOTAL_MUSHAF_PAGES)}
+              صفحة {toArabicDigits(currentPageNum)} من {toArabicDigits(TOTAL_MUSHAF_PAGES)}
             </span>
 
             <button
               type="button"
-              disabled={activePageNum >= TOTAL_MUSHAF_PAGES}
-              onClick={() => goToPage(activePageNum + 1, true)}
+              disabled={currentPageNum >= TOTAL_MUSHAF_PAGES}
+              onClick={() => goToPage(currentPageNum + 1, true)}
               className="touch-target px-4 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <span>الصفحة التالية</span>

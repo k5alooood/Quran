@@ -9,6 +9,7 @@ import type {
   Madhab,
   Moshaf,
   MushafBookmark,
+  MushafNavigationTarget,
   MushafReadingPosition,
   PlaybackSession,
   Playlist,
@@ -80,6 +81,7 @@ export interface LibrarySlice {
   queue: PlaylistItem[];
   mushafPosition: MushafReadingPosition;
   mushafBookmarks: MushafBookmark[];
+  pendingMushafTarget: MushafNavigationTarget | null;
   mushafFontSize: number;
   toastMessage: string | null;
   hydrateLibrary: () => void;
@@ -101,6 +103,13 @@ export interface LibrarySlice {
   addToQueueNext: (item: Omit<PlaylistItem, 'id' | 'addedAt'>) => void;
   clearQueue: () => void;
   setMushafPosition: (chapterNumber: number, verseNumber?: number, pageNumber?: number) => void;
+  setPendingMushafTarget: (target: MushafNavigationTarget | null) => void;
+  requestMushafAyahNavigation: (
+    chapterNumber: number,
+    verseNumber: number,
+    source: MushafNavigationTarget['source'],
+  ) => void;
+  replaceMushafBookmarks: (bookmarks: MushafBookmark[]) => void;
   toggleMushafBookmark: (bookmark: Omit<MushafBookmark, 'savedAt'>) => void;
   setMushafFontSize: (size: number) => void;
   showToast: (message: string) => void;

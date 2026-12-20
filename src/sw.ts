@@ -64,14 +64,15 @@ registerRoute(
   },
 );
 
-// Quran.com API v4 metadata & Uthmani Mushaf text cache
+// Quran.com API v4: chapters metadata only (verses & timings are strictly validated and owned by Dexie)
 registerRoute(
-  ({ url }) => url.origin === 'https://api.quran.com' && url.pathname.startsWith('/api/v4/'),
+  ({ url }) =>
+    url.origin === 'https://api.quran.com' && url.pathname.startsWith('/api/v4/chapters'),
   new StaleWhileRevalidate({
-    cacheName: 'quran-com-api-v1',
+    cacheName: 'quran-com-meta-v2',
     plugins: [
       new ExpirationPlugin({
-        maxEntries: 150,
+        maxEntries: 10,
         maxAgeSeconds: 60 * 60 * 24 * 30,
       }) as unknown as WorkboxPlugin,
     ],

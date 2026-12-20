@@ -278,8 +278,13 @@ export const useAppStore = create<AppState>()((...a) => {
           window.location.hash,
           window.location.pathname,
         );
-        if (parsedLink.surahNumber) {
-          get().setMushafPosition(parsedLink.surahNumber, parsedLink.verseNumber ?? 1);
+        if (parsedLink.surahNumber || parsedLink.verseNumber) {
+          // Do NOT overwrite mushafPosition until MushafView verifies verseKey against the local index & page
+          get().requestMushafAyahNavigation(
+            parsedLink.surahNumber ?? 1,
+            parsedLink.verseNumber ?? 1,
+            'url',
+          );
         }
       }
     },

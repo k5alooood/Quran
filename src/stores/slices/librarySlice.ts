@@ -23,6 +23,7 @@ const MAX_HISTORY_ITEMS = 50;
 
 let sleepIntervalId: number | null = null;
 let toastTimeoutId: number | null = null;
+let mushafNavSeq = 0;
 
 function stopSleepInterval(): void {
   if (sleepIntervalId !== null && typeof window !== 'undefined') {
@@ -87,6 +88,7 @@ export function createLibrarySlice(
     queue: [],
     mushafPosition: { chapterNumber: 1, verseNumber: 1, updatedAt: 0 },
     mushafBookmarks: [],
+    pendingMushafTarget: null,
     mushafFontSize: 28,
     toastMessage: null,
 
@@ -132,12 +134,22 @@ export function createLibrarySlice(
 
       const rawBookmarks = readStoredJson<unknown>(MUSHAF_BOOKMARKS_KEY, []);
       const mushafBookmarks: MushafBookmark[] = Array.isArray(rawBookmarks)
-        ? rawBookmarks.filter(
-            (x): x is MushafBookmark =>
-              Boolean(x) &&
-              typeof x === 'object' &&
-              typeof (x as MushafBookmark).verseKey === 'string',
-          )
+        ? rawBookmarks
+            .filter(
+              (x): x is MushafBookmark =>
+                Boolean(x) &&
+                typeof x === 'object' &&
+                typeof (x as MushafBookmark).verseKey === 'string',
+            )
+            .map((b) => ({
+              ...b,
+              ...(typeof b.pageNumber === 'number' &&
+              Number.isInteger(b.pageNumber) &&
+              b.pageNumber >= 1 &&
+              b.pageNumber <= 604
+                ? { pageNumber: b.pageNumber }
+                : {}),
+            }))
         : [];
 
       const rawFont = Number(localStorage.getItem(MUSHAF_FONT_KEY));
@@ -391,8 +403,8 @@ export function createLibrarySlice(
 
     setMushafPosition: (chapterNumber, verseNumber = 1, pageNumber) => {
       const next: MushafReadingPosition = {
-        chapterNumber: Math.min(114, Math.max(1, chapterNumber)),
-        verseNumber: Math.max(1, verseNumber),
+        chapterNumber: Math.min(114, Math.max(1, Math.round(chapterNumber))),
+        verseNumber: Math.max(1, Math.round(verseNumber)),
         ...(typeof pageNumber === 'number' && Number.isFinite(pageNumber)
           ? { pageNumber: Math.min(604, Math.max(1, Math.round(pageNumber))) }
           : {}),
@@ -400,6 +412,26 @@ export function createLibrarySlice(
       };
       safeSetItem(MUSHAF_POS_KEY, JSON.stringify(next));
       set({ mushafPosition: next });
+    },
+
+    setPendingMushafTarget: (target) => set({ pendingMushafTarget: target }),
+
+    requestMushafAyahNavigation: (chapterNumber, verseNumber, source) => {
+      mushafNavSeq += 1;
+      set({
+        activeTab: 'mushaf',
+        pendingMushafTarget: {
+          chapterNumber,
+          verseNumber,
+          source,
+          requestId: mushafNavSeq,
+        },
+      });
+    },
+
+    replaceMushafBookmarks: (bookmarks) => {
+      safeSetItem(MUSHAF_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+      set({ mushafBookmarks: bookmarks });
     },
 
     toggleMushafBookmark: (bookmark) => {

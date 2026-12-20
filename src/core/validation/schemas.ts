@@ -92,3 +92,64 @@ export const LegacyAzkarProgressSchema = z.object({
   evening: z.record(z.string(), z.number().int().nonnegative()).default({}),
   duas: z.record(z.string(), z.number().int().nonnegative()).default({}),
 });
+
+export const MushafPageSegmentSchema = z.tuple([
+  z.number().int().min(1).max(114), // chapterId
+  z.number().int().min(1).max(286), // startVerse
+  z.number().int().min(1).max(286), // endVerse
+  z.number().int().min(1).max(30), // juzNumber
+]);
+
+export const MushafPagesIndexSchema = z.object({
+  schemaVersion: z.literal(1),
+  edition: z.string().min(1),
+  source: z.string().min(1),
+  riwayah: z.string().min(1),
+  totalPages: z.literal(604),
+  totalChapters: z.literal(114),
+  totalVerses: z.literal(6236),
+  generatedAt: z.string().min(8),
+  pagesSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  pages: z.array(z.array(MushafPageSegmentSchema).min(1)).length(604),
+});
+
+export const MushafVerseSchema = z.object({
+  id: z.number().int().positive(),
+  verse_number: z.number().int().min(1).max(286),
+  verse_key: z
+    .string()
+    .regex(/^(?:[1-9]|[1-9]\d|10\d|11[0-4]):(?:[1-9]|[1-9]\d|1\d\d|2[0-7]\d|28[0-6])$/),
+  chapter_id: z.number().int().min(1).max(114).optional(),
+  text_uthmani: z.string().trim().min(1),
+  qpc_uthmani_hafs: z.string().trim().min(1).optional(),
+  page_number: z.number().int().min(1).max(604),
+  juz_number: z.number().int().min(1).max(30),
+  hizb_number: z.number().int().min(1).max(60).optional(),
+  sajdah_number: z.number().int().positive().nullable().optional(),
+});
+
+export const MushafPaginationSchema = z.object({
+  per_page: z.number().int().positive().optional(),
+  current_page: z.number().int().positive(),
+  next_page: z.number().int().positive().nullable().optional(),
+  total_pages: z.number().int().positive(),
+  total_records: z.number().int().nonnegative().optional(),
+});
+
+export const MushafVersesApiResponseSchema = z.object({
+  verses: z.array(MushafVerseSchema).min(1),
+  pagination: MushafPaginationSchema.optional(),
+});
+
+export const MushafTimestampSchema = z.object({
+  verse_key: z.string().regex(/^\d{1,3}:\d{1,3}$/),
+  timestamp_from: z.number().finite().nonnegative(),
+  timestamp_to: z.number().finite().positive(),
+});
+
+export const ChapterRecitationApiResponseSchema = z.object({
+  audio_file: z.object({
+    audio_url: HttpsUrlSchema,
+    timestamps: z.array(z.unknown()).optional(),
+  }),
+});
