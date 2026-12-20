@@ -1,0 +1,8 @@
+/* Official King Fahd Glorious Quran Printing Complex (KFGQPC) Uthmanic Script HAFS v18 */
+@font-face {
+  font-family: 'KFGQPC Uthmanic Script HAFS';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/UthmanicHafs.woff2') format('woff2');
+}

@@ -20,7 +20,8 @@ export function AzkarTasbeehView() {
   const incrementAzkar = useAppStore((s) => s.incrementAzkar);
   const resetAzkarPeriod = useAppStore((s) => s.resetAzkarPeriod);
 
-  const [period, setPeriod] = useState<AzkarPeriod>('morning');
+  const period = useAppStore((s) => s.activeAzkarPeriod);
+  const setPeriod = useAppStore((s) => s.setActiveAzkarPeriod);
   const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState<'tasbeeh' | 'azkar' | null>(null);
 
@@ -156,40 +157,31 @@ export function AzkarTasbeehView() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex rounded-full p-1 bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
-              <button
-                type="button"
-                onClick={() => setPeriod('morning')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                  period === 'morning'
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                    : 'text-[var(--color-text-secondary)]'
-                }`}
-              >
-                الصباح
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeriod('evening')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                  period === 'evening'
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                    : 'text-[var(--color-text-secondary)]'
-                }`}
-              >
-                المساء
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeriod('duas')}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                  period === 'duas'
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                    : 'text-[var(--color-text-secondary)]'
-                }`}
-              >
-                أدعية مأثورة
-              </button>
+            <div className="flex gap-1.5 overflow-x-auto pb-1 max-w-full">
+              {(
+                [
+                  { id: 'morning', label: 'الصباح' },
+                  { id: 'evening', label: 'المساء' },
+                  { id: 'sleep', label: 'النوم' },
+                  { id: 'wakeup', label: 'الاستيقاظ' },
+                  { id: 'after-prayer', label: 'بعد الصلاة' },
+                  { id: 'quran-duas', label: 'أدعية قرآنية' },
+                  { id: 'duas', label: 'أدعية مأثورة' },
+                ] as ReadonlyArray<{ id: AzkarPeriod; label: string }>
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setPeriod(tab.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors border ${
+                    period === tab.id
+                      ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                      : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             <button
@@ -240,7 +232,9 @@ export function AzkarTasbeehView() {
                         <span>تم</span>
                       </>
                     ) : (
-                      <span>{period === 'duas' ? 'قرأتُه' : 'تكرار'}</span>
+                      <span>
+                        {period === 'duas' || period === 'quran-duas' ? 'قرأتُه' : 'تكرار'}
+                      </span>
                     )}
                   </button>
                 </div>

@@ -210,19 +210,42 @@ export const MAKKAH_FALLBACK: LocationData = {
   src: 'fallback',
 };
 
+let locationEpoch = 0;
+
+export function getLocationEpoch(): number {
+  return locationEpoch;
+}
+
+export function bumpLocationEpoch(): number {
+  locationEpoch += 1;
+  return locationEpoch;
+}
+
+export function isLocationUnresolved(loc: LocationData | null | undefined): boolean {
+  return !loc || loc.src === 'fallback';
+}
+
 export function getCachedLocation(): LocationData | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const obj = JSON.parse(raw) as { ts?: unknown; data?: unknown };
-    if (!obj || typeof obj.ts !== 'number' || Date.now() - obj.ts > CACHE_TTL_MS) return null;
-    return parseLocationData(obj.data);
+    if (!obj || typeof obj.ts !== 'number') return null;
+    const parsed = parseLocationData(obj.data);
+    if (!parsed) return null;
+    // Manual and GPS selections stay valid across restarts without IP overwriting
+    if (parsed.src === 'manual') return parsed;
+    if (Date.now() - obj.ts > CACHE_TTL_MS) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
 export function saveCachedLocation(data: LocationData): void {
+  if (data.src === 'manual' || data.src === 'gps') {
+    locationEpoch += 1;
+  }
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
   } catch {
@@ -386,12 +409,18 @@ async function detectFromIp(): Promise<LocationData | null> {
 }
 
 export async function detectLocation(forceRefresh = false): Promise<LocationData> {
+  const startEpoch = locationEpoch;
   if (!forceRefresh) {
     const cached = getCachedLocation();
     if (cached) return cached;
   }
 
   const ipLoc = await detectFromIp();
+  // Never overwrite a newer manual or GPS selection made while IP detection was in flight
+  if (locationEpoch !== startEpoch) {
+    const latest = getCachedLocation();
+    if (latest) return latest;
+  }
   if (ipLoc) {
     saveCachedLocation(ipLoc);
     return ipLoc;

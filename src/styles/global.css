@@ -39,6 +39,22 @@
       radial-gradient(ellipse 55% 45% at 88% 90%, var(--color-primary-dim) 0%, transparent 65%);
   }
 
+  /* Subtle geometric 8-point Islamic star pattern (2–3% opacity, outside a11y tree) */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-bg);
+    pointer-events: none;
+    opacity: var(--color-pattern-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='1'%3E%3Cpath d='M48 8l10 24 24 10-24 10-10 24-10-24-24-10 24-10z'/%3E%3Crect x='26' y='26' width='44' height='44'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 96px 96px;
+  }
+
+  [data-theme='light'] body::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%237a5a16' stroke-width='1'%3E%3Cpath d='M48 8l10 24 24 10-24 10-10 24-10-24-24-10 24-10z'/%3E%3Crect x='26' y='26' width='44' height='44'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
   button {
     font-family: var(--font-ui);
     cursor: pointer;
@@ -60,6 +76,228 @@
 
 .font-ui {
   font-family: var(--font-ui);
+}
+
+.font-quran {
+  font-family: var(--font-quran);
+}
+
+/* Authentic Printed Madinah Mushaf Page Frame (fluidly proportioned across all devices) */
+.mushaf-page {
+  --mushaf-base-font: clamp(17.5px, 4.8vw, 22px);
+  --mushaf-line-height: 2.15;
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+  border-radius: 16px;
+  background: #15120c;
+  color: #f4ede0;
+  border: 2px solid rgba(212, 175, 55, 0.45);
+  box-shadow:
+    inset 0 0 0 5px #15120c,
+    inset 0 0 0 6px rgba(212, 175, 55, 0.32),
+    0 14px 36px rgba(0, 0, 0, 0.45);
+  padding: 16px 14px 14px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Fold outer cover / very compact phones (<= 359px) */
+@media (max-width: 359px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(15.5px, 4.7vw, 17.5px);
+    --mushaf-line-height: 2.05;
+    padding: 14px 12px 12px;
+  }
+}
+
+/* Standard phones (360px - 479px) */
+@media (min-width: 360px) and (max-width: 479px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(18px, min(5.1vw, 2.55dvh), 21.5px);
+    --mushaf-line-height: 2.12;
+  }
+}
+
+/* Large phones / Foldables inner (480px - 767px) */
+@media (min-width: 480px) and (max-width: 767px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(19.5px, min(3.5vw, 2.75dvh), 24px);
+    --mushaf-line-height: 2.2;
+    padding: 22px 24px 18px;
+  }
+}
+
+/* Tablets (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(22px, min(3.15vw, 2.7dvh), 27px);
+    --mushaf-line-height: 2.28;
+    padding: 26px 32px 22px;
+    border-radius: 18px;
+  }
+}
+
+/* Laptops & Desktops (1024px - 1439px) */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(23px, min(2.35vw, 3.05dvh), 28.5px);
+    --mushaf-line-height: 2.3;
+    max-width: 760px;
+    padding: 26px 38px 22px;
+    border-radius: 18px;
+  }
+}
+
+/* Wide Desktops & 2K/4K (1440px+) */
+@media (min-width: 1440px) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(26px, min(2.15vw, 3.15dvh), 33px);
+    --mushaf-line-height: 2.35;
+    max-width: 840px;
+    padding: 32px 46px 26px;
+    border-radius: 20px;
+  }
+}
+
+/* Keep landscape phones compact so the page stays legible without huge glyphs */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mushaf-page {
+    --mushaf-base-font: clamp(16px, 3.8dvh, 20px);
+    --mushaf-line-height: 2.05;
+  }
+}
+
+[data-theme='light'] .mushaf-page {
+  background: #fbf6ea;
+  color: #1f1910;
+  border-color: rgba(122, 90, 22, 0.45);
+  box-shadow:
+    inset 0 0 0 5px #fbf6ea,
+    inset 0 0 0 6px rgba(122, 90, 22, 0.3),
+    0 10px 28px rgba(45, 34, 12, 0.1);
+}
+
+.mushaf-page::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  pointer-events: none;
+}
+
+[data-theme='light'] .mushaf-page::before {
+  border-color: rgba(122, 90, 22, 0.16);
+}
+
+.mushaf-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.mushaf-surah-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 9px 34px;
+  margin-block: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.04) 0%,
+    rgba(212, 175, 55, 0.14) 50%,
+    rgba(212, 175, 55, 0.04) 100%
+  );
+  border-top: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-bottom: 1.5px solid rgba(212, 175, 55, 0.55);
+  box-shadow:
+    inset 0 3px 0 -2px rgba(212, 175, 55, 0.28),
+    inset 0 -3px 0 -2px rgba(212, 175, 55, 0.28);
+}
+
+[data-theme='light'] .mushaf-surah-banner {
+  background: linear-gradient(
+    90deg,
+    rgba(122, 90, 22, 0.04) 0%,
+    rgba(122, 90, 22, 0.11) 50%,
+    rgba(122, 90, 22, 0.04) 100%
+  );
+  border-top-color: rgba(122, 90, 22, 0.5);
+  border-bottom-color: rgba(122, 90, 22, 0.5);
+  box-shadow:
+    inset 0 3px 0 -2px rgba(122, 90, 22, 0.24),
+    inset 0 -3px 0 -2px rgba(122, 90, 22, 0.24);
+}
+
+.mushaf-text {
+  font-family: var(--font-quran);
+  font-size: calc(var(--mushaf-base-font) * var(--mushaf-user-scale, 1));
+  line-height: var(--mushaf-line-height);
+  text-align: center;
+  word-spacing: 0.04em;
+  overflow-wrap: break-word;
+  direction: rtl;
+  color: #f4ede0;
+}
+
+@media (min-width: 640px) {
+  .mushaf-text-justify {
+    text-align: justify;
+    text-align-last: center;
+  }
+}
+
+[data-theme='light'] .mushaf-text {
+  color: #1f1910;
+}
+
+.mushaf-ayah {
+  font-family: var(--font-quran);
+  cursor: pointer;
+  border-radius: 6px;
+  padding-inline: 3px;
+  padding-block: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.mushaf-ayah:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.mushaf-ayah-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 1.32em;
+  height: 1.32em;
+  margin-inline: 0.2em;
+  vertical-align: middle;
+  color: var(--color-primary);
+  font-family: var(--font-numerals);
+  font-size: 0.52em;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.mushaf-ayah-marker svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .skip-link {

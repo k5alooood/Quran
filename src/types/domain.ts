@@ -91,6 +91,78 @@ export interface Surah {
   readonly name: string;
 }
 
+export interface MushafChapterMeta {
+  readonly id: number;
+  readonly name_arabic: string;
+  readonly name_simple: string;
+  readonly revelation_place: 'makkah' | 'madinah';
+  readonly verses_count: number;
+  readonly bismillah_pre: boolean;
+  readonly pages: readonly [number, number];
+}
+
+export interface MushafVerse {
+  readonly id: number;
+  readonly verse_number: number;
+  readonly verse_key: string;
+  readonly chapter_id?: number;
+  readonly text_uthmani: string;
+  readonly qpc_uthmani_hafs?: string;
+  readonly page_number: number;
+  readonly juz_number: number;
+  readonly hizb_number?: number;
+  readonly sajdah_number?: number | null;
+}
+
+export interface MushafChapterData {
+  readonly chapterNumber: number;
+  readonly verses: readonly MushafVerse[];
+  readonly savedAt: number;
+  readonly source: string;
+}
+
+export interface MushafPageData {
+  readonly pageNumber: number;
+  readonly verses: readonly MushafVerse[];
+  readonly savedAt: number;
+  readonly source: string;
+}
+
+export interface MushafBookmark {
+  readonly verseKey: string;
+  readonly chapterNumber: number;
+  readonly verseNumber: number;
+  readonly chapterName: string;
+  readonly snippet: string;
+  readonly savedAt: number;
+}
+
+export interface MushafReadingPosition {
+  readonly chapterNumber: number;
+  readonly verseNumber: number;
+  readonly pageNumber?: number;
+  readonly updatedAt: number;
+}
+
+export interface SyncedReciter {
+  readonly id: number;
+  readonly nameAr: string;
+  readonly styleAr: string;
+}
+
+export interface AyahTiming {
+  readonly verseKey: string;
+  readonly fromMs: number;
+  readonly toMs: number;
+}
+
+export interface VerifiedChapterAudio {
+  readonly reciterId: number;
+  readonly chapterNumber: number;
+  readonly audioUrl: string;
+  readonly timings: readonly AyahTiming[];
+}
+
 export interface Recitation {
   readonly reciterId: number;
   readonly reciterName: string;
@@ -145,7 +217,8 @@ export interface QiblaState {
   readonly needsCalibration: boolean;
 }
 
-export type AzkarPeriod = 'morning' | 'evening' | 'duas';
+export type AzkarPeriod =
+  'morning' | 'evening' | 'sleep' | 'wakeup' | 'after-prayer' | 'quran-duas' | 'duas';
 
 export interface AzkarItem {
   readonly id: string;
@@ -157,6 +230,52 @@ export interface AzkarItem {
 export interface TasbeehSession {
   readonly count: number;
   readonly target: 33 | 66 | 99 | 100 | 1000;
+}
+
+export type SleepTimerMode = 'minutes' | 'end-of-surah';
+
+export interface SleepTimerState {
+  readonly active: boolean;
+  readonly mode: SleepTimerMode;
+  readonly endsAt: number | null;
+  readonly durationMinutes: number;
+  readonly fadeOut: boolean;
+}
+
+export interface ListeningHistoryItem {
+  readonly id: string;
+  readonly type: 'radio' | 'recitation';
+  readonly title: string;
+  readonly subtitle: string;
+  readonly lastPlayedAt: number;
+  readonly stationId?: string;
+  readonly reciterId?: number;
+  readonly reciterName?: string;
+  readonly riwayahId?: number;
+  readonly moshafId?: number;
+  readonly surahNumber?: number;
+  readonly positionSec?: number;
+  readonly audioUrl?: string;
+}
+
+export interface PlaylistItem {
+  readonly id: string;
+  readonly reciterId: number;
+  readonly reciterName: string;
+  readonly riwayahId: number;
+  readonly moshafId: number;
+  readonly surahNumber: number;
+  readonly surahName: string;
+  readonly audioUrl: string;
+  readonly addedAt: number;
+}
+
+export interface Playlist {
+  readonly id: string;
+  readonly name: string;
+  readonly items: readonly PlaylistItem[];
+  readonly createdAt: number;
+  readonly updatedAt: number;
 }
 
 export interface UserPreferences {
@@ -180,5 +299,18 @@ export interface DownloadRecord {
   readonly sizeBytes?: number;
 }
 
+export type InfoPageSlug = 'about' | 'privacy' | 'sources' | 'faq' | 'contact';
+
 export type AppTab =
-  'home' | 'radio' | 'recitations' | 'prayer' | 'azkar' | 'favorites' | 'settings';
+  | 'home'
+  | 'radio'
+  | 'recitations'
+  | 'mushaf'
+  | 'prayer'
+  | 'azkar'
+  | 'downloads'
+  | 'playlists'
+  | 'history'
+  | 'favorites'
+  | 'settings'
+  | InfoPageSlug;

@@ -3,11 +3,23 @@ import { safeSetItem } from '@/stores/storeHelpers';
 import type { AppSliceCreator, WorshipSlice } from '@/stores/storeTypes';
 import type { AzkarPeriod } from '@/types/domain';
 
+export function emptyAzkarProgress(): Record<AzkarPeriod, Record<string, number>> {
+  return {
+    morning: {},
+    evening: {},
+    sleep: {},
+    wakeup: {},
+    'after-prayer': {},
+    'quran-duas': {},
+    duas: {},
+  };
+}
+
 export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
   tasbeehCount: 0,
   tasbeehTarget: 99,
   azkarDate: '',
-  azkarProgress: { morning: {}, evening: {}, duas: {} },
+  azkarProgress: emptyAzkarProgress(),
   location: null,
 
   setLocation: (location) => set({ location }),
@@ -43,6 +55,10 @@ export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
       const nextProg: Record<AzkarPeriod, Record<string, number>> = {
         morning: { ...s.azkarProgress.morning },
         evening: { ...s.azkarProgress.evening },
+        sleep: { ...s.azkarProgress.sleep },
+        wakeup: { ...s.azkarProgress.wakeup },
+        'after-prayer': { ...s.azkarProgress['after-prayer'] },
+        'quran-duas': { ...s.azkarProgress['quran-duas'] },
         duas: { ...s.azkarProgress.duas },
       };
       nextProg[period][id] = current + 1;
@@ -55,10 +71,15 @@ export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
   resetAzkarPeriod: (period) => {
     set((s) => {
       const nextProg: Record<AzkarPeriod, Record<string, number>> = {
-        morning: period === 'morning' ? {} : { ...s.azkarProgress.morning },
-        evening: period === 'evening' ? {} : { ...s.azkarProgress.evening },
-        duas: period === 'duas' ? {} : { ...s.azkarProgress.duas },
+        morning: { ...s.azkarProgress.morning },
+        evening: { ...s.azkarProgress.evening },
+        sleep: { ...s.azkarProgress.sleep },
+        wakeup: { ...s.azkarProgress.wakeup },
+        'after-prayer': { ...s.azkarProgress['after-prayer'] },
+        'quran-duas': { ...s.azkarProgress['quran-duas'] },
+        duas: { ...s.azkarProgress.duas },
       };
+      nextProg[period] = {};
       safeSetItem('qr_azprog', JSON.stringify(nextProg));
       return { azkarProgress: nextProg };
     });

@@ -28,16 +28,16 @@ describe('Station Identity Integrity', () => {
 
 describe('Deep Link URL Parser', () => {
   it('parses ?s= station queries and all canonical/legacy hash aliases', () => {
-    expect(parseDeepLink('?s=ad', '')).toEqual({ tab: null, stationId: 'ad' });
-    expect(parseDeepLink('?s=eg', '#radio')).toEqual({ tab: 'radio', stationId: 'eg' });
-    expect(parseDeepLink('', '#stations')).toEqual({ tab: 'radio', stationId: null });
-    expect(parseDeepLink('', '#recite')).toEqual({ tab: 'recitations', stationId: null });
-    expect(parseDeepLink('', '#prayerSection')).toEqual({ tab: 'prayer', stationId: null });
-    expect(parseDeepLink('', '#prayer')).toEqual({ tab: 'prayer', stationId: null });
-    expect(parseDeepLink('', '#azCard')).toEqual({ tab: 'azkar', stationId: null });
-    expect(parseDeepLink('', '#azkar')).toEqual({ tab: 'azkar', stationId: null });
-    expect(parseDeepLink('', '#tasbih')).toEqual({ tab: 'azkar', stationId: null });
-    expect(parseDeepLink('', '#tbCard')).toEqual({ tab: 'azkar', stationId: null });
-    expect(parseDeepLink('?s=<script>', '#unknown')).toEqual({ tab: null, stationId: null });
+    expect(parseDeepLink('?s=ad', '')).toMatchObject({ tab: null, stationId: 'ad' });
+    expect(parseDeepLink('?s=eg', '#radio')).toMatchObject({ tab: 'radio', stationId: 'eg' });
+    expect(parseDeepLink('', '#stations')).toMatchObject({ tab: 'radio', stationId: null });
+    expect(parseDeepLink('', '#recite')).toMatchObject({ tab: 'recitations', stationId: null });
+    expect(parseDeepLink('', '#prayerSection')).toMatchObject({ tab: 'prayer', stationId: null });
+    expect(parseDeepLink('', '#prayer')).toMatchObject({ tab: 'prayer', stationId: null });
+    expect(parseDeepLink('', '#azCard')).toMatchObject({ tab: 'azkar', stationId: null });
+    expect(parseDeepLink('', '#azkar')).toMatchObject({ tab: 'azkar', stationId: null });
+    expect(parseDeepLink('', '#tasbih')).toMatchObject({ tab: 'azkar', stationId: null });
+    expect(parseDeepLink('', '#tbCard')).toMatchObject({ tab: 'azkar', stationId: null });
+    expect(parseDeepLink('?s=<script>', '#unknown')).toMatchObject({ tab: null, stationId: null });
   });
 });

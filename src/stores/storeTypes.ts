@@ -4,15 +4,22 @@ import type {
   AppTab,
   AzkarPeriod,
   DownloadRecord,
+  ListeningHistoryItem,
   LocationData,
   Madhab,
   Moshaf,
+  MushafBookmark,
+  MushafReadingPosition,
   PlaybackSession,
+  Playlist,
+  PlaylistItem,
   RadioStation,
   Reciter,
   ResolvedTheme,
+  SleepTimerState,
   ThemeMode,
 } from '@/types/domain';
+import type { ExportedUserBackup } from '@/utils/userDataBackup';
 
 export interface RadioSlice {
   stations: readonly RadioStation[];
@@ -63,13 +70,52 @@ export interface WorshipSlice {
   resetAzkarPeriod: (period: AzkarPeriod) => void;
 }
 
-export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice {
+export interface LibrarySlice {
+  sleepTimer: SleepTimerState;
+  historyEnabled: boolean;
+  history: ListeningHistoryItem[];
+  playlists: Playlist[];
+  activePlaylistId: string | null;
+  activePlaylistIndex: number;
+  queue: PlaylistItem[];
+  mushafPosition: MushafReadingPosition;
+  mushafBookmarks: MushafBookmark[];
+  mushafFontSize: number;
+  toastMessage: string | null;
+  hydrateLibrary: () => void;
+  startSleepTimer: (minutes: number, fadeOut?: boolean) => void;
+  startEndOfSurahTimer: (fadeOut?: boolean) => void;
+  extendSleepTimer: (extraMinutes: number) => void;
+  cancelSleepTimer: () => void;
+  setHistoryEnabled: (enabled: boolean) => void;
+  recordHistory: (item: ListeningHistoryItem) => void;
+  removeHistoryItem: (id: string) => void;
+  clearHistory: () => void;
+  createPlaylist: (name: string) => void;
+  renamePlaylist: (id: string, name: string) => void;
+  deletePlaylist: (id: string) => void;
+  addToPlaylist: (playlistId: string, item: Omit<PlaylistItem, 'id' | 'addedAt'>) => void;
+  removeFromPlaylist: (playlistId: string, itemId: string) => void;
+  movePlaylistItem: (playlistId: string, fromIndex: number, toIndex: number) => void;
+  playPlaylist: (playlistId: string, startIndex?: number) => void;
+  addToQueueNext: (item: Omit<PlaylistItem, 'id' | 'addedAt'>) => void;
+  clearQueue: () => void;
+  setMushafPosition: (chapterNumber: number, verseNumber?: number, pageNumber?: number) => void;
+  toggleMushafBookmark: (bookmark: Omit<MushafBookmark, 'savedAt'>) => void;
+  setMushafFontSize: (size: number) => void;
+  showToast: (message: string) => void;
+  clearToast: () => void;
+}
+
+export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, LibrarySlice {
   initialized: boolean;
   activeTab: AppTab;
+  activeAzkarPeriod: AzkarPeriod;
   searchOpen: boolean;
   qiblaOpen: boolean;
   focusMode: boolean;
-
+  sleepTimerOpen: boolean;
+  mainPlayerVisible: boolean;
   theme: ResolvedTheme;
   themeMode: ThemeMode;
   volume: number;
@@ -77,21 +123,25 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice {
   madhab: Madhab;
   prayerBellEnabled: boolean;
   lastStationId: string | null;
-
   playback: PlaybackSession;
 
   initFromStorage: () => void;
   setActiveTab: (tab: AppTab) => void;
+  setActiveAzkarPeriod: (period: AzkarPeriod) => void;
   setSearchOpen: (open: boolean) => void;
   setQiblaOpen: (open: boolean) => void;
   setFocusMode: (open: boolean) => void;
+  setSleepTimerOpen: (open: boolean) => void;
+  setMainPlayerVisible: (visible: boolean) => void;
   setTheme: (theme: ResolvedTheme, mode?: ThemeMode) => void;
   setThemeModeSystem: () => void;
-  setVolume: (vol: number) => void;
+  setVolume: (volume: number) => void;
   toggleMute: () => void;
-  togglePlayPause: () => void;
   setMadhab: (madhab: Madhab) => void;
   togglePrayerBell: () => void;
+  togglePlayPause: () => void;
+  exportUserBackup: () => ExportedUserBackup;
+  importUserBackup: (backup: ExportedUserBackup, mode: 'merge' | 'replace') => void;
   resetAllUserData: () => void;
 }
 
