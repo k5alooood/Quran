@@ -2,16 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, master, 'rebuild/**', 'upgrade/**' ]
+    branches: [ main, master, 'rebuild/**' ]
   pull_request:
     branches: [ main, master ]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   validate-and-test:
@@ -34,17 +27,11 @@ jobs:
         run: npm run test
       - name: Validate station identities
         run: npm run validate:stations
-      - name: Production build (with SEO routes)
+      - name: Production build
         run: npm run build
-      - name: Validate SEO routes & sitemap
-        run: npm run validate:seo
-      - name: Check performance budgets
-        run: npm run check:perf
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: E2E & Accessibility tests
         run: npm run test:e2e
-      - name: Production runtime dependency audit
-        run: npm audit --omit=dev --audit-level=moderate
-      - name: Full dependency audit (fail on high/critical)
+      - name: Security audit
         run: npm audit --audit-level=high

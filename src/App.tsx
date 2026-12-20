@@ -17,17 +17,12 @@ const QuickSearchModal = lazy(() =>
 const FocusModeOverlay = lazy(() =>
   import('@/components/player/FocusModeOverlay').then((m) => ({ default: m.FocusModeOverlay })),
 );
-const SleepTimerModal = lazy(() =>
-  import('@/components/player/SleepTimerModal').then((m) => ({ default: m.SleepTimerModal })),
-);
+
 const RadioView = lazy(() =>
   import('@/features/radio/RadioView').then((m) => ({ default: m.RadioView })),
 );
 const RecitationsView = lazy(() =>
   import('@/features/recitations/RecitationsView').then((m) => ({ default: m.RecitationsView })),
-);
-const MushafView = lazy(() =>
-  import('@/features/mushaf/MushafView').then((m) => ({ default: m.MushafView })),
 );
 const PrayerTimesView = lazy(() =>
   import('@/features/prayer-times/PrayerTimesView').then((m) => ({ default: m.PrayerTimesView })),
@@ -35,20 +30,8 @@ const PrayerTimesView = lazy(() =>
 const AzkarTasbeehView = lazy(() =>
   import('@/features/azkar/AzkarTasbeehView').then((m) => ({ default: m.AzkarTasbeehView })),
 );
-const DownloadsView = lazy(() =>
-  import('@/features/downloads/DownloadsView').then((m) => ({ default: m.DownloadsView })),
-);
-const PlaylistsView = lazy(() =>
-  import('@/features/playlists/PlaylistsView').then((m) => ({ default: m.PlaylistsView })),
-);
-const HistoryView = lazy(() =>
-  import('@/features/history/HistoryView').then((m) => ({ default: m.HistoryView })),
-);
 const SettingsView = lazy(() =>
   import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
-);
-const InfoPageView = lazy(() =>
-  import('@/features/info/InfoPageView').then((m) => ({ default: m.InfoPageView })),
 );
 const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
 
@@ -73,11 +56,9 @@ export function App() {
   const theme = useAppStore((s) => s.theme);
   const searchOpen = useAppStore((s) => s.searchOpen);
   const focusMode = useAppStore((s) => s.focusMode);
-  const sleepTimerOpen = useAppStore((s) => s.sleepTimerOpen);
   const qiblaOpen = useAppStore((s) => s.qiblaOpen);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setFocusMode = useAppStore((s) => s.setFocusMode);
-  const setSleepTimerOpen = useAppStore((s) => s.setSleepTimerOpen);
   const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const toggleMute = useAppStore((s) => s.toggleMute);
@@ -110,8 +91,7 @@ export function App() {
     const backBtn = tg?.BackButton;
     if (!backBtn) return;
 
-    const hasSubView =
-      qiblaOpen || searchOpen || focusMode || sleepTimerOpen || activeTab !== 'home';
+    const hasSubView = qiblaOpen || searchOpen || focusMode || activeTab !== 'home';
     if (hasSubView) {
       backBtn.show();
     } else {
@@ -120,7 +100,6 @@ export function App() {
 
     const onBack = () => {
       if (qiblaOpen) setQiblaOpen(false);
-      else if (sleepTimerOpen) setSleepTimerOpen(false);
       else if (searchOpen) setSearchOpen(false);
       else if (focusMode) setFocusMode(false);
       else if (activeTab !== 'home') setActiveTab('home');
@@ -135,14 +114,13 @@ export function App() {
     focusMode,
     qiblaOpen,
     searchOpen,
-    sleepTimerOpen,
     setActiveTab,
     setFocusMode,
     setQiblaOpen,
     setSearchOpen,
-    setSleepTimerOpen,
   ]);
 
+  // Global keyboard shortcuts matching V6 behavior
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -199,18 +177,9 @@ export function App() {
             {activeTab === 'radio' && <RadioView />}
             {activeTab === 'favorites' && <RadioView favoritesOnly />}
             {activeTab === 'recitations' && <RecitationsView />}
-            {activeTab === 'mushaf' && <MushafView />}
             {activeTab === 'prayer' && <PrayerTimesView />}
             {activeTab === 'azkar' && <AzkarTasbeehView />}
-            {activeTab === 'downloads' && <DownloadsView />}
-            {activeTab === 'playlists' && <PlaylistsView />}
-            {activeTab === 'history' && <HistoryView />}
             {activeTab === 'settings' && <SettingsView />}
-            {(activeTab === 'about' ||
-              activeTab === 'privacy' ||
-              activeTab === 'sources' ||
-              activeTab === 'faq' ||
-              activeTab === 'contact') && <InfoPageView page={activeTab} />}
           </Suspense>
         )}
       </AppShell>
@@ -223,11 +192,6 @@ export function App() {
       {focusMode && (
         <Suspense fallback={null}>
           <FocusModeOverlay />
-        </Suspense>
-      )}
-      {sleepTimerOpen && (
-        <Suspense fallback={null}>
-          <SleepTimerModal />
         </Suspense>
       )}
       <PwaPrompts />

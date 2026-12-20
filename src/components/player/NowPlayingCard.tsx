@@ -1,20 +1,8 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
-import {
-  Heart,
-  ListMusic,
-  Maximize2,
-  Moon,
-  Pause,
-  Play,
-  RefreshCw,
-  Share2,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { Maximize2, Pause, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import { audioEngine } from '@/core/audio/audioEngine';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatDurationAr, toArabicDigits } from '@/utils/arabic';
-import { buildRecitationShareUrl, buildStationShareUrl, shareContent } from '@/utils/shareHelper';
 
 const VIZ_BARS = [
   { h: 24, dur: '0.62s', delay: '0.00s' },
@@ -36,50 +24,7 @@ export function NowPlayingCard() {
   const toggleMute = useAppStore((s) => s.toggleMute);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const setFocusMode = useAppStore((s) => s.setFocusMode);
-  const setSleepTimerOpen = useAppStore((s) => s.setSleepTimerOpen);
-  const setMainPlayerVisible = useAppStore((s) => s.setMainPlayerVisible);
-  const setActiveTab = useAppStore((s) => s.setActiveTab);
-  const sleepTimerActive = useAppStore((s) => s.sleepTimer.active);
-  const activeStationId = useAppStore((s) => s.activeStationId);
-  const stations = useAppStore((s) => s.stations);
-  const worldwideStations = useAppStore((s) => s.worldwideStations);
-  const favorites = useAppStore((s) => s.favorites);
-  const toggleFavorite = useAppStore((s) => s.toggleFavorite);
-  const selectedReciter = useAppStore((s) => s.selectedReciter);
-  const currentSurahNum = useAppStore((s) => s.currentSurahNum);
-  const showToast = useAppStore((s) => s.showToast);
 
-  const cardRef = useRef<HTMLElement | null>(null);
-
-  // Track visibility so floating mini player hides cleanly when main player is in view
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setMainPlayerVisible(false);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setMainPlayerVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.35));
-      },
-      { threshold: [0, 0.35, 0.7] },
-    );
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      setMainPlayerVisible(false);
-    };
-  }, [setMainPlayerVisible]);
-
-  const activeStation =
-    playback.mode === 'radio' && activeStationId
-      ? (stations.find((st) => st.id === activeStationId) ??
-        worldwideStations.find((st) => st.id === activeStationId) ??
-        null)
-      : null;
-
-  const isFav = Boolean(activeStation && favorites.includes(activeStation.id));
   const isPlaying = playback.state === 'playing';
   const isError = playback.state === 'error' || playback.state === 'offline';
   const isBusy =
@@ -94,23 +39,22 @@ export function NowPlayingCard() {
       case 'playing':
         return playback.mode === 'radio'
           ? playback.isUsingBackup
-            ? 'يعمل الآن (مصدر احتياطي)'
-            : 'يعمل الآن'
-          : 'يعمل الآن';
+            ? 'بث مباشر (خادم احتياطي)'
+            : 'بث مباشر'
+          : 'قيد التشغيل';
       case 'connecting':
-        return 'جاري الاتصال';
       case 'loading':
-        return 'جاري التحميل';
+        return 'جاري الاتصال بالبث...';
       case 'buffering':
-        return 'جاري التحميل';
+        return 'جاري التحميل...';
       case 'switching-source':
-        return 'جاري تجربة مصدر بديل';
+        return 'جاري التحويل لمصدر احتياطي...';
       case 'reconnecting':
-        return `جاري استعادة الاتصال (${toArabicDigits(playback.retryAttempt)})`;
+        return `إعادة المحاولة (${toArabicDigits(playback.retryAttempt)})...`;
       case 'offline':
         return 'لا يوجد اتصال بالإنترنت';
       case 'error':
-        return playback.errorMessage ?? 'تعذر تشغيل البث';
+        return playback.errorMessage ?? 'تعذّر التشغيل';
       case 'paused':
         return 'متوقف مؤقتًا';
       case 'ended':
@@ -120,41 +64,13 @@ export function NowPlayingCard() {
     }
   })();
 
-  const handleShare = async () => {
-    if (playback.mode === 'recitation' && selectedReciter) {
-      const url = buildRecitationShareUrl(
-        selectedReciter.id,
-        currentSurahNum,
-        playback.currentTime,
-      );
-      const res = await shareContent({
-        title: `${playback.title} — ${playback.subtitle}`,
-        text: `استمع إلى ${playback.title} بصوت ${playback.subtitle}`,
-        url,
-      });
-      if (res === 'copied') showToast('تم نسخ رابط التلاوة');
-      return;
-    }
-    const id = activeStation?.id ?? activeStationId ?? 'eg';
-    const url = buildStationShareUrl(id);
-    const res = await shareContent({
-      title: playback.title,
-      text: `استمع مباشرةً إلى ${playback.title}`,
-      url,
-    });
-    if (res === 'copied') showToast('تم نسخ رابط الإذاعة');
-  };
-
   return (
     <section
-      ref={cardRef}
       className="surface-card p-5 sm:p-6 flex flex-col items-center text-center gap-4"
       aria-label="المشغل الرئيسي"
     >
-      {/* Status Badge */}
+      {/* Status Badge — static dot (no pulse) per DESIGN_SYSTEM.md */}
       <div
-        role="status"
-        aria-live="polite"
         className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border ${
           isError
             ? 'bg-[var(--color-error-dim)] border-[var(--color-error)]/30 text-[var(--color-error)]'
@@ -169,9 +85,9 @@ export function NowPlayingCard() {
         <span>{statusText}</span>
       </div>
 
-      {/* Real Playback Equalizer (animates strictly when playing) */}
+      {/* Active Equalizer Visualizer */}
       <div
-        className={`h-10 flex items-end justify-center gap-1.5 ${isPlaying ? 'viz-on' : ''}`}
+        className={`h-11 flex items-end justify-center gap-1.5 ${isPlaying ? 'viz-on' : ''}`}
         aria-hidden="true"
       >
         {VIZ_BARS.map((bar, idx) => (
@@ -189,48 +105,25 @@ export function NowPlayingCard() {
         ))}
       </div>
 
-      {/* Station / Recitation Title */}
+      {/* Title & Subtitle */}
       <div className="space-y-1 max-w-full">
-        <div className="flex items-center justify-center gap-2">
-          {activeStation?.country && (
-            <span className="text-lg" aria-hidden="true">
-              {activeStation.country}
-            </span>
-          )}
-          <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] truncate">
-            {playback.title}
-          </h2>
-        </div>
+        <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] truncate">
+          {playback.title}
+        </h2>
         <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] truncate">
           {playback.subtitle}
         </p>
       </div>
 
-      {/* Primary Play/Pause & Quick Actions */}
-      <div className="flex items-center justify-center gap-3 py-1">
-        {activeStation && (
-          <button
-            type="button"
-            onClick={() => toggleFavorite(activeStation.id)}
-            aria-label={isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
-            aria-pressed={isFav}
-            className={`touch-target rounded-full border flex items-center justify-center transition-colors ${
-              isFav
-                ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)] text-[var(--color-primary)]'
-                : 'border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)]'
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-          </button>
-        )}
-
+      {/* Play / Pause & Retry Controls with V6-style Ripple Ring */}
+      <div className="flex items-center justify-center gap-4 py-1">
         <button
           type="button"
           onClick={togglePlayPause}
           className={`relative w-16 h-16 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] flex items-center justify-center shadow-lg hover:opacity-95 active:scale-95 transition-transform ${
             isPlaying ? 'play-btn-playing' : ''
           }`}
-          aria-label={isPlaying ? 'إيقاف مؤقت' : 'استمع الآن'}
+          aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
         >
           {isBusy ? (
             <span className="w-6 h-6 border-2 border-[var(--color-primary-contrast)] border-t-transparent rounded-full animate-spin" />
@@ -239,15 +132,6 @@ export function NowPlayingCard() {
           ) : (
             <Play className="w-7 h-7 ms-0.5" />
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          aria-label="مشاركة"
-          className="touch-target rounded-full border border-[var(--color-separator)] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] flex items-center justify-center transition-colors"
-        >
-          <Share2 className="w-4 h-4" />
         </button>
 
         {isError && playback.mode === 'radio' && (
@@ -262,7 +146,7 @@ export function NowPlayingCard() {
         )}
       </div>
 
-      {/* Seek Bar strictly for On-Demand Recitations */}
+      {/* Real Seek Bar ONLY for On-Demand Recitations */}
       {playback.mode === 'recitation' && (
         <div className="w-full max-w-md space-y-1.5">
           <input
@@ -281,9 +165,9 @@ export function NowPlayingCard() {
         </div>
       )}
 
-      {/* Volume & Utility Bar */}
-      <div className="w-full max-w-lg flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2 border-t border-[var(--color-separator)]">
-        <div className="flex items-center gap-2 w-full sm:flex-1">
+      {/* Volume & Focus Mode */}
+      <div className="w-full max-w-md flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-separator)]">
+        <div className="flex items-center gap-2 flex-1">
           <button
             type="button"
             onClick={toggleMute}
@@ -310,40 +194,15 @@ export function NowPlayingCard() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSleepTimerOpen(true)}
-            aria-label="مؤقت النوم"
-            className={`touch-target px-3 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-              sleepTimerActive
-                ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)] text-[var(--color-primary)]'
-                : 'border-[var(--color-separator)] text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)]'
-            }`}
-          >
-            <Moon className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{sleepTimerActive ? 'المؤقت نشط' : 'مؤقت'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('playlists')}
-            aria-label="قوائم التشغيل"
-            className="touch-target px-2.5 rounded-full border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] inline-flex items-center justify-center shrink-0 transition-colors"
-          >
-            <ListMusic className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFocusMode(true)}
-            className="touch-target px-3 rounded-full border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            aria-label="وضع التركيز"
-          >
-            <Maximize2 className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">وضع التركيز</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setFocusMode(true)}
+          className="touch-target px-3 rounded-full border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] inline-flex items-center gap-1.5"
+          aria-label="وضع التركيز"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">وضع التركيز</span>
+        </button>
       </div>
     </section>
   );

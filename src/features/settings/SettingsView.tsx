@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Download,
   ExternalLink,
@@ -10,7 +10,6 @@ import {
   Smartphone,
   Sun,
   Trash2,
-  Upload,
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -18,11 +17,6 @@ import { usePwaInstall } from '@/pwa/installHelper';
 import { listOfflineAudioUrls } from '@/services/recitationService';
 import { useAppStore } from '@/stores/useAppStore';
 import { toArabicDigits } from '@/utils/arabic';
-import {
-  downloadJsonBackup,
-  isValidUserBackup,
-  type ExportedUserBackup,
-} from '@/utils/userDataBackup';
 
 export function SettingsView() {
   const theme = useAppStore((s) => s.theme);
@@ -34,18 +28,12 @@ export function SettingsView() {
   const prayerBellEnabled = useAppStore((s) => s.prayerBellEnabled);
   const togglePrayerBell = useAppStore((s) => s.togglePrayerBell);
   const resetAllUserData = useAppStore((s) => s.resetAllUserData);
-  const exportUserBackup = useAppStore((s) => s.exportUserBackup);
-  const importUserBackup = useAppStore((s) => s.importUserBackup);
-  const setActiveTab = useAppStore((s) => s.setActiveTab);
-  const showToast = useAppStore((s) => s.showToast);
 
   const { hasPrompt, isInstalled, isIOS, triggerPrompt } = usePwaInstall();
 
   const [offlineCount, setOfflineCount] = useState(0);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
-  const [pendingImport, setPendingImport] = useState<ExportedUserBackup | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     void listOfflineAudioUrls().then((set) => setOfflineCount(set.size));
@@ -231,79 +219,6 @@ export function SettingsView() {
         </span>
       </div>
 
-      {/* Local Backup Export / Import */}
-      <div className="space-y-2.5 pt-2 border-t border-[var(--color-separator)]">
-        <div className="text-sm font-bold text-[var(--color-text-primary)]">
-          النسخ الاحتياطي المحلي
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              downloadJsonBackup(exportUserBackup());
-              showToast('تم تصدير النسخة الاحتياطية بنجاح');
-            }}
-            className="touch-target flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-primary-dim)]/60 text-xs font-bold text-[var(--color-primary)]"
-          >
-            <Download className="w-4 h-4" />
-            <span>تصدير البيانات</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="touch-target flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[var(--color-separator)] bg-[var(--color-bg-secondary)] text-xs font-bold text-[var(--color-text-primary)]"
-          >
-            <Upload className="w-4 h-4 text-[var(--color-primary)]" />
-            <span>استيراد البيانات</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (!file) return;
-              void file.text().then((txt) => {
-                try {
-                  const parsed = JSON.parse(txt) as unknown;
-                  if (isValidUserBackup(parsed)) {
-                    setPendingImport(parsed);
-                  } else {
-                    showToast('ملف النسخة الاحتياطية غير صالح');
-                  }
-                } catch {
-                  showToast('تعذر قراءة الملف المختار');
-                }
-              });
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Info & Privacy Links */}
-      <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--color-separator)]">
-        {(
-          [
-            { id: 'about', label: 'من نحن' },
-            { id: 'privacy', label: 'سياسة الخصوصية' },
-            { id: 'sources', label: 'مصادر المحتوى' },
-            { id: 'faq', label: 'الأسئلة الشائعة' },
-            { id: 'contact', label: 'تواصل معنا' },
-          ] as const
-        ).map((link) => (
-          <button
-            key={link.id}
-            type="button"
-            onClick={() => setActiveTab(link.id)}
-            className="px-3 py-1.5 rounded-full border border-[var(--color-separator)] text-xs font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-          >
-            {link.label}
-          </button>
-        ))}
-      </div>
-
       {/* Reset Data */}
       <div className="pt-2 border-t border-[var(--color-separator)]">
         <button
@@ -331,24 +246,9 @@ export function SettingsView() {
             <ExternalLink className="w-3 h-3" />
           </a>
           <span>·</span>
-          <span dir="ltr">v8.0.0</span>
+          <span dir="ltr">v7.1.1</span>
         </p>
       </footer>
-
-      <ConfirmDialog
-        open={pendingImport !== null}
-        title="استيراد نسخة احتياطية"
-        message="هل تريد استبدال بياناتك الحالية بالنسخة المستوردة؟ (اختر إلغاء للاحتفاظ ببياناتك الحالية)."
-        confirmLabel="نعم، استعادة البيانات"
-        cancelLabel="إلغاء"
-        onConfirm={() => {
-          if (pendingImport) {
-            importUserBackup(pendingImport, 'replace');
-          }
-          setPendingImport(null);
-        }}
-        onCancel={() => setPendingImport(null)}
-      />
 
       <ConfirmDialog
         open={confirmResetOpen}

@@ -35,7 +35,7 @@ export function PwaSplashScreen() {
         <div className="relative w-28 h-28 flex items-center justify-center">
           <div className="pwa-splash-ring absolute inset-0 rounded-full border border-dashed border-[var(--color-primary)]/45" />
           <div className="absolute inset-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[0_0_24px_var(--color-primary-glow)]" />
-          <img src="/icon-simple.svg" alt="" className="relative w-12 h-12" />
+          <img src="./icon-simple.svg" alt="" className="relative w-12 h-12" />
         </div>
 
         <div className="space-y-1.5">

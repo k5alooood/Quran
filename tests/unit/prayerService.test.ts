@@ -4,7 +4,6 @@ import {
   calculatePrayerSchedule,
   getApiMethodForCountry,
   getNextPrayer,
-  getSunriseInfo,
   isSequential,
 } from '@/services/prayerService';
 import type { LocationData } from '@/types/domain';
@@ -67,19 +66,9 @@ describe('PrayerService', () => {
     expect(shafi.methodKey).toBe('Egyptian');
     expect(hanafi.prayers[3]!.ts).toBeGreaterThan(shafi.prayers[3]!.ts);
 
-    const next = getNextPrayer(shafi, shafi.prayers[5]!.ts + 60_000, cairo);
+    const next = getNextPrayer(shafi, shafi.prayers[5]!.ts + 60_000);
     expect(next?.isTomorrow).toBe(true);
     expect(next?.prayer.key).toBe('fajr');
-
-    // Sunrise MUST NEVER be classified as the next obligatory prayer
-    const afterFajrMs = shafi.prayers[0]!.ts + 60_000;
-    const nextAfterFajr = getNextPrayer(shafi, afterFajrMs, cairo);
-    expect(nextAfterFajr?.prayer.key).toBe('dhuhr');
-    expect(nextAfterFajr?.isTomorrow).toBe(false);
-
-    const sunriseInfo = getSunriseInfo(shafi, afterFajrMs);
-    expect(sunriseInfo?.sunrise.key).toBe('sunrise');
-    expect(sunriseInfo?.isPast).toBe(false);
   });
 
   it('matches official Dubai IACAD Asr (15:12), Sunrise (06:56), Dhuhr (12:15), and Maghrib (17:31) on 2026-12-15', () => {

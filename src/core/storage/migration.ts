@@ -108,10 +108,6 @@ export function readLegacyAndV7State(storage: Storage = localStorage): MigratedS
   let azkarProgress: Record<AzkarPeriod, Record<string, number>> = {
     morning: {},
     evening: {},
-    sleep: {},
-    wakeup: {},
-    'after-prayer': {},
-    'quran-duas': {},
     duas: {},
   };
   if (storedDate === today) {

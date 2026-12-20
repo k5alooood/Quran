@@ -209,7 +209,7 @@ function formatPrayerTime(date: Date, timezone: string): { timeStr: string; time
   return { timeStr, timeRaw };
 }
 
-function calculatePrayerScheduleInternal(
+export function calculatePrayerSchedule(
   location: LocationData,
   madhab: Madhab = 'shafi',
   date = new Date(),
@@ -242,7 +242,7 @@ function calculatePrayerScheduleInternal(
     };
   });
 
-  return {
+  const schedule: PrayerSchedule = {
     dateKey,
     madhab,
     methodKey,
@@ -250,15 +250,6 @@ function calculatePrayerScheduleInternal(
     prayers,
     isFallback: location.src === 'fallback',
   };
-}
-
-export function calculatePrayerSchedule(
-  location: LocationData,
-  madhab: Madhab = 'shafi',
-  date = new Date(),
-): PrayerSchedule {
-  const schedule = calculatePrayerScheduleInternal(location, madhab, date);
-  const prayers = schedule.prayers;
 
   try {
     localStorage.setItem(
@@ -302,37 +293,14 @@ export function getPrayerDisplayName(
   return prayer.nameAr;
 }
 
-export const OBLIGATORY_PRAYER_KEYS: readonly PrayerKey[] = [
-  'fajr',
-  'dhuhr',
-  'asr',
-  'maghrib',
-  'isha',
-];
-
-export function getSunriseInfo(
-  schedule: PrayerSchedule,
-  nowMs = Date.now(),
-): { sunrise: PrayerTimeItem; remainingMs: number; isPast: boolean } | null {
-  const sunrise = schedule.prayers.find((p) => p.key === 'sunrise');
-  if (!sunrise) return null;
-  const isPast = sunrise.ts <= nowMs;
-  return {
-    sunrise,
-    remainingMs: Math.max(0, sunrise.ts - nowMs),
-    isPast,
-  };
-}
-
 export function getNextPrayer(
   schedule: PrayerSchedule,
   nowMs = Date.now(),
-  location?: LocationData,
 ): { prayer: PrayerTimeItem; remainingMs: number; isTomorrow: boolean } | null {
-  const obligatory = schedule.prayers.filter((p) => OBLIGATORY_PRAYER_KEYS.includes(p.key));
-  if (!obligatory.length) return null;
+  const prayers = schedule.prayers;
+  if (!prayers.length) return null;
 
-  for (const p of obligatory) {
+  for (const p of prayers) {
     if (p.ts > nowMs) {
       return {
         prayer: p,
@@ -342,22 +310,7 @@ export function getNextPrayer(
     }
   }
 
-  // After Isha: compute tomorrow's actual Fajr astronomically when location is provided
-  if (location) {
-    const baseDate = new Date(`${schedule.dateKey}T12:00:00Z`);
-    baseDate.setUTCDate(baseDate.getUTCDate() + 1);
-    const tomorrowSchedule = calculatePrayerScheduleInternal(location, schedule.madhab, baseDate);
-    const tomorrowFajr = tomorrowSchedule.prayers.find((p) => p.key === 'fajr');
-    if (tomorrowFajr && tomorrowFajr.ts > nowMs) {
-      return {
-        prayer: tomorrowFajr,
-        remainingMs: tomorrowFajr.ts - nowMs,
-        isTomorrow: true,
-      };
-    }
-  }
-
-  const fajr = obligatory[0];
+  const fajr = prayers[0];
   if (!fajr) return null;
   const tomorrowFajrTs = fajr.ts + 24 * 60 * 60 * 1000;
   return {

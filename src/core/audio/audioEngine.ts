@@ -26,13 +26,6 @@ export class AudioEngine {
   private candidateIdx = 0;
   private activeRecitation: Recitation | null = null;
   private onRecitationEndedCallback: (() => void) | null = null;
-  private onPlaybackStartedCallback:
-    | ((
-        session: PlaybackSession,
-        meta: { station?: RadioStation | null; recitation?: Recitation | null },
-      ) => void)
-    | null = null;
-  private segmentEndHandler: (() => void) | null = null;
 
   private session: PlaybackSession = {
     sessionId: 0,
@@ -79,63 +72,6 @@ export class AudioEngine {
 
   public setOnRecitationEnded(cb: (() => void) | null): void {
     this.onRecitationEndedCallback = cb;
-  }
-
-  public setOnPlaybackStarted(
-    cb:
-      | ((
-          session: PlaybackSession,
-          meta: { station?: RadioStation | null; recitation?: Recitation | null },
-        ) => void)
-      | null,
-  ): void {
-    this.onPlaybackStartedCallback = cb;
-  }
-
-  public setSegmentWatcher(endMs: number | null, onEnd: (() => void) | null): void {
-    this.clearSegmentWatcher();
-    if (endMs === null || !onEnd || !Number.isFinite(endMs)) return;
-    const handler = () => {
-      if (this.session.mode !== 'recitation') return;
-      if (this.audio.currentTime * 1000 >= endMs - 40) {
-        onEnd();
-      }
-    };
-    this.segmentEndHandler = handler;
-    this.audio.addEventListener('timeupdate', handler);
-  }
-
-  public clearSegmentWatcher(): void {
-    if (this.segmentEndHandler) {
-      this.audio.removeEventListener('timeupdate', this.segmentEndHandler);
-      this.segmentEndHandler = null;
-    }
-  }
-
-  public getActiveRecitation(): Recitation | null {
-    return this.activeRecitation;
-  }
-
-  public getActiveStation(): RadioStation | null {
-    return this.activeStation;
-  }
-
-  public getCurrentTimeMs(): number {
-    return Math.max(0, Math.round((this.audio.currentTime || 0) * 1000));
-  }
-
-  public fadeOutAndPause(durationMs = 1500): void {
-    const sid = this.sessionId;
-    this.wantPlaying = false;
-    this.clearTimers();
-    void this.fadeOutIfPlaying(durationMs).then(() => {
-      if (sid !== this.sessionId || this.wantPlaying) return;
-      this.audio.pause();
-      if (this.session.state !== 'idle') {
-        this.emit({ state: 'paused' as PlaybackState });
-        this.updateMediaSession('paused');
-      }
-    });
   }
 
   public setVolume(volumePercent: number, muted: boolean): void {
@@ -251,10 +187,6 @@ export class AudioEngine {
         state: 'playing',
         retryAttempt: 0,
         errorMessage: null,
-      });
-      this.onPlaybackStartedCallback?.(this.session, {
-        station: this.activeStation,
-        recitation: this.activeRecitation,
       });
       this.updateMediaSession('playing');
     });
@@ -474,7 +406,6 @@ export class AudioEngine {
 
   public async playRadio(station: RadioStation): Promise<void> {
     const sid = ++this.sessionId;
-    this.clearSegmentWatcher();
     await this.fadeOutIfPlaying(200);
     if (sid !== this.sessionId) return;
     this.wantPlaying = true;
@@ -590,7 +521,6 @@ export class AudioEngine {
     const sid = ++this.sessionId;
     this.wantPlaying = false;
     this.clearTimers();
-    this.clearSegmentWatcher();
 
     const finishStop = () => {
       if (sid !== this.sessionId) return;
@@ -637,8 +567,8 @@ export class AudioEngine {
           artist: this.session.subtitle,
           album: 'القرآن الكريم مباشر',
           artwork: [
-            { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png' },
           ],
         });
         navigator.mediaSession.setActionHandler('play', () => void this.resume());
