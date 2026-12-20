@@ -57,9 +57,9 @@ describe('V8.0 Routing, Location Guard, Share & Backup', () => {
   it('builds safe share URLs without unwanted autoplay flags', () => {
     expect(buildStationShareUrl('eg')).toBe('https://qurankareem.live/?s=eg');
     expect(buildRecitationShareUrl(7, 18, 95)).toBe(
-      'https://qurankareem.live/?reciter=7&surah=18&t=95#recitations',
+      'https://qurankareem.live/reciters/?reciter=7&surah=18&t=95',
     );
-    expect(buildAyahShareUrl(2, 255)).toBe('https://qurankareem.live/?surah=2&ayah=255#mushaf');
+    expect(buildAyahShareUrl(2, 255)).toBe('https://qurankareem.live/mushaf/?s=2&ayah=255');
   });
 
   it('validates exported user backup format strictly', () => {

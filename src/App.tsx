@@ -53,7 +53,21 @@ const SettingsView = lazy(() =>
 const InfoPageView = lazy(() =>
   import('@/features/info/InfoPageView').then((m) => ({ default: m.InfoPageView })),
 );
+const NotFoundView = lazy(() =>
+  import('@/features/info/NotFoundView').then((m) => ({ default: m.NotFoundView })),
+);
 const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
+
+const NOINDEX_TABS = new Set([
+  'downloads',
+  'playlists',
+  'history',
+  'favorites',
+  'stats',
+  'car',
+  'settings',
+  'not-found',
+]);
 
 function TabFallback() {
   return (
@@ -138,6 +152,18 @@ export function App() {
   useEffect(() => {
     syncTelegramThemeColors(theme);
   }, [theme]);
+
+  // Keep meta robots accurate for client-side transitions into private or 404 routes
+  useEffect(() => {
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) return;
+    if (NOINDEX_TABS.has(activeTab)) {
+      robots.content = 'noindex, nofollow';
+    } else {
+      robots.content =
+        'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     const tg = getTelegramWebApp();
@@ -246,6 +272,7 @@ export function App() {
               activeTab === 'sources' ||
               activeTab === 'faq' ||
               activeTab === 'contact') && <InfoPageView page={activeTab} />}
+            {activeTab === 'not-found' && <NotFoundView />}
           </Suspense>
         )}
       </AppShell>

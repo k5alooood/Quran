@@ -58,19 +58,25 @@ export default defineConfig({
           {
             name: 'إذاعة القرآن الكريم القاهرة',
             short_name: 'القاهرة',
-            url: '/?s=eg',
+            url: '/radio/egypt/',
+            icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'المصحف الشريف',
+            short_name: 'المصحف',
+            url: '/mushaf/',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
           {
             name: 'أذكار الصباح',
             short_name: 'الصباح',
-            url: '/#azCard',
+            url: '/azkar/morning/',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
           {
             name: 'مواقيت الصلاة',
             short_name: 'الصلاة',
-            url: '/#prayerSection',
+            url: '/prayer-times/',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
         ],

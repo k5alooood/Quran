@@ -5,6 +5,8 @@ import { V7_PREFS_KEY, migrateLegacyV6Storage, type MigratedState } from '@/core
 import { PRIMARY_STATIONS } from '@/data/stations';
 import { PRESET_CITIES, clearLocationDataAndConsent } from '@/services/locationService';
 import { prayerAlertCoordinator } from '@/services/prayerAlertService';
+import { buildUrl, navigateToUrl, parseRoute } from '@/routing/routeRegistry';
+import { buildTabHref } from '@/utils/reciterSlugs';
 import { writeLocalStorageTransaction } from '@/utils/userDataBackup';
 import {
   HISTORY_KEY,
@@ -21,7 +23,6 @@ import { createWorshipSlice, emptyAzkarProgress } from '@/stores/slices/worshipS
 import { applyDomTheme, getSystemTheme, persistPrefs, safeSetItem } from '@/stores/storeHelpers';
 import type { AppState } from '@/stores/storeTypes';
 import type { AppTab, AzkarPeriod, ResolvedTheme } from '@/types/domain';
-import { parseDeepLink } from '@/utils/deepLink';
 
 export type { AppState } from '@/stores/storeTypes';
 
@@ -36,6 +37,7 @@ export const useAppStore = create<AppState>()((...a) => {
     initialized: false,
     activeTab: 'home',
     activeAzkarPeriod: 'morning',
+    focusTasbih: false,
     searchOpen: false,
     qiblaOpen: false,
     focusMode: false,
@@ -44,6 +46,8 @@ export const useAppStore = create<AppState>()((...a) => {
 
     theme: 'dark',
     themeMode: 'system',
+    amoledMode: false,
+    dataSaverEnabled: false,
     volume: 25,
     muted: false,
     madhab: 'shafi',
@@ -55,7 +59,23 @@ export const useAppStore = create<AppState>()((...a) => {
       if (get().initialized) return;
       const migrated: MigratedState = migrateLegacyV6Storage();
       const resolvedTheme = migrated.themeMode === 'system' ? getSystemTheme() : migrated.theme;
-      applyDomTheme(resolvedTheme);
+      let storedAmoled = false;
+      let storedDataSaver = false;
+      try {
+        storedAmoled = localStorage.getItem('qr_amoled') === '1';
+        const rawSaver = localStorage.getItem('qr_data_saver');
+        if (rawSaver !== null) {
+          storedDataSaver = rawSaver === '1';
+        } else {
+          // Respect browser Save-Data hint on first run
+          const conn = (navigator as Navigator & { connection?: { saveData?: boolean } })
+            .connection;
+          storedDataSaver = conn?.saveData === true;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      applyDomTheme(resolvedTheme, storedAmoled);
       audioEngine.setVolume(migrated.volume, migrated.muted);
 
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -63,7 +83,7 @@ export const useAppStore = create<AppState>()((...a) => {
         media.addEventListener('change', (e) => {
           if (get().themeMode === 'system') {
             const nextTheme: ResolvedTheme = e.matches ? 'light' : 'dark';
-            applyDomTheme(nextTheme);
+            applyDomTheme(nextTheme, get().amoledMode);
             set({ theme: nextTheme });
           }
         });
@@ -194,6 +214,8 @@ export const useAppStore = create<AppState>()((...a) => {
       let pendingDeepLinkStationId: string | null = null;
       let initialAzkarPeriod: AzkarPeriod = 'morning';
       let initialOpenQibla = false;
+      let initialFocusTasbih = false;
+      let initialPendingReciterSlug: string | null = null;
       const initialLocation = migrated.location;
       let initialPreviewLocation = null;
       let initialSurahNum = migrated.reciteState.surahNum;
@@ -201,12 +223,14 @@ export const useAppStore = create<AppState>()((...a) => {
       let initialReciteTime = migrated.reciteState.time;
 
       if (typeof window !== 'undefined') {
-        const parsedLink = parseDeepLink(
+        const parsedLink = parseRoute(
+          window.location.pathname,
           window.location.search,
           window.location.hash,
-          window.location.pathname,
         );
-        if (parsedLink.tab) {
+        if (parsedLink.unknownPath) {
+          initialTab = 'not-found';
+        } else if (parsedLink.tab) {
           initialTab = parsedLink.tab;
         }
         if (parsedLink.azkarPeriod) {
@@ -214,6 +238,12 @@ export const useAppStore = create<AppState>()((...a) => {
         }
         if (parsedLink.openQibla) {
           initialOpenQibla = true;
+        }
+        if (parsedLink.focusTasbih) {
+          initialFocusTasbih = true;
+        }
+        if (parsedLink.reciterSlug) {
+          initialPendingReciterSlug = parsedLink.reciterSlug;
         }
         if (parsedLink.cityName) {
           const matchedCity = PRESET_CITIES.find((c) => c.city === parsedLink.cityName);
@@ -252,11 +282,15 @@ export const useAppStore = create<AppState>()((...a) => {
         initialized: true,
         activeTab: initialTab,
         activeAzkarPeriod: initialAzkarPeriod,
+        focusTasbih: initialFocusTasbih,
         qiblaOpen: initialOpenQibla,
         activeStationId: initialActiveStationId,
         pendingDeepLinkStationId,
+        pendingReciterSlug: initialPendingReciterSlug,
         theme: resolvedTheme,
         themeMode: migrated.themeMode,
+        amoledMode: storedAmoled,
+        dataSaverEnabled: storedDataSaver,
         volume: migrated.volume,
         muted: migrated.muted,
         madhab: migrated.madhab,
@@ -278,10 +312,10 @@ export const useAppStore = create<AppState>()((...a) => {
 
       get().hydrateLibrary();
       if (initialTab === 'mushaf' && typeof window !== 'undefined') {
-        const parsedLink = parseDeepLink(
+        const parsedLink = parseRoute(
+          window.location.pathname,
           window.location.search,
           window.location.hash,
-          window.location.pathname,
         );
         if (parsedLink.surahNumber || parsedLink.verseNumber) {
           // Do NOT overwrite mushafPosition until MushafView verifies verseKey against the local index & page
@@ -292,10 +326,20 @@ export const useAppStore = create<AppState>()((...a) => {
           );
         }
       }
+      // Normalize legacy /recitations/ URL cleanly without pushing extra history entry
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/recitations')) {
+        navigateToUrl(buildUrl({ tab: 'recitations' }), { replace: true });
+      }
     },
 
-    setActiveTab: (tab) => set({ activeTab: tab }),
+    setActiveTab: (tab, options) => {
+      set({ activeTab: tab });
+      if (!options?.skipUrl && tab !== 'not-found') {
+        navigateToUrl(buildTabHref(tab), { replace: options?.replaceUrl === true });
+      }
+    },
     setActiveAzkarPeriod: (period) => set({ activeAzkarPeriod: period }),
+    setFocusTasbih: (focus) => set({ focusTasbih: focus }),
     setSearchOpen: (open) => set({ searchOpen: open }),
     setQiblaOpen: (open) => set({ qiblaOpen: open }),
     setFocusMode: (open) => set({ focusMode: open }),
@@ -303,7 +347,7 @@ export const useAppStore = create<AppState>()((...a) => {
     setMainPlayerVisible: (visible) => set({ mainPlayerVisible: visible }),
 
     setTheme: (theme, mode = 'manual') => {
-      applyDomTheme(theme);
+      applyDomTheme(theme, get().amoledMode);
       set((s) => {
         const next = { ...s, theme, themeMode: mode };
         persistPrefs(next);
@@ -313,11 +357,28 @@ export const useAppStore = create<AppState>()((...a) => {
 
     setThemeModeSystem: () => {
       const resolved = getSystemTheme();
-      applyDomTheme(resolved);
+      applyDomTheme(resolved, get().amoledMode);
       set((s) => {
         const next = { ...s, theme: resolved, themeMode: 'system' as const };
         persistPrefs(next);
         return { theme: resolved, themeMode: 'system' };
+      });
+    },
+
+    toggleAmoledMode: () => {
+      set((s) => {
+        const nextAmoled = !s.amoledMode;
+        safeSetItem('qr_amoled', nextAmoled ? '1' : '0');
+        applyDomTheme(s.theme, nextAmoled);
+        return { amoledMode: nextAmoled };
+      });
+    },
+
+    toggleDataSaver: () => {
+      set((s) => {
+        const nextSaver = !s.dataSaverEnabled;
+        safeSetItem('qr_data_saver', nextSaver ? '1' : '0');
+        return { dataSaverEnabled: nextSaver };
       });
     },
 
@@ -399,6 +460,8 @@ export const useAppStore = create<AppState>()((...a) => {
           prayerBellEnabled: s.prayerBellEnabled,
           lastStationId: s.lastStationId,
           repeatMode: s.repeatMode,
+          amoledMode: s.amoledMode,
+          dataSaverEnabled: s.dataSaverEnabled,
         },
         favorites: [...s.favorites],
         tasbeehCount: s.tasbeehCount,
@@ -516,6 +579,8 @@ export const useAppStore = create<AppState>()((...a) => {
       set({
         theme: sysTheme,
         themeMode: 'system',
+        amoledMode: false,
+        dataSaverEnabled: false,
         volume: 25,
         muted: false,
         madhab: 'shafi',
@@ -619,6 +684,8 @@ export const useAppStore = create<AppState>()((...a) => {
         azkarProgress: emptyAzkarProgress(),
         theme: sysTheme,
         themeMode: 'system',
+        amoledMode: false,
+        dataSaverEnabled: false,
         volume: 25,
         muted: false,
         madhab: 'shafi',

@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
- * Validates generated dist/ SEO routes, canonical URLs, sitemap.xml, robots.txt, and CNAME.
+ * Validates generated dist/ SEO routes, canonical URLs, noindex rules,
+ * sitemap.xml, robots.txt, 404.html, and CNAME against src/routing/routes.json.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const distDir = path.resolve(process.cwd(), 'dist');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const distDir = path.join(ROOT, 'dist');
+const { siteOrigin, routes } = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/routing/routes.json'), 'utf8'),
+);
 const errors = [];
 
 const cnamePath = path.join(distDir, 'CNAME');
@@ -18,38 +25,61 @@ if (!fs.existsSync(robotsPath) || !fs.readFileSync(robotsPath, 'utf8').includes(
   errors.push('Missing or invalid dist/robots.txt');
 }
 
+// Verify all declared routes exist with expected robots/canonical tags
+for (const r of routes) {
+  const htmlFile = path.join(distDir, r.path.replace(/^\/+/, ''), 'index.html');
+  if (!fs.existsSync(htmlFile)) {
+    errors.push(`Missing built HTML for route ${r.path}: ${htmlFile}`);
+    continue;
+  }
+  const html = fs.readFileSync(htmlFile, 'utf8');
+  const expectedCanonical = `${siteOrigin}${r.canonicalPath || r.path}`;
+  if (!html.includes(`rel="canonical" href="${expectedCanonical}"`)) {
+    errors.push(`Canonical mismatch in ${r.path} (expected ${expectedCanonical})`);
+  }
+  if (r.indexable && html.includes('content="noindex')) {
+    errors.push(`Indexable route ${r.path} unexpectedly marked noindex`);
+  }
+  if (!r.indexable && !html.includes('content="noindex')) {
+    errors.push(`Private/alias route ${r.path} missing noindex`);
+  }
+  if (html.includes('src="./assets/') || html.includes('href="./assets/')) {
+    errors.push(`Unrewritten relative asset path in ${r.path}`);
+  }
+}
+
 const sitemapPath = path.join(distDir, 'sitemap.xml');
 if (!fs.existsSync(sitemapPath)) {
   errors.push('Missing dist/sitemap.xml');
 } else {
   const xml = fs.readFileSync(sitemapPath, 'utf8');
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  if (locs.length < 15) {
-    errors.push(`Expected >=15 URLs in sitemap.xml, found ${locs.length}`);
+  if (locs.length < 25) {
+    errors.push(`Expected >=25 URLs in sitemap.xml, found ${locs.length}`);
   }
+  const nonIndexablePaths = new Set(routes.filter((r) => !r.indexable).map((r) => `${siteOrigin}${r.path}`));
   for (const loc of locs) {
-    if (!loc.startsWith('https://qurankareem.live/')) {
+    if (!loc.startsWith(`${siteOrigin}/`)) {
       errors.push(`Invalid sitemap URL: ${loc}`);
       continue;
     }
-    const rel = loc.replace('https://qurankareem.live/', '');
-    const htmlFile = rel ? path.join(distDir, rel, 'index.html') : path.join(distDir, 'index.html');
-    if (!fs.existsSync(htmlFile)) {
-      errors.push(`Sitemap URL missing built HTML file: ${htmlFile}`);
-      continue;
-    }
-    const html = fs.readFileSync(htmlFile, 'utf8');
-    if (!html.includes(`rel="canonical" href="${loc}"`)) {
-      errors.push(`Missing matching canonical tag in ${htmlFile}`);
-    }
-    if (rel && html.includes('src="./assets/')) {
-      errors.push(`Unrewritten relative asset path in nested route ${htmlFile}`);
+    if (nonIndexablePaths.has(loc)) {
+      errors.push(`Non-indexable/private URL leaked into sitemap.xml: ${loc}`);
     }
   }
 }
 
-if (!fs.existsSync(path.join(distDir, '404.html'))) {
+const notFoundPath = path.join(distDir, '404.html');
+if (!fs.existsSync(notFoundPath)) {
   errors.push('Missing dist/404.html');
+} else {
+  const html404 = fs.readFileSync(notFoundPath, 'utf8');
+  if (!html404.includes('content="noindex')) {
+    errors.push('404.html missing noindex meta tag');
+  }
+  if (html404.includes('src="./assets/')) {
+    errors.push('404.html contains relative ./assets/ path');
+  }
 }
 
 if (errors.length > 0) {
@@ -57,4 +87,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('SEO validation PASSED: CNAME, robots.txt, 404.html, canonical tags, and sitemap.xml verified.');
+console.log(
+  `SEO validation PASSED: ${routes.length} routes, CNAME, robots.txt, 404.html (noindex), canonical tags, and sitemap.xml verified.`,
+);

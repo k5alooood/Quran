@@ -107,3 +107,16 @@
   --shadow-card: 0 5px 20px rgba(27, 26, 22, 0.06);
   --shadow-elevated: 0 12px 32px rgba(27, 26, 22, 0.11);
 }
+
+/* Optional AMOLED true-black dark mode (preserves warm gold identity) */
+[data-theme='dark'][data-amoled='true'] {
+  --color-bg: #000000;
+  --color-bg-elevated: #050504;
+  --color-bg-secondary: #0a0907;
+  --color-surface: #0d0c09;
+  --color-surface-elevated: #17140d;
+  --color-surface-hover: #14120c;
+  --color-pattern-opacity: 0.018;
+  --shadow-card: 0 0 0 1px rgba(212, 175, 55, 0.14);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.85);
+}

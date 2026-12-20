@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AZKAR_DATA, TASBEEH_MILESTONES } from '@/data/azkar';
@@ -22,8 +22,17 @@ export function AzkarTasbeehView() {
 
   const period = useAppStore((s) => s.activeAzkarPeriod);
   const setPeriod = useAppStore((s) => s.setActiveAzkarPeriod);
+  const focusTasbih = useAppStore((s) => s.focusTasbih);
+  const setFocusTasbih = useAppStore((s) => s.setFocusTasbih);
   const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState<'tasbeeh' | 'azkar' | null>(null);
+  const tasbeehRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!focusTasbih) return;
+    tasbeehRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setFocusTasbih(false);
+  }, [focusTasbih, setFocusTasbih]);
 
   const progressRatio = Math.min(
     1,
@@ -68,6 +77,8 @@ export function AzkarTasbeehView() {
     <div id="azCard" className="space-y-4">
       {/* Digital Tasbeeh Card */}
       <section
+        id="tasbihCard"
+        ref={tasbeehRef}
         className="surface-card p-5 sm:p-6 flex flex-col items-center gap-4"
         aria-label="السبحة الرقمية"
       >

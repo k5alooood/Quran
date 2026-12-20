@@ -42,10 +42,12 @@ export interface RecitationSlice {
   currentSurahNum: number;
   repeatMode: 'off' | 'one' | 'all';
   savedReciterId: number | null;
+  pendingReciterSlug: string | null;
   savedReciteTime: number;
   offlineDownloads: DownloadRecord[];
   activeOfflineUrl: string | null;
   setSelectedRiwayahId: (id: number | null) => void;
+  setPendingReciterSlug: (slug: string | null) => void;
   selectReciter: (reciter: Reciter) => void;
   clearSelectedReciter: () => void;
   setSelectedMoshaf: (moshaf: Moshaf) => void;
@@ -123,6 +125,7 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   initialized: boolean;
   activeTab: AppTab;
   activeAzkarPeriod: AzkarPeriod;
+  focusTasbih: boolean;
   searchOpen: boolean;
   qiblaOpen: boolean;
   focusMode: boolean;
@@ -130,6 +133,8 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   mainPlayerVisible: boolean;
   theme: ResolvedTheme;
   themeMode: ThemeMode;
+  amoledMode: boolean;
+  dataSaverEnabled: boolean;
   volume: number;
   muted: boolean;
   madhab: Madhab;
@@ -138,8 +143,9 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   playback: PlaybackSession;
 
   initFromStorage: () => void;
-  setActiveTab: (tab: AppTab) => void;
+  setActiveTab: (tab: AppTab, options?: { skipUrl?: boolean; replaceUrl?: boolean }) => void;
   setActiveAzkarPeriod: (period: AzkarPeriod) => void;
+  setFocusTasbih: (focus: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   setQiblaOpen: (open: boolean) => void;
   setFocusMode: (open: boolean) => void;
@@ -147,6 +153,8 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   setMainPlayerVisible: (visible: boolean) => void;
   setTheme: (theme: ResolvedTheme, mode?: ThemeMode) => void;
   setThemeModeSystem: () => void;
+  toggleAmoledMode: () => void;
+  toggleDataSaver: () => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
   setMadhab: (madhab: Madhab) => void;

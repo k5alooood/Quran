@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   BookOpen,
   BookText,
@@ -23,9 +23,11 @@ import {
   X,
 } from 'lucide-react';
 import { audioEngine } from '@/core/audio/audioEngine';
+import { APP_VERSION_AR } from '@/data/constants';
+import { parseRoute } from '@/routing/routeRegistry';
 import { useAppStore } from '@/stores/useAppStore';
 import type { AppTab } from '@/types/domain';
-import { parseDeepLink } from '@/utils/deepLink';
+import { buildTabHref } from '@/utils/reciterSlugs';
 
 interface AppShellProps {
   children: ReactNode;
@@ -71,10 +73,6 @@ export function AppShell({ children }: AppShellProps) {
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
 
-  const stations = useAppStore((s) => s.stations);
-  const worldwideStations = useAppStore((s) => s.worldwideStations);
-  const activeStationId = useAppStore((s) => s.activeStationId);
-
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -102,24 +100,40 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const { tab, stationId, azkarPeriod, openQibla } = parseDeepLink(
+      const s = useAppStore.getState();
+      // Close open modal/overlay first on browser Back rather than abruptly exiting the view
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+      const parsed = parseRoute(
+        window.location.pathname,
         window.location.search,
         window.location.hash,
-        window.location.pathname,
       );
-      if (tab && tab !== activeTab) {
-        setActiveTab(tab);
+      if (parsed.unknownPath) {
+        s.setActiveTab('not-found', { skipUrl: true });
+      } else if (parsed.tab && parsed.tab !== s.activeTab) {
+        s.setActiveTab(parsed.tab, { skipUrl: true });
+      } else if (!parsed.tab && s.activeTab !== 'home') {
+        s.setActiveTab('home', { skipUrl: true });
       }
-      if (azkarPeriod) {
-        useAppStore.getState().setActiveAzkarPeriod(azkarPeriod);
+      if (parsed.azkarPeriod) {
+        s.setActiveAzkarPeriod(parsed.azkarPeriod);
       }
-      if (openQibla) {
-        useAppStore.getState().setQiblaOpen(true);
+      if (parsed.focusTasbih) {
+        s.setFocusTasbih(true);
       }
-      if (stationId && stationId !== activeStationId) {
+      s.setQiblaOpen(parsed.openQibla);
+      if (parsed.reciterSlug) {
+        s.setPendingReciterSlug(parsed.reciterSlug);
+      }
+      if (parsed.tab === 'mushaf' && (parsed.surahNumber || parsed.verseNumber)) {
+        s.requestMushafAyahNavigation(parsed.surahNumber ?? 1, parsed.verseNumber ?? 1, 'url');
+      }
+      if (parsed.stationId && parsed.stationId !== s.activeStationId) {
         const matched =
-          stations.find((st) => st.id === stationId) ??
-          worldwideStations.find((st) => st.id === stationId);
+          s.stations.find((st) => st.id === parsed.stationId) ??
+          s.worldwideStations.find((st) => st.id === parsed.stationId);
         if (matched) {
           audioEngine.selectStationPreview(matched);
           useAppStore.setState({ activeStationId: matched.id });
@@ -132,7 +146,14 @@ export function AppShell({ children }: AppShellProps) {
       window.removeEventListener('hashchange', syncFromUrl);
       window.removeEventListener('popstate', syncFromUrl);
     };
-  }, [activeStationId, activeTab, setActiveTab, stations, worldwideStations]);
+  }, [mobileMenuOpen]);
+
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, tab: AppTab, after?: () => void) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setActiveTab(tab);
+    after?.();
+  };
 
   return (
     <div className="min-h-dvh flex flex-col lg:flex-row">
@@ -145,9 +166,9 @@ export function AppShell({ children }: AppShellProps) {
         className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-e border-[var(--color-separator)] bg-[var(--color-surface)]/90 backdrop-blur-md p-4 gap-3 overflow-y-auto"
         aria-label="التنقل الرئيسي"
       >
-        <button
-          type="button"
-          onClick={() => setActiveTab('home')}
+        <a
+          href="/"
+          onClick={(e) => handleNavClick(e, 'home')}
           className="flex items-center gap-3 px-2 py-2 text-start rounded-xl hover:bg-[var(--color-primary-dim)]/40 transition-colors"
         >
           <div className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
@@ -158,10 +179,10 @@ export function AppShell({ children }: AppShellProps) {
               القرآن الكريم مباشر
             </div>
             <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-              الإصدار ٨٫٠٫٠
+              الإصدار {APP_VERSION_AR}
             </div>
           </div>
-        </button>
+        </a>
 
         <button
           type="button"
@@ -183,10 +204,10 @@ export function AppShell({ children }: AppShellProps) {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
+                href={buildTabHref(item.id)}
+                onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
                   active
@@ -196,7 +217,7 @@ export function AppShell({ children }: AppShellProps) {
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{item.label}</span>
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -227,34 +248,34 @@ export function AppShell({ children }: AppShellProps) {
           </button>
 
           <div className="flex flex-wrap gap-x-2.5 gap-y-1 px-1 pt-1 text-[11px] text-[var(--color-text-muted)]">
-            <button
-              type="button"
-              onClick={() => setActiveTab('about')}
+            <a
+              href="/about/"
+              onClick={(e) => handleNavClick(e, 'about')}
               className="hover:text-[var(--color-primary)]"
             >
               من نحن
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('privacy')}
+            </a>
+            <a
+              href="/privacy/"
+              onClick={(e) => handleNavClick(e, 'privacy')}
               className="hover:text-[var(--color-primary)]"
             >
               الخصوصية
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('sources')}
+            </a>
+            <a
+              href="/sources/"
+              onClick={(e) => handleNavClick(e, 'sources')}
               className="hover:text-[var(--color-primary)]"
             >
               المصادر
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('faq')}
+            </a>
+            <a
+              href="/faq/"
+              onClick={(e) => handleNavClick(e, 'faq')}
               className="hover:text-[var(--color-primary)]"
             >
               الأسئلة
-            </button>
+            </a>
           </div>
         </div>
       </aside>
@@ -263,18 +284,21 @@ export function AppShell({ children }: AppShellProps) {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile/Tablet Header */}
         <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-separator)] px-3 py-2 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-start"
+          <a
+            href="/"
+            onClick={(e) => handleNavClick(e, 'home')}
+            className="min-h-[44px] flex items-center gap-2 min-w-0 text-start"
           >
             <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
               <img src="/icon-simple.svg" alt="" width={20} height={20} className="w-5 h-5" />
             </span>
-            <span className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
+            <span className="font-display font-bold text-base text-[var(--color-text-primary)] leading-snug whitespace-nowrap sm:hidden">
+              القرآن مباشر
+            </span>
+            <span className="hidden sm:inline font-display font-bold text-base text-[var(--color-text-primary)] leading-snug truncate">
               القرآن الكريم مباشر
             </span>
-          </button>
+          </a>
 
           <div className="flex items-center gap-1">
             <button
@@ -334,18 +358,15 @@ export function AppShell({ children }: AppShellProps) {
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <button
+                  <a
                     key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(item.id);
-                      setMobileMenuOpen(false);
-                    }}
+                    href={buildTabHref(item.id)}
+                    onClick={(e) => handleNavClick(e, item.id, () => setMobileMenuOpen(false))}
                     className="flex items-center gap-2.5 px-3 py-3 rounded-xl text-xs font-bold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)] text-start"
                   >
                     <Icon className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
                     <span className="truncate">{item.label}</span>
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -456,10 +477,10 @@ export function AppShell({ children }: AppShellProps) {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
+                href={buildTabHref(item.id)}
+                onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={active ? 'page' : undefined}
                 className={`bnav-item flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
                   active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
@@ -467,7 +488,7 @@ export function AppShell({ children }: AppShellProps) {
               >
                 <Icon className="w-5 h-5" />
                 <span className="truncate max-w-full px-1">{item.label}</span>
-              </button>
+              </a>
             );
           })}
         </div>

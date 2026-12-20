@@ -15,11 +15,14 @@ export const createRecitationSlice: AppSliceCreator<RecitationSlice> = (set, get
   currentSurahNum: 1,
   repeatMode: 'off',
   savedReciterId: null,
+  pendingReciterSlug: null,
   savedReciteTime: 0,
   offlineDownloads: [],
   activeOfflineUrl: null,
 
   setSelectedRiwayahId: (id) => set({ selectedRiwayahId: id }),
+
+  setPendingReciterSlug: (slug) => set({ pendingReciterSlug: slug }),
 
   selectReciter: (reciter) => {
     const moshaf = pickPreferredMoshaf(reciter);

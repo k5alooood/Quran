@@ -2,12 +2,20 @@ import { V7_PREFS_KEY } from '@/core/storage/migration';
 import type { AppState } from '@/stores/storeTypes';
 import type { ResolvedTheme } from '@/types/domain';
 
-export function applyDomTheme(resolved: ResolvedTheme): void {
+export function applyDomTheme(resolved: ResolvedTheme, amoledMode = false): void {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-theme', resolved);
+  if (resolved === 'dark' && amoledMode) {
+    document.documentElement.setAttribute('data-amoled', 'true');
+  } else {
+    document.documentElement.removeAttribute('data-amoled');
+  }
   const meta = document.getElementById('themeColorMeta');
   if (meta) {
-    meta.setAttribute('content', resolved === 'light' ? '#f0f1ee' : '#0e0d0a');
+    meta.setAttribute(
+      'content',
+      resolved === 'light' ? '#f0f1ee' : amoledMode ? '#000000' : '#0e0d0a',
+    );
   }
 }
 

@@ -18,25 +18,25 @@ export function buildRecitationShareUrl(
   if (Number.isFinite(timeSec) && timeSec >= 1) {
     params.set('t', String(Math.floor(timeSec)));
   }
-  return `${SITE_ORIGIN}/?${params.toString()}#recitations`;
+  return `${SITE_ORIGIN}/reciters/?${params.toString()}`;
 }
 
 export function buildAyahShareUrl(chapterNumber: number, verseNumber: number): string {
-  return `${SITE_ORIGIN}/?surah=${chapterNumber}&ayah=${verseNumber}#mushaf`;
+  return `${SITE_ORIGIN}/mushaf/?s=${chapterNumber}&ayah=${verseNumber}`;
 }
 
 export async function shareContent(payload: {
   title: string;
   text: string;
   url: string;
-}): Promise<'shared' | 'copied' | 'failed'> {
+}): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share(payload);
       return 'shared';
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        return 'shared';
+        return 'cancelled';
       }
       // Fall through to clipboard
     }

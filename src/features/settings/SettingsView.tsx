@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { APP_VERSION } from '@/data/constants';
 import { usePwaInstall } from '@/pwa/installHelper';
 import {
   clearLocationDataAndConsent,
@@ -34,6 +35,10 @@ export function SettingsView() {
   const themeMode = useAppStore((s) => s.themeMode);
   const setTheme = useAppStore((s) => s.setTheme);
   const setThemeModeSystem = useAppStore((s) => s.setThemeModeSystem);
+  const amoledMode = useAppStore((s) => s.amoledMode);
+  const toggleAmoledMode = useAppStore((s) => s.toggleAmoledMode);
+  const dataSaverEnabled = useAppStore((s) => s.dataSaverEnabled);
+  const toggleDataSaver = useAppStore((s) => s.toggleDataSaver);
   const madhab = useAppStore((s) => s.madhab);
   const setMadhab = useAppStore((s) => s.setMadhab);
   const prayerBellEnabled = useAppStore((s) => s.prayerBellEnabled);
@@ -126,6 +131,52 @@ export function SettingsView() {
           >
             <Moon className="w-4 h-4" />
             <span>داكن</span>
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="space-y-0.5">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] block">
+              وضع AMOLED الأسود الخالص (اختياري)
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] block">
+              خلفية سوداء كاملة مع الوضع الداكن للحفاظ على بطارية شاشات OLED.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleAmoledMode}
+            aria-pressed={amoledMode}
+            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold shrink-0 ${
+              amoledMode
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+            }`}
+          >
+            {amoledMode ? 'مفعّل' : 'متوقف'}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="space-y-0.5">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] block">
+              وضع توفير البيانات
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] block">
+              يقلّل الجلب الاستباقي للصفحات ويطلب تأكيدًا قبل التنزيلات الكبيرة.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleDataSaver}
+            aria-pressed={dataSaverEnabled}
+            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold shrink-0 ${
+              dataSaverEnabled
+                ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+            }`}
+          >
+            {dataSaverEnabled ? 'مفعّل' : 'متوقف'}
           </button>
         </div>
       </div>
@@ -439,7 +490,7 @@ export function SettingsView() {
             <ExternalLink className="w-3 h-3" />
           </a>
           <span>·</span>
-          <span dir="ltr">v8.0.0</span>
+          <span dir="ltr">v{APP_VERSION}</span>
         </p>
       </footer>
 

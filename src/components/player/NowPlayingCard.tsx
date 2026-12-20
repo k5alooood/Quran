@@ -197,12 +197,14 @@ export function NowPlayingCard() {
               {activeStation.country}
             </span>
           )}
-          <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] truncate">
+          <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] leading-relaxed truncate">
             {playback.title}
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] truncate">
-          {playback.subtitle}
+          {playback.mode === null
+            ? 'اضغط زر التشغيل للاستماع فورًا لإذاعة القرآن الكريم القاهرة، أو اختر إذاعة أخرى.'
+            : playback.subtitle}
         </p>
       </div>
 
@@ -230,7 +232,13 @@ export function NowPlayingCard() {
           className={`relative w-16 h-16 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] flex items-center justify-center shadow-lg hover:opacity-95 active:scale-95 transition-transform ${
             isPlaying ? 'play-btn-playing' : ''
           }`}
-          aria-label={isPlaying ? 'إيقاف مؤقت' : 'استمع الآن'}
+          aria-label={
+            isPlaying
+              ? 'إيقاف مؤقت'
+              : playback.mode === null
+                ? 'تشغيل إذاعة القرآن الكريم القاهرة'
+                : 'استمع الآن'
+          }
         >
           {isBusy ? (
             <span className="w-6 h-6 border-2 border-[var(--color-primary-contrast)] border-t-transparent rounded-full animate-spin" />
