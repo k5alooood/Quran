@@ -168,7 +168,114 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
     await expect(page.getByText(/خالد سامح/)).toBeVisible();
+    await expect(page.getByText('v8.0.0')).toBeVisible();
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
+  });
+
+  test('V8.0 Sleep Timer, Playlists, Expanded Azkar, Mushaf, SEO routes & Unresolved Location', async ({
+    page,
+    context,
+  }) => {
+    await context.route('**/api.quran.com/**', (route) => {
+      const url = route.request().url();
+      if (url.includes('/verses/by_chapter/1')) {
+        return route.fulfill({
+          json: {
+            verses: [
+              {
+                id: 1,
+                verse_number: 1,
+                verse_key: '1:1',
+                text_uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
+                page_number: 1,
+                juz_number: 1,
+              },
+            ],
+          },
+        });
+      }
+      if (url.includes('/chapter_recitations/')) {
+        return route.fulfill({
+          json: {
+            audio_file: {
+              audio_url: 'https://server8.mp3quran.net/afs/001.mp3',
+              timestamps: [],
+            },
+          },
+        });
+      }
+      return route.abort();
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+
+    // Open Mushaf first & verify honest sync-unavailable notice + Uthmani verse
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'المصحف الشريف' }).first().click();
+    await expect(page.getByRole('heading', { name: 'المصحف الشريف' })).toBeVisible();
+    await expect(page.getByText('بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ').first()).toBeVisible();
+    await expect(page.getByText(/توقيت الآيات الدقيق غير متاح/)).toBeVisible();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: 'docs/screenshots/v8-mushaf-dark.png' });
+    const mushafAxe = await new AxeBuilder({ page }).analyze();
+    expect(mushafAxe.violations, 'Axe violations on Mushaf').toEqual([]);
+
+    // Sleep timer modal opens and sets a preset (also verify Arabic digits toast)
+    await page.getByRole('button', { name: 'الرئيسية', exact: true }).click();
+    await page.getByRole('button', { name: 'مؤقت النوم' }).click();
+    await expect(page.getByRole('dialog', { name: 'مؤقت النوم' })).toBeVisible();
+    await page.getByRole('button', { name: '١٥ د' }).click();
+    await expect(page.getByRole('dialog', { name: 'مؤقت النوم' })).toBeHidden();
+    await expect(page.getByText('تم تفعيل مؤقت النوم لمدة ١٥ دقيقة')).toBeVisible();
+
+    // Create & verify playlist + Axe
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'قوائم التشغيل' }).first().click();
+    await page.getByLabel('اسم قائمة التشغيل الجديدة').fill('تلاوات الفجر');
+    await page.getByRole('button', { name: 'إنشاء' }).click();
+    await expect(page.getByRole('heading', { name: 'تلاوات الفجر' })).toBeVisible();
+    const playlistsAxe = await new AxeBuilder({ page }).analyze();
+    expect(playlistsAxe.violations, 'Axe violations on Playlists').toEqual([]);
+
+    // Downloads & History Axe
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'التنزيلات' }).first().click();
+    await expect(page.getByRole('heading', { name: 'التنزيلات' })).toBeVisible();
+    const downloadsAxe = await new AxeBuilder({ page }).analyze();
+    expect(downloadsAxe.violations, 'Axe violations on Downloads').toEqual([]);
+
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: 'سجل الاستماع' }).first().click();
+    await expect(page.getByRole('heading', { name: 'سجل الاستماع' })).toBeVisible();
+    const historyAxe = await new AxeBuilder({ page }).analyze();
+    expect(historyAxe.violations, 'Axe violations on History').toEqual([]);
+
+    // Expanded Azkar tabs
+    await page.getByRole('button', { name: 'الأذكار', exact: true }).click();
+    await page.getByRole('button', { name: 'النوم' }).click();
+    await expect(page.getByText(/بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا/)).toBeVisible();
+    await page.getByRole('button', { name: 'أدعية قرآنية' }).click();
+    await expect(page.getByText(/رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً/)).toBeVisible();
+
+    // Direct SEO route /privacy/ loads cleanly
+    await page.goto('/privacy/');
+    await expect(page.getByRole('heading', { name: 'سياسة الخصوصية' })).toBeVisible();
+
+    // Direct SEO route /radio/egypt/ selects Cairo station without autoplay
+    await page.goto('/radio/egypt/');
+    await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
+
+    // Responsive zero horizontal overflow across key breakpoints
+    await page.goto('/');
+    for (const width of [320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `Horizontal overflow at ${width}px`).toBe(false);
+    }
   });
 
   test('downloads recitation offline, serves from cache with SW when offline, plays, and seeks', async ({

@@ -2,6 +2,7 @@
   --font-ui: 'Cairo', system-ui, -apple-system, sans-serif;
   --font-display: 'Amiri', Georgia, serif;
   --font-numerals: 'Readex Pro', 'Cairo', system-ui, sans-serif;
+  --font-quran: 'Amiri Quran', 'Amiri', Georgia, serif;
 
   --z-bg-deep: -2;
   --z-bg: -1;
@@ -20,6 +21,17 @@
   --z-install: 10050;
   --z-modal: 10200;
 
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -28,56 +40,70 @@
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 220ms;
-  --duration-slow: 360ms;
+  --duration-fast: 140ms;
+  --duration-normal: 210ms;
+  --duration-slow: 280ms;
 
-  /* Dark theme (default) */
+  /* Dark theme (default — Warm Gold Islamic Identity) */
   --color-bg: #0e0d0a;
+  --color-bg-elevated: #14120d;
   --color-bg-secondary: #181611;
   --color-surface: #1c1a13;
   --color-surface-elevated: #2b271b;
   --color-surface-hover: #242016;
   --color-primary: #d4af37;
+  --color-primary-hover: #e0be52;
+  --color-primary-active: #c49e2b;
   --color-primary-deep: #a9861f;
   --color-primary-light: #e6c27a;
   --color-primary-contrast: #120f06;
   --color-primary-dim: rgba(212, 175, 55, 0.14);
-  --color-primary-glow: rgba(212, 175, 55, 0.35);
+  --color-primary-glow: rgba(212, 175, 55, 0.28);
   --color-text-primary: #f4f0e6;
   --color-text-secondary: #d4cfc2;
   --color-text-muted: #b0aa9b;
   --color-border: rgba(212, 175, 55, 0.22);
   --color-separator: rgba(212, 175, 55, 0.12);
+  --color-focus: #e6c27a;
+  --color-success: #4ade80;
+  --color-success-dim: rgba(74, 222, 128, 0.12);
   --color-live: #d4af37;
   --color-warning: #e6c27a;
   --color-error: #f87171;
   --color-error-dim: rgba(248, 113, 113, 0.12);
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.42);
-  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --color-pattern-opacity: 0.032;
+  --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.36);
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.52);
 }
 
 [data-theme='light'] {
   --color-bg: #f0f1ee;
+  --color-bg-elevated: #f7f7f4;
   --color-bg-secondary: #e5e7e1;
   --color-surface: #ffffff;
   --color-surface-elevated: #ffffff;
   --color-surface-hover: #faf8f2;
   --color-primary: #7a5a16;
+  --color-primary-hover: #694c12;
+  --color-primary-active: #573f0e;
   --color-primary-deep: #5c430f;
   --color-primary-light: #a8781e;
   --color-primary-contrast: #ffffff;
   --color-primary-dim: rgba(122, 90, 22, 0.1);
-  --color-primary-glow: rgba(122, 90, 22, 0.22);
+  --color-primary-glow: rgba(122, 90, 22, 0.2);
   --color-text-primary: #1b1a16;
   --color-text-secondary: #3d3a33;
   --color-text-muted: #57534a;
   --color-border: rgba(122, 90, 22, 0.22);
   --color-separator: rgba(122, 90, 22, 0.12);
+  --color-focus: #5c430f;
+  --color-success: #15803d;
+  --color-success-dim: rgba(21, 128, 61, 0.1);
   --color-live: #7a5a16;
-  --color-warning: #a8781e;
+  --color-warning: #8f6514;
   --color-error: #b91c1c;
   --color-error-dim: rgba(185, 28, 28, 0.1);
-  --shadow-card: 0 6px 24px rgba(27, 26, 22, 0.07);
-  --shadow-elevated: 0 14px 36px rgba(27, 26, 22, 0.12);
+  --color-pattern-opacity: 0.028;
+  --shadow-card: 0 5px 20px rgba(27, 26, 22, 0.06);
+  --shadow-elevated: 0 12px 32px rgba(27, 26, 22, 0.11);
 }

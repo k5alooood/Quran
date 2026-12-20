@@ -64,6 +64,34 @@ registerRoute(
   },
 );
 
+// Quran.com API v4 metadata & Uthmani Mushaf text cache
+registerRoute(
+  ({ url }) => url.origin === 'https://api.quran.com' && url.pathname.startsWith('/api/v4/'),
+  new StaleWhileRevalidate({
+    cacheName: 'quran-com-api-v1',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 150,
+        maxAgeSeconds: 60 * 60 * 24 * 30,
+      }) as unknown as WorkboxPlugin,
+    ],
+  }),
+);
+
+// Lazy Amiri Quran font runtime cache (never bloats initial precache)
+registerRoute(
+  ({ url }) => url.pathname.includes('amiri-quran'),
+  new CacheFirst({
+    cacheName: 'quran-mushaf-font-v1',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 6,
+        maxAgeSeconds: 60 * 60 * 24 * 365,
+      }) as unknown as WorkboxPlugin,
+    ],
+  }),
+);
+
 // MP3Quran API metadata cache
 registerRoute(
   ({ url }) => url.origin === 'https://mp3quran.net' && url.pathname.startsWith('/api/v3/'),
@@ -94,5 +122,5 @@ registerRoute(
 );
 
 // App Shell navigation fallback
-const navigationHandler = createHandlerBoundToURL('./index.html');
+const navigationHandler = createHandlerBoundToURL('/index.html');
 registerRoute(new NavigationRoute(navigationHandler));

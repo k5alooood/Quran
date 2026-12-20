@@ -11,7 +11,7 @@ export async function loadWorldwideStations(): Promise<RadioStation[]> {
 
   inflightLoad = (async () => {
     try {
-      const res = await fetch('./data/worldwide-quran-radio.json');
+      const res = await fetch('/data/worldwide-quran-radio.json');
       if (!res.ok) return [];
       const raw: unknown = await res.json();
       if (!Array.isArray(raw)) return [];

@@ -1,9 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BookOpen,
+  BookText,
   Clock,
+  Download,
   Heart,
+  History,
   Home,
+  Info,
+  ListMusic,
   Menu,
   Moon,
   Pause,
@@ -44,6 +49,15 @@ const NAV_ITEMS: ReadonlyArray<{ id: AppTab; label: string; icon: typeof Home }>
   { id: 'azkar', label: 'الأذكار', icon: Sparkles },
 ];
 
+const SIDEBAR_EXTRA_ITEMS: ReadonlyArray<{ id: AppTab; label: string; icon: typeof Home }> = [
+  { id: 'mushaf', label: 'المصحف الشريف', icon: BookText },
+  { id: 'downloads', label: 'التنزيلات', icon: Download },
+  { id: 'playlists', label: 'قوائم التشغيل', icon: ListMusic },
+  { id: 'history', label: 'سجل الاستماع', icon: History },
+  { id: 'favorites', label: 'المفضلة', icon: Heart },
+  { id: 'settings', label: 'الإعدادات', icon: Settings },
+];
+
 export function AppShell({ children }: AppShellProps) {
   const activeTab = useAppStore((s) => s.activeTab);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
@@ -51,6 +65,8 @@ export function AppShell({ children }: AppShellProps) {
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const playback = useAppStore((s) => s.playback);
+  const mainPlayerVisible = useAppStore((s) => s.mainPlayerVisible);
+  const toastMessage = useAppStore((s) => s.toastMessage);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
@@ -78,13 +94,27 @@ export function AppShell({ children }: AppShellProps) {
     playback.state === 'reconnecting' ||
     playback.state === 'switching-source';
 
-  const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
+  // Hide mini player when main player controls are visible on Home
+  const showMiniPlayer =
+    playback.mode !== null &&
+    playback.state !== 'idle' &&
+    !(activeTab === 'home' && mainPlayerVisible);
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const { tab, stationId } = parseDeepLink(window.location.search, window.location.hash);
+      const { tab, stationId, azkarPeriod, openQibla } = parseDeepLink(
+        window.location.search,
+        window.location.hash,
+        window.location.pathname,
+      );
       if (tab && tab !== activeTab) {
         setActiveTab(tab);
+      }
+      if (azkarPeriod) {
+        useAppStore.getState().setActiveAzkarPeriod(azkarPeriod);
+      }
+      if (openQibla) {
+        useAppStore.getState().setQiblaOpen(true);
       }
       if (stationId && stationId !== activeStationId) {
         const matched =
@@ -112,22 +142,26 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Desktop Sidebar */}
       <aside
-        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-e border-[var(--color-separator)] bg-[var(--color-surface)]/80 backdrop-blur-md p-4 gap-4"
+        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-e border-[var(--color-separator)] bg-[var(--color-surface)]/90 backdrop-blur-md p-4 gap-3 overflow-y-auto"
         aria-label="التنقل الرئيسي"
       >
-        <div className="flex items-center gap-3 px-2 py-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('home')}
+          className="flex items-center gap-3 px-2 py-2 text-start rounded-xl hover:bg-[var(--color-primary-dim)]/40 transition-colors"
+        >
           <div className="w-10 h-10 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
-            <img src="./icon-simple.svg" alt="" className="w-6 h-6" />
+            <img src="/icon-simple.svg" alt="" width={24} height={24} className="w-6 h-6" />
           </div>
           <div className="min-w-0">
             <div className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
               القرآن الكريم مباشر
             </div>
             <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-              الإصدار ٧٫١٫١
+              الإصدار ٨٫٠٫٠
             </div>
           </div>
-        </div>
+        </button>
 
         <button
           type="button"
@@ -145,11 +179,7 @@ export function AppShell({ children }: AppShellProps) {
         </button>
 
         <nav className="flex flex-col gap-1 flex-1" aria-label="الأقسام">
-          {[
-            ...NAV_ITEMS,
-            { id: 'favorites' as AppTab, label: 'المفضلة', icon: Heart },
-            { id: 'settings' as AppTab, label: 'الإعدادات', icon: Settings },
-          ].map((item) => {
+          {[...NAV_ITEMS, ...SIDEBAR_EXTRA_ITEMS].map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -158,7 +188,7 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border border-[var(--color-border)]'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-dim)]/50 hover:text-[var(--color-text-primary)] border border-transparent'
@@ -171,12 +201,12 @@ export function AppShell({ children }: AppShellProps) {
           })}
         </nav>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 pt-2 border-t border-[var(--color-separator)]">
           <a
             href={TELEGRAM_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--color-primary-dim)]/60 border border-[var(--color-border)] text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] transition-colors"
+            className="flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--color-primary-dim)]/60 border border-[var(--color-border)] text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] transition-colors"
             aria-label="قناة القرآن الكريم مباشر على تيليجرام"
           >
             <span className="flex items-center gap-2">
@@ -188,27 +218,58 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark', 'manual')}
-            className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] transition-colors"
+            className="flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] transition-colors"
           >
             <span className="flex items-center gap-2">
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               <span>{theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}</span>
             </span>
           </button>
+
+          <div className="flex flex-wrap gap-x-2.5 gap-y-1 px-1 pt-1 text-[11px] text-[var(--color-text-muted)]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('about')}
+              className="hover:text-[var(--color-primary)]"
+            >
+              من نحن
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('privacy')}
+              className="hover:text-[var(--color-primary)]"
+            >
+              الخصوصية
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('sources')}
+              className="hover:text-[var(--color-primary)]"
+            >
+              المصادر
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('faq')}
+              className="hover:text-[var(--color-primary)]"
+            >
+              الأسئلة
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile/Tablet Header */}
-        <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/90 backdrop-blur-md border-b border-[var(--color-separator)] px-4 py-2.5 flex items-center justify-between gap-2">
+        <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-separator)] px-3 py-2 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('home')}
             className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-start"
           >
             <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
-              <img src="./icon-simple.svg" alt="" className="w-5 h-5" />
+              <img src="/icon-simple.svg" alt="" width={20} height={20} className="w-5 h-5" />
             </span>
             <span className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
               القرآن الكريم مباشر
@@ -258,33 +319,35 @@ export function AppShell({ children }: AppShellProps) {
         {mobileMenuOpen && (
           <>
             <div
-              className="lg:hidden fixed inset-0 z-[var(--z-menu)]"
+              className="lg:hidden fixed inset-0 z-[var(--z-menu)] bg-black/40"
               aria-hidden="true"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div className="lg:hidden fixed inset-x-0 top-[60px] z-[var(--z-menu)] mx-4 p-2 surface-elevated flex flex-col gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('favorites');
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
-              >
-                <Heart className="w-4 h-4 text-[var(--color-primary)]" />
-                <span>المفضلة</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('settings');
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)]"
-              >
-                <Settings className="w-4 h-4 text-[var(--color-primary)]" />
-                <span>الإعدادات</span>
-              </button>
+            <div className="lg:hidden fixed inset-x-0 top-[62px] z-[var(--z-menu)] mx-3 p-2.5 surface-elevated grid grid-cols-2 gap-1 max-h-[75dvh] overflow-y-auto">
+              {[
+                ...SIDEBAR_EXTRA_ITEMS,
+                { id: 'about' as AppTab, label: 'من نحن', icon: Info },
+                { id: 'privacy' as AppTab, label: 'سياسة الخصوصية', icon: Info },
+                { id: 'sources' as AppTab, label: 'مصادر المحتوى', icon: Info },
+                { id: 'faq' as AppTab, label: 'الأسئلة الشائعة', icon: Info },
+                { id: 'contact' as AppTab, label: 'تواصل معنا', icon: Info },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2.5 px-3 py-3 rounded-xl text-xs font-bold text-[var(--color-text-primary)] hover:bg-[var(--color-primary-dim)] text-start"
+                  >
+                    <Icon className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
@@ -292,17 +355,28 @@ export function AppShell({ children }: AppShellProps) {
         <main
           id="mainContent"
           className={`flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 ${
-            showMiniPlayer ? 'pb-40 lg:pb-24' : 'pb-24 lg:pb-8'
+            showMiniPlayer ? 'pb-44 lg:pb-24' : 'pb-24 lg:pb-8'
           }`}
         >
           {children}
         </main>
       </div>
 
-      {/* Persistent Mini Player */}
+      {/* Transient Arabic Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 inset-x-4 sm:inset-x-auto sm:start-6 z-[var(--z-toast-temp)] surface-elevated px-4 py-2.5 text-xs font-bold text-[var(--color-text-primary)] border-[var(--color-primary)]/40 text-center"
+        >
+          {toastMessage}
+        </div>
+      )}
+
+      {/* Persistent Floating Mini Player (hidden when main player is visible on Home) */}
       {showMiniPlayer && (
         <div
-          className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 lg:inset-x-auto lg:end-6 lg:w-96 z-[var(--z-player)] px-3 lg:px-0"
+          className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-4 lg:inset-x-auto lg:end-6 lg:w-96 z-[var(--z-player)] px-3 lg:px-0 transition-transform duration-200"
           role="region"
           aria-label="المشغل المصغر"
         >
@@ -371,7 +445,7 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation (5 items matching V6) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         id="bnav"
         className="lg:hidden fixed bottom-0 inset-x-0 z-[var(--z-nav)] bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-separator)] px-1 pb-[env(safe-area-inset-bottom,0px)]"

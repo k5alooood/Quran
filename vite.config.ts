@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 
 export default defineConfig({
-  base: './',
+  base: '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -28,14 +28,15 @@ export default defineConfig({
         'icon-simple.svg',
         'audio/takbeer.mp3',
         'data/worldwide-quran-radio.json',
+        'data/surahs-meta.json',
       ],
       manifest: {
         name: 'القرآن الكريم مباشر',
         short_name: 'القرآن مباشر',
         description: 'إذاعات القرآن الكريم، الأذكار، السبحة ومواقيت الصلاة في تطبيق PWA سريع وحديث.',
-        start_url: './',
-        scope: './',
-        id: './',
+        start_url: '/',
+        scope: '/',
+        id: '/',
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui', 'window-controls-overlay'],
         orientation: 'any',
@@ -57,26 +58,26 @@ export default defineConfig({
           {
             name: 'إذاعة القرآن الكريم القاهرة',
             short_name: 'القاهرة',
-            url: './?s=eg',
+            url: '/?s=eg',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
           {
             name: 'أذكار الصباح',
             short_name: 'الصباح',
-            url: './#azCard',
+            url: '/#azCard',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
           {
             name: 'مواقيت الصلاة',
             short_name: 'الصلاة',
-            url: './#prayerSection',
+            url: '/#prayerSection',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
         ],
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
-        globIgnores: ['**/hls-*.js', 'docs/**'],
+        globIgnores: ['**/hls-*.js', 'docs/**', '**/amiri-quran-*'],
       },
     }),
   ],

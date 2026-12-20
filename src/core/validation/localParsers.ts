@@ -151,7 +151,19 @@ export function parseLegacyAzkarProgress(
   if (!isPlainRecord(raw)) return null;
   const morning = sanitizeCountMap(raw.morning);
   const evening = sanitizeCountMap(raw.evening);
+  const sleep = sanitizeCountMap(raw.sleep);
+  const wakeup = sanitizeCountMap(raw.wakeup);
+  const afterPrayer = sanitizeCountMap(raw['after-prayer']);
+  const quranDuas = sanitizeCountMap(raw['quran-duas']);
   const duas = sanitizeCountMap(raw.duas);
-  if (!morning || !evening || !duas) return null;
-  return { morning, evening, duas };
+  if (!morning || !evening || !sleep || !wakeup || !afterPrayer || !quranDuas || !duas) return null;
+  return {
+    morning,
+    evening,
+    sleep,
+    wakeup,
+    'after-prayer': afterPrayer,
+    'quran-duas': quranDuas,
+    duas,
+  };
 }

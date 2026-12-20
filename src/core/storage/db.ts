@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DownloadRecord, StreamHealth } from '@/types/domain';
+import type { DownloadRecord, MushafChapterData, StreamHealth } from '@/types/domain';
 
 export interface StreamHealthRow extends StreamHealth {
   url: string;
@@ -15,6 +15,7 @@ class QuranKareemDB extends Dexie {
   downloads!: Table<DownloadRecord, string>;
   streamHealth!: Table<StreamHealthRow, string>;
   apiCache!: Table<ApiCacheRow, string>;
+  mushafChapters!: Table<MushafChapterData, number>;
 
   constructor() {
     super('QuranKareemV7DB');
@@ -22,6 +23,12 @@ class QuranKareemDB extends Dexie {
       downloads: 'url, reciterId, surahNumber, savedAt',
       streamHealth: 'url, lastOk, cooldownUntil',
       apiCache: 'key, expiresAt',
+    });
+    this.version(2).stores({
+      downloads: 'url, reciterId, surahNumber, savedAt',
+      streamHealth: 'url, lastOk, cooldownUntil',
+      apiCache: 'key, expiresAt',
+      mushafChapters: 'chapterNumber, savedAt',
     });
   }
 }
