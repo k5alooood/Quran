@@ -1,0 +1,84 @@
+# سجل التقدم — QuranKareem.live (8.0.0 → 9.0.0)
+
+## خط الأساس V8.0.0 (2026-12-20)
+
+- **المسار المستقل:** `quran-kareem-v9/` (مستخرج من `quran-kareem-v8.0.0-source.zip` مع إبقاء الأرشيفات الأصلية دون تعديل؛ مرجع الإنتاج المستخرج في `reference-v8-prod/` للقراءة فقط).
+- **الفرع المحلي:** `feature/quran-v9` (فرع الأساس `main`، commit: `7941f9a`).
+- **الأدوات المحلية:** Node `v26.14.0` (ملاحظة: CI يستهدف Node `22`)، npm `11.21.3`، git `2.56.0.windows.4`، Python `3.12.10`.
+- **متصفحات Playwright المتوفرة محليًا:** Chromium (`1255`/`1259`)، Firefox (`1586`)، WebKit (`2405`).
+- **النتائج الأساسية:**
+  - `npm ci`: ناجح (`560` حزمة في `23s`).
+  - `npm run lint`: ناجح (`0` أخطاء).
+  - `npm run format:check`: **فاشل** (`75` ملفًا بسبب اختلاف نهايات الأسطر CRLF/LF عند الاستخراج على Windows — سيتم ضبط `.gitattributes` و`LF` دون كسر المنطق).
+  - `npm run typecheck`: يعمل بدون `-b` على `tsconfig.json` الفارغ (مشكلة معروفة تُصلح في Q01)؛ أما `npx tsc -b --pretty false` فنجح (`0` أخطاء).
+  - `npm run test`: ناجح (`9/9` ملفات، `31/31` اختبارًا، `2.89s`).
+  - `npm run validate:stations`: ناجح (`38` أساسية، `59` دولية، `0` أخطاء هوية، `liveChecks: []`).
+  - `npm run build`: ناجح (`5.61s`، `precache: 82 entries / 1744.13 KiB`، `29` صفحة SEO + `404.html` + `sitemap.xml` بـ `30` رابطًا).
+  - `npm run validate:seo`: ناجح.
+  - `npm run check:perf`: ناجح (`entryJsGzipKB: 35.45`, `vendorJsGzipKB: 67.96`, `initialAppPlusVendorKB: 103.41`, `cssGzipKB: 10.39`).
+  - `npm run test:e2e`: ناجح في Chromium (`9/9`، `14.3s`). (ملاحظة بيئة: يتطلب تشغيل Playwright خارج العزل للسماح لـ Chromium بالاتصال بـ `127.0.0.1:4173` لأن بروكسي العزل يعترض loopback.)
+  - `npm audit --omit=dev --audit-level=moderate`: ناجح (`0` ثغرات).
+  - `npm audit --audit-level=high`: ناجح (`0` ثغرات عالية/حرجة؛ `3` متوسطة في اعتماديات التطوير `workbox-build -> glob/minimatch`، موثّقة بدون `--force`).
+
+## حالات المهام
+
+الرموز: `[ ]` لم تبدأ · `[~]` قيد التنفيذ · `[x]` منفذة ومختبرة محليًا · `[R]` جاهزة للربط مع خادم مستقبلي · `[B]` محجوبة بمانع خارجي موثّق
+
+### المرحلة 1: إصدار 8.0.1 — صحة المحتوى والثبات
+
+| الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
+|---|---|---|---|---|---|---|---|
+| A01 | فهرس محلي موثّق `verse_key -> page` (604 صفحات / 6236 آية حفص) | [ ] | `public/data/mushaf-pages-index.json`, `src/services/mushafIndex.ts` | يغطي 6236 مفتاحًا و604 صفحات وحدود السور وتعدد السور بالصفحة | — | — | جلب موثق أو بناء متحقق |
+| A01 | توحيد الانتقال للآية وأسبقية الهدف وإصلاح `/?surah=2&ayah=255#mushaf` وترحيل العلامات | [ ] | `src/features/mushaf/MushafView.tsx`, `src/stores/slices/librarySlice.ts`, `src/stores/useAppStore.ts` | 1:1، 2:255 (ص42)، 2:286، 18:10، 114:6، رفض 1:8، رابطان متتاليان | — | — | — |
+| A02 | مخططات Zod صارمة وجمع pagination وحماية الكاش (Workbox/Dexie) والحفظ المؤكد | [ ] | `src/services/mushafService.ts`, `src/core/validation/schemas.ts`, `src/sw.ts` | سورة البقرة كاملة، عزل رد تالف، QuotaExceeded، قراءة باردة | — | — | — |
+| A02 | التحقق من تطابق القارئ والرواية والتوقيت بالمللي ثانية وعدم التداخل | [ ] | `src/services/mushafService.ts`, `src/core/audio/audioEngine.ts` | حدود صفحات/سور، تكرار، تغيير القارئ، غياب التوقيت | — | — | — |
+| A03 | حساب المواقيت بـ IANA timezone واليوم/الغد دون ظهر الجهاز + معاينة `/prayer-times/<city>/` | [ ] | `src/services/prayerService.ts`, `src/features/home/HomeView.tsx`, `src/features/prayer-times/PrayerTimesView.tsx` | دبي 00:30 يوم 20 ديسمبر / القاهرة 19، DST، بعد العشاء، الجمعة، الشروق | — | — | — |
+| A03 | خدمة متابعة الصلاة على مستوى التطبيق مع منع التكرار وتجربة الصوت | [ ] | `src/services/prayerAlertService.ts`, `src/App.tsx` | عبور الموعد، سماح قصير، تبويبين، داخل الراديو، است resume بعد ساعات | — | — | — |
+| A04 | فصل إذن GPS عن Nominatim واختيار يدوي دون طلبات خارجية ومطابقة سياسة الخصوصية | [ ] | `src/services/locationService.ts`, `src/features/info/InfoPageView.tsx` | وضع يدوي = 0 طلبات خارجية، سحب الموافقة، تقليل الدقة | — | — | — |
+| A04 | فصل «إعادة ضبط التفضيلات» عن «حذف جميع بياناتي» وتنظيف كامل آمن | [ ] | `src/stores/useAppStore.ts`, `src/features/settings/SettingsView.tsx` | يوقف الصوت، يمسح المفاتيح وDexie والكاش المملوك دون مسح غيره | — | — | — |
+| A04 | مخطط Zod متكامل للنسخ الاحتياطي + ترحيل + معاينة دمج/استبدال + رجوع عند الفشل | [ ] | `src/utils/userDataBackup.ts`, `src/features/settings/SettingsView.tsx` | round-trip، نسخة V8، ملف مبتور/مكرر، فشل كتابة | — | — | — |
+| A04 | تحميل Telegram SDK عند الحاجة فقط مع fallback وحماية من السباق | [ ] | `index.html`, `src/pwa/telegramMiniApp.ts`, `src/App.tsx` | خارج Telegram لا يُحمّل السكربت؛ داخله يعمل BackButton بأمان | — | — | — |
+| A05 | تدقيق المحطات الأساسية والبديلة والدولية وتقرير حي منفصل + تحسين المدقّق | [ ] | `scripts/validate-stations.mjs`, `src/data/stations.ts`, `public/data/worldwide-quran-radio.json` | MIME/بايتات/HLS/CORS/حجب إقليمي، تقرير JSON+MD | — | — | قد يتأثر فحص أبوظبي بالموقع الجغرافي |
+| A05 | تحسين مرونة `audioEngine` و`failoverEngine` وحالة الشبكة وعدم استئناف بعد إيقاف يدوي | [ ] | `src/core/audio/audioEngine.ts`, `src/core/streaming/failoverEngine.ts` | تبديل سريع، استعادة إنترنت، تدمير HLS، مؤقت نوم | — | — | — |
+
+### المرحلة 2: إصدار 8.1 — التنقل والتجربة والأداء
+
+| الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
+|---|---|---|---|---|---|---|---|
+| B01 | سجل مسارات موحّد (`parseRoute`/`buildUrl`/`navigate`) وتوافق كل الروابط القديمة والقياسية | [ ] | `src/routing/routeRegistry.ts`, `src/utils/deepLink.ts`, `src/utils/shareHelper.ts`, `src/components/layout/AppShell.tsx` | `/mushaf/?s=2&ayah=255`, `/?s=eg`, `/?s=ad`, `/recitations/`, `/qibla/`, `/tasbih/`, popstate | — | — | — |
+| B01 | ربط معرّفات القرّاء الثابتة (`al-hussary`, `abdul-basit`, `al-minshawi`) خارج أول 60 | [ ] | `src/utils/reciterSlugs.ts`, `src/features/recitations/RecitationsView.tsx` | اختيار القارئ الفعلي من القائمة الكاملة وحالة تعذر التحميل | — | — | — |
+| B01 | توليد HTML ثابت لكل مسار + `404.html` بأصول مطلقة + `noindex` + SEO و`sitemap` ومحتوى HTML عربي | [ ] | `scripts/generate-seo-pages.mjs`, `scripts/validate-seo.mjs`, `vite.config.ts` | زيارة باردة، SW، دون اتصال، خادم ثابت يحاكي 404 | — | — | — |
+| B02 | لقطات مقارنة قبل/بعد وتحسين شاشة 360px والهيدر والمشغل والهوية والوصول وAMOLED | [ ] | `src/components/layout/AppShell.tsx`, `src/features/home/HomeView.tsx`, `src/components/player/NowPlayingCard.tsx`, `src/styles/tokens.css`, `src/styles/global.css` | 320–1920px، بدون قصّ، 44×44، تكبير 200%، reduced-motion | — | — | — |
+| B03 | تفكيك `MushafView.tsx` إلى وحدات ومكوّنات نظيفة والحفاظ على مشغل واحد | [ ] | `src/features/mushaf/*` | جميع اختبارات المصحف + الميزانية | — | — | — |
+| B03 | تطوير آلية تحديث PWA (`controllerchange` guard، حفظ الموضع، فحص بالعودة، تبويبين) وميزانية الأداء | [ ] | `src/pwa/PwaPrompts.tsx`, `src/sw.ts`, `scripts/check-perf-budget.mjs` | تحديث V8→V9 بلا فقد `quran-offline-audio-v1` وRange 206 | — | — | — |
+
+### المرحلة 3: إصدار 8.2 — المزايا اليومية
+
+| الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
+|---|---|---|---|---|---|---|---|
+| C01 | الختمة والورد `/khatma/` (7/15/30/60 يومًا أو تاريخ مخصص، حدود تراكمية، تعويض، استئناف) | [ ] | `src/features/khatma/*`, `src/services/khatmaService.ts`, `src/stores/slices/khatmaSlice.ts` | 30 يومًا = 4×21 + 26×20، عبور شهر/سنة/DST، فصل عن الحرة | — | — | — |
+| C02 | تنزيل نص المصحف (صفحة/سورة/جزء/كامل) بطابور محدود واسترداد + وضع توفير البيانات | [ ] | `src/services/mushafDownloadService.ts`, `src/features/downloads/DownloadsView.tsx` | تحقق سلامة، عدم تكرار صفحة مشتركة، `Retry-After`، `Save-Data` | — | — | — |
+| C03 | بحث قرآني موسّع (مفتاح/نص/سورة/جزء) بفهرس مؤجل وتطبيع للمطابقة فقط | [ ] | `src/services/quranSearchService.ts`, `src/features/search/QuickSearchModal.tsx` | مع/بدون تشكيل، عبارة متكررة، دون اتصال، نطاق محلي صريح | — | — | — |
+| C03 | موصّل التفسير الميسر والسعدي بمصادر موثقة مع علم ميزة وفصل دلالي | [ ] | `src/services/tafsirService.ts`, `src/features/mushaf/*` | التحقق من المصدر والترخيص؛ تعطيل آمن إن غاب مصدر موثق | — | — | التحقق من تراخيص/توفر API |
+| C03 | مولّد بطاقة مشاركة آية PNG محليًا (مع تقسيم الآيات الطويلة مثل 2:282) | [ ] | `src/utils/ayahCardGenerator.ts`, `src/features/mushaf/*` | آية الدين 2:282 كاملة دون إسقاط كلمة، إلغاء مشاركة، بديل تنزيل/نسخ | — | — | — |
+| C04 | التقويم الهجري/الميلادي والمناسبات الموثقة + إحصاءات محلية + وضع السيارة | [ ] | `src/features/calendar/*`, `src/features/stats/*`, `src/features/car-mode/*` | DST/منطقة زمنية، عدم احتساب التوقف/التكرار، أزرار كبيرة بدون GPS | — | — | — |
+
+### المرحلة 4: إصدار 9.0 — طبقة الخدمات الجاهزة للسيرفر
+
+| الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
+|---|---|---|---|---|---|---|---|
+| D01 | عميل API موحد `src/lib/api.ts` + `.env.example` + أعلام ميزات + CSP + توثيق CORS | [ ] | `src/lib/api.ts`, `src/lib/env.ts`, `src/lib/apiSchemas.ts`, `.env.example`, `index.html` | HTTPS only، AbortController، retries/429/cooldown، zero calls when disabled | — | — | — |
+| D02 | عقد OpenAPI 3.1 + `API.md` + `SERVER-HANDOFF.md` + محاكي HTTP محلي معزول خارج `dist` | [ ] | `docs/v9/openapi.yaml`, `docs/v9/API.md`, `docs/v9/SERVER-HANDOFF.md`, `tools/local-api-mock/server.mjs` | اختبارات عقد كاملة + CORS + أخطاء + بطء + JSON تالف | — | — | — |
+| D03 | Web Push واجهة فقط + `push`/`notificationclick` في `src/sw.ts` | [ ] | `src/services/pushService.ts`, `src/sw.ts`, `src/features/settings/SettingsView.tsx` | إذن/رفض/iOS standalone/مفتاح تالف/نقرة/أصل ضار/إخفاء إحداثيات | — | — | يتطلب خادم VAPID لإرسال فعلي |
+| D04 | إحصاءات اختيارية تحترم الخصوصية (`presence`, `install`, `play`) | [ ] | `src/services/telemetryService.ts`, `src/App.tsx` | موافقة صريحة، DNT/GPC، 30s مرئي فقط، StrictMode، sendBeacon/keepalive | — | — | يتطلب خادم استقبال فعلي |
+| D05 | دمج المحطات البعيدة SWR + Dexie atomically + ETag/304 + واجهة حالة | [ ] | `src/services/remoteStationsService.ts`, `src/core/storage/db.ts`, `src/features/radio/RadioView.tsx` | عرض فوري للمحلي، رفض رد تالف/قديم، عدم قطع بث حي | — | — | يتطلب خادم محطات فعلي |
+| D06 | عزل تكامل Telegram + توثيق لوحة الإدارة ونقل الجدولة + نموذج Cloudflare Worker اختياري معطّل | [ ] | `src/services/telegramConnector.ts`, `docs/v9/TELEGRAM-AND-ADMIN.md`, `infra/cloudflare-worker/` | عدم وجود أسرار/FFmpeg/إدارة في `dist` أو واجهة الموقع | — | — | التشغيل الخارجي لاحق |
+| D07 | واجهة `SyncProvider` (local-only افتراضي + تشفير طرفي WebCrypto قياسي + محول تجريبي خارج الإنتاج) + `PlatformAdapter` + دليل Capacitor | [ ] | `src/core/sync/*`, `src/platform/*`, `infra/capacitor/` | جهازين افتراضيين، تعارض، عبث بالتشفير، عزل SW عن WebView | — | — | المزامنة الفعلية/iOS تتطلب خادمًا/macOS |
+
+### المرحلة 5: الجودة والتسليم
+
+| الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
+|---|---|---|---|---|---|---|---|
+| Q01 | إصلاح `typecheck` (`tsc -b`) + تقسيم E2E + Chromium/Firefox/WebKit + Axe + خادم 404 ثابت | [ ] | `package.json`, `playwright.config.ts`, `tests/**` | جميع البوابات خضراء بلا تعطيل أو تجاهل | — | — | — |
+| Q02 | مصفوفة الأحجام 320–1920 + 200% + الشبكات + ترقية V8→V9 + مقارنة الأداء قبل/بعد | [ ] | `docs/v9/TEST-MATRIX.md`, `docs/v9/screenshots/*` | لقطات حقيقية ومقاييس موثّقة | — | — | الأجهزة الفعلية تُوثّق كغير مختبرة |
+| Q03 | الوثائق النهائية + `CHANGELOG.md` + `QA-REPORT-AR.md` + `UPGRADE-ROLLBACK.md` + حزمتا ZIP + `SHA256SUMS` + تحقق فك الضغط وإعادة البناء | [ ] | `releases/*`, `docs/v9/*`, `VERSION`, `package.json`, `package-lock.json` | مطابقة SHA-256، `/` بالـ ZIP، خلو من الأسرار والمحاكي | — | — | عدم الدفع أو النشر |
