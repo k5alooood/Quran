@@ -7,3 +7,9 @@ test-results
 *.local
 .DS_Store
 *.zip
+backups
+debug.log
+releases
+.env
+.env.*
+!.env.example

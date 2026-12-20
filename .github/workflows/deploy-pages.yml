@@ -44,7 +44,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: E2E & Accessibility tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=chromium
       - name: Dependency audit (high/critical gate)
         run: npm audit --audit-level=high
       - name: Upload Pages artifact

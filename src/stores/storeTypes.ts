@@ -9,6 +9,7 @@ import type {
   Madhab,
   Moshaf,
   MushafBookmark,
+  MushafNavigationTarget,
   MushafReadingPosition,
   PlaybackSession,
   Playlist,
@@ -41,10 +42,12 @@ export interface RecitationSlice {
   currentSurahNum: number;
   repeatMode: 'off' | 'one' | 'all';
   savedReciterId: number | null;
+  pendingReciterSlug: string | null;
   savedReciteTime: number;
   offlineDownloads: DownloadRecord[];
   activeOfflineUrl: string | null;
   setSelectedRiwayahId: (id: number | null) => void;
+  setPendingReciterSlug: (slug: string | null) => void;
   selectReciter: (reciter: Reciter) => void;
   clearSelectedReciter: () => void;
   setSelectedMoshaf: (moshaf: Moshaf) => void;
@@ -62,7 +65,10 @@ export interface WorshipSlice {
   azkarDate: string;
   azkarProgress: Record<AzkarPeriod, Record<string, number>>;
   location: LocationData | null;
+  previewLocation: LocationData | null;
   setLocation: (location: LocationData) => void;
+  setPreviewLocation: (location: LocationData | null) => void;
+  commitPreviewLocation: () => void;
   incrementTasbeeh: () => number;
   resetTasbeeh: () => void;
   cycleTasbeehTarget: () => void;
@@ -80,6 +86,7 @@ export interface LibrarySlice {
   queue: PlaylistItem[];
   mushafPosition: MushafReadingPosition;
   mushafBookmarks: MushafBookmark[];
+  pendingMushafTarget: MushafNavigationTarget | null;
   mushafFontSize: number;
   toastMessage: string | null;
   hydrateLibrary: () => void;
@@ -101,6 +108,13 @@ export interface LibrarySlice {
   addToQueueNext: (item: Omit<PlaylistItem, 'id' | 'addedAt'>) => void;
   clearQueue: () => void;
   setMushafPosition: (chapterNumber: number, verseNumber?: number, pageNumber?: number) => void;
+  setPendingMushafTarget: (target: MushafNavigationTarget | null) => void;
+  requestMushafAyahNavigation: (
+    chapterNumber: number,
+    verseNumber: number,
+    source: MushafNavigationTarget['source'],
+  ) => void;
+  replaceMushafBookmarks: (bookmarks: MushafBookmark[]) => void;
   toggleMushafBookmark: (bookmark: Omit<MushafBookmark, 'savedAt'>) => void;
   setMushafFontSize: (size: number) => void;
   showToast: (message: string) => void;
@@ -111,6 +125,7 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   initialized: boolean;
   activeTab: AppTab;
   activeAzkarPeriod: AzkarPeriod;
+  focusTasbih: boolean;
   searchOpen: boolean;
   qiblaOpen: boolean;
   focusMode: boolean;
@@ -118,6 +133,8 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   mainPlayerVisible: boolean;
   theme: ResolvedTheme;
   themeMode: ThemeMode;
+  amoledMode: boolean;
+  dataSaverEnabled: boolean;
   volume: number;
   muted: boolean;
   madhab: Madhab;
@@ -126,8 +143,9 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   playback: PlaybackSession;
 
   initFromStorage: () => void;
-  setActiveTab: (tab: AppTab) => void;
+  setActiveTab: (tab: AppTab, options?: { skipUrl?: boolean; replaceUrl?: boolean }) => void;
   setActiveAzkarPeriod: (period: AzkarPeriod) => void;
+  setFocusTasbih: (focus: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   setQiblaOpen: (open: boolean) => void;
   setFocusMode: (open: boolean) => void;
@@ -135,14 +153,17 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice, Lib
   setMainPlayerVisible: (visible: boolean) => void;
   setTheme: (theme: ResolvedTheme, mode?: ThemeMode) => void;
   setThemeModeSystem: () => void;
+  toggleAmoledMode: () => void;
+  toggleDataSaver: () => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
   setMadhab: (madhab: Madhab) => void;
   togglePrayerBell: () => void;
   togglePlayPause: () => void;
   exportUserBackup: () => ExportedUserBackup;
-  importUserBackup: (backup: ExportedUserBackup, mode: 'merge' | 'replace') => void;
-  resetAllUserData: () => void;
+  importUserBackup: (backup: ExportedUserBackup, mode: 'merge' | 'replace') => boolean;
+  resetPreferencesOnly: () => void;
+  resetAllUserData: () => Promise<void>;
 }
 
 export type AppSliceCreator<T> = StateCreator<AppState, [], [], T>;

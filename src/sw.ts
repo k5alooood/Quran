@@ -64,14 +64,15 @@ registerRoute(
   },
 );
 
-// Quran.com API v4 metadata & Uthmani Mushaf text cache
+// Quran.com API v4: chapters metadata only (verses & timings are strictly validated and owned by Dexie)
 registerRoute(
-  ({ url }) => url.origin === 'https://api.quran.com' && url.pathname.startsWith('/api/v4/'),
+  ({ url }) =>
+    url.origin === 'https://api.quran.com' && url.pathname.startsWith('/api/v4/chapters'),
   new StaleWhileRevalidate({
-    cacheName: 'quran-com-api-v1',
+    cacheName: 'quran-com-meta-v2',
     plugins: [
       new ExpirationPlugin({
-        maxEntries: 150,
+        maxEntries: 10,
         maxAgeSeconds: 60 * 60 * 24 * 30,
       }) as unknown as WorkboxPlugin,
     ],
@@ -124,3 +125,74 @@ registerRoute(
 // App Shell navigation fallback
 const navigationHandler = createHandlerBoundToURL('/index.html');
 registerRoute(new NavigationRoute(navigationHandler));
+
+// Web Push handler (validated bounded plain-text payload, ZERO HTML injection, local icon)
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    (async () => {
+      let raw: unknown = null;
+      try {
+        raw = event.data ? event.data.json() : null;
+      } catch {
+        raw = null;
+      }
+      const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      const title =
+        typeof obj.title === 'string' && obj.title.trim()
+          ? obj.title.trim().slice(0, 80)
+          : 'القرآن الكريم مباشر';
+      const body =
+        typeof obj.body === 'string' && obj.body.trim()
+          ? obj.body.trim().slice(0, 220)
+          : 'حان الآن وقت الصلاة';
+      const eventId =
+        typeof obj.eventId === 'string' && obj.eventId.trim()
+          ? obj.eventId.trim().slice(0, 80)
+          : `adhan-${Date.now()}`;
+      const rawUrl = typeof obj.url === 'string' ? obj.url.trim() : '/prayer-times/';
+      const safePath =
+        rawUrl.startsWith('/') && !rawUrl.startsWith('//') ? rawUrl : '/prayer-times/';
+
+      await self.registration.showNotification(title, {
+        body,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        tag: eventId,
+        dir: 'rtl',
+        lang: 'ar',
+        data: { url: safePath, eventId },
+      });
+    })(),
+  );
+});
+
+// Notification click handler: same-origin allowed app URL only
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const rawUrl =
+        typeof event.notification.data?.url === 'string'
+          ? event.notification.data.url
+          : '/prayer-times/';
+      const targetUrl = new URL(
+        rawUrl.startsWith('/') && !rawUrl.startsWith('//') ? rawUrl : '/prayer-times/',
+        self.location.origin,
+      );
+      if (targetUrl.origin !== self.location.origin) return;
+
+      const windowClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+      for (const client of windowClients) {
+        if ('focus' in client) {
+          client.postMessage({ type: 'NAVIGATE', url: targetUrl.pathname + targetUrl.search });
+          await client.focus();
+          return;
+        }
+      }
+      await self.clients.openWindow(targetUrl.pathname + targetUrl.search);
+    })(),
+  );
+});

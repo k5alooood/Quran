@@ -2,7 +2,55 @@ import { parseLocationData } from '@/core/validation/localParsers';
 import type { LocationData } from '@/types/domain';
 
 const CACHE_KEY = 'qr_location_v3';
+const CONSENT_KEY = 'qr_location_consent_v1';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+export interface LocationPrivacyConsent {
+  readonly allowIpLookup: boolean;
+  readonly allowReverseGeocode: boolean;
+}
+
+const DEFAULT_CONSENT: LocationPrivacyConsent = {
+  allowIpLookup: false,
+  allowReverseGeocode: false,
+};
+
+export function getLocationConsent(): LocationPrivacyConsent {
+  try {
+    const raw = localStorage.getItem(CONSENT_KEY);
+    if (!raw) return DEFAULT_CONSENT;
+    const obj = JSON.parse(raw) as Partial<LocationPrivacyConsent>;
+    return {
+      allowIpLookup: obj.allowIpLookup === true,
+      allowReverseGeocode: obj.allowReverseGeocode === true,
+    };
+  } catch {
+    return DEFAULT_CONSENT;
+  }
+}
+
+export function setLocationConsent(patch: Partial<LocationPrivacyConsent>): LocationPrivacyConsent {
+  const next: LocationPrivacyConsent = {
+    ...getLocationConsent(),
+    ...patch,
+  };
+  try {
+    localStorage.setItem(CONSENT_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return next;
+}
+
+export function clearLocationDataAndConsent(): void {
+  bumpLocationEpoch();
+  try {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(CONSENT_KEY);
+  } catch {
+    // Ignore
+  }
+}
 
 export const PRESET_CITIES: readonly LocationData[] = [
   {
@@ -63,6 +111,15 @@ export const PRESET_CITIES: readonly LocationData[] = [
     lat: 24.4539,
     lon: 54.3773,
     city: 'أبوظبي',
+    country: 'الإمارات العربية المتحدة',
+    countryCode: 'AE',
+    timezone: 'Asia/Dubai',
+    src: 'manual',
+  },
+  {
+    lat: 25.3463,
+    lon: 55.4209,
+    city: 'الشارقة',
     country: 'الإمارات العربية المتحدة',
     countryCode: 'AE',
     timezone: 'Asia/Dubai',
@@ -233,8 +290,7 @@ export function getCachedLocation(): LocationData | null {
     if (!obj || typeof obj.ts !== 'number') return null;
     const parsed = parseLocationData(obj.data);
     if (!parsed) return null;
-    // Manual and GPS selections stay valid across restarts without IP overwriting
-    if (parsed.src === 'manual') return parsed;
+    if (parsed.src === 'manual' || parsed.src === 'gps') return parsed;
     if (Date.now() - obj.ts > CACHE_TTL_MS) return null;
     return parsed;
   } catch {
@@ -251,6 +307,11 @@ export function saveCachedLocation(data: LocationData): void {
   } catch {
     // Ignore storage errors
   }
+}
+
+export function roundCoordinateForPrivacy(val: number, decimals = 2): number {
+  const factor = 10 ** decimals;
+  return Math.round(val * factor) / factor;
 }
 
 async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
@@ -272,7 +333,10 @@ async function reverseGeocodeArabic(
   countryCode: string;
 } | null> {
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ar,en`;
+    // Data minimization: round coordinates (~1.1km) before sending to Nominatim
+    const rLat = roundCoordinateForPrivacy(lat, 2);
+    const rLon = roundCoordinateForPrivacy(lon, 2);
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${rLat}&lon=${rLon}&format=json&accept-language=ar,en&zoom=10`;
     const res = await fetchWithTimeout(url, 5000);
     if (!res.ok) return null;
     const d = (await res.json()) as {
@@ -334,7 +398,7 @@ function localizeCityName(city: string): string {
   return CITY_AR_MAP[trimmed.toLowerCase()] ?? trimmed;
 }
 
-async function detectFromIp(): Promise<LocationData | null> {
+async function detectFromIp(allowReverseGeocode: boolean): Promise<LocationData | null> {
   const endpoints = [
     {
       url: 'https://ipwho.is/',
@@ -385,15 +449,15 @@ async function detectFromIp(): Promise<LocationData | null> {
 
       let city = localizeCityName(mapped.city.slice(0, 80));
       let country = mapped.country.slice(0, 80);
-      if (!containsArabic(city)) {
+      if (allowReverseGeocode && !containsArabic(city)) {
         const ar = await reverseGeocodeArabic(mapped.lat, mapped.lon);
         if (ar?.city && containsArabic(ar.city)) city = ar.city;
         if (ar?.country && containsArabic(ar.country)) country = ar.country;
       }
 
       const loc: LocationData = {
-        lat: mapped.lat,
-        lon: mapped.lon,
+        lat: roundCoordinateForPrivacy(mapped.lat, 2),
+        lon: roundCoordinateForPrivacy(mapped.lon, 2),
         city,
         country,
         countryCode: /^[A-Za-z]{2}$/.test(mapped.cc) ? mapped.cc.toUpperCase() : '',
@@ -408,14 +472,29 @@ async function detectFromIp(): Promise<LocationData | null> {
   return null;
 }
 
-export async function detectLocation(forceRefresh = false): Promise<LocationData> {
+/**
+ * Privacy-first location detection:
+ * NEVER calls external IP geolocation unless the user explicitly opted in via allowIpLookup.
+ */
+export async function detectLocation(
+  forceRefresh = false,
+  options?: { allowIpLookup?: boolean; allowReverseGeocode?: boolean },
+): Promise<LocationData> {
   const startEpoch = locationEpoch;
   if (!forceRefresh) {
     const cached = getCachedLocation();
     if (cached) return cached;
   }
 
-  const ipLoc = await detectFromIp();
+  const consent = getLocationConsent();
+  const canUseIp = options?.allowIpLookup ?? consent.allowIpLookup;
+  const canReverseGeocode = options?.allowReverseGeocode ?? consent.allowReverseGeocode;
+
+  if (!canUseIp) {
+    return MAKKAH_FALLBACK;
+  }
+
+  const ipLoc = await detectFromIp(canReverseGeocode);
   // Never overwrite a newer manual or GPS selection made while IP detection was in flight
   if (locationEpoch !== startEpoch) {
     const latest = getCachedLocation();
@@ -429,11 +508,18 @@ export async function detectLocation(forceRefresh = false): Promise<LocationData
   return MAKKAH_FALLBACK;
 }
 
-export async function detectGpsLocation(): Promise<LocationData> {
+/**
+ * Separates GPS permission from external Nominatim reverse geocoding consent.
+ * Coordinates are only sent to Nominatim if allowReverseGeocode is explicitly true.
+ */
+export async function detectGpsLocation(options?: {
+  allowReverseGeocode?: boolean;
+}): Promise<LocationData> {
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     throw new Error('geolocation_unsupported');
   }
 
+  const startEpoch = locationEpoch;
   const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(resolve, reject, {
       timeout: 10000,
@@ -443,19 +529,24 @@ export async function detectGpsLocation(): Promise<LocationData> {
 
   const lat = pos.coords.latitude;
   const lon = pos.coords.longitude;
-  const ar = await reverseGeocodeArabic(lat, lon);
+  const consent = getLocationConsent();
+  const shouldReverse = options?.allowReverseGeocode ?? consent.allowReverseGeocode;
+  const ar = shouldReverse ? await reverseGeocodeArabic(lat, lon) : null;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
   const loc: LocationData = {
     lat,
     lon,
-    city: ar?.city || 'موقعي الحالي',
+    city: ar?.city || 'موقعي الحالي (GPS)',
     country: ar?.country || '',
     countryCode: ar?.countryCode || '',
     timezone: tz,
     src: 'gps',
     accuracy: pos.coords.accuracy,
   };
-  saveCachedLocation(loc);
+
+  if (locationEpoch === startEpoch) {
+    saveCachedLocation(loc);
+  }
   return loc;
 }

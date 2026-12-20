@@ -21,6 +21,7 @@ import {
   reconcileOfflineDownloads,
   removeSurahOffline,
 } from '@/services/recitationService';
+import { findReciterBySlugOrId, getReciterSlugMapping } from '@/utils/reciterSlugs';
 import { getSurahName } from '@/data/surahs';
 import { useAppStore } from '@/stores/useAppStore';
 import type { DownloadRecord } from '@/types/domain';
@@ -53,6 +54,8 @@ function RecitationsViewContent() {
   const setSelectedMoshaf = useAppStore((s) => s.setSelectedMoshaf);
   const currentSurahNum = useAppStore((s) => s.currentSurahNum);
   const savedReciterId = useAppStore((s) => s.savedReciterId);
+  const pendingReciterSlug = useAppStore((s) => s.pendingReciterSlug);
+  const setPendingReciterSlug = useAppStore((s) => s.setPendingReciterSlug);
   const savedReciteTime = useAppStore((s) => s.savedReciteTime);
   const setOfflineDownloads = useAppStore((s) => s.setOfflineDownloads);
   const playSurah = useAppStore((s) => s.playSurah);
@@ -68,6 +71,7 @@ function RecitationsViewContent() {
   const [downloads, setDownloads] = useState<DownloadRecord[]>([]);
   const [downloadingSurah, setDownloadingSurah] = useState<number | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [reciterLookupNotice, setReciterLookupNotice] = useState<string | null>(null);
 
   const riwayatQuery = useQuery({
     queryKey: ['riwayat'],
@@ -93,6 +97,23 @@ function RecitationsViewContent() {
   useEffect(() => {
     void refreshDownloads();
   }, [refreshDownloads]);
+
+  // Resolve /reciters/<slug>/ across the FULL reciters list (never truncated to first 60)
+  useEffect(() => {
+    if (!pendingReciterSlug || !recitersQuery.data) return;
+    const found = findReciterBySlugOrId(recitersQuery.data, { slug: pendingReciterSlug });
+    if (found) {
+      selectReciter(found);
+      setReciterLookupNotice(null);
+      setPendingReciterSlug(null);
+    } else {
+      const mapping = getReciterSlugMapping(pendingReciterSlug);
+      setReciterLookupNotice(
+        `لم يُعثر على القارئ «${mapping?.nameAr ?? pendingReciterSlug}» في الرواية الحالية. يمكنك اختيار رواية أخرى أو البحث أدناه.`,
+      );
+      setPendingReciterSlug(null);
+    }
+  }, [pendingReciterSlug, recitersQuery.data, selectReciter, setPendingReciterSlug]);
 
   const offlineUrls = useMemo(() => new Set(downloads.map((d) => d.url)), [downloads]);
 
@@ -219,6 +240,15 @@ function RecitationsViewContent() {
           </button>
         </div>
       </div>
+
+      {reciterLookupNotice && (
+        <div
+          role="status"
+          className="p-3 rounded-xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-primary)]"
+        >
+          {reciterLookupNotice}
+        </div>
+      )}
 
       {downloadError && (
         <div

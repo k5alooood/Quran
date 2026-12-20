@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   BookText,
+  Calendar,
+  Car,
   ChevronLeft,
   Compass,
   Download,
@@ -22,7 +25,7 @@ import {
 } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
-  getLocalDateKey,
+  formatCityDates,
   getNextPrayer,
   getPrayerDisplayName,
   getSunriseInfo,
@@ -149,62 +152,46 @@ export function HomeView() {
   const worldwideStations = useAppStore((s) => s.worldwideStations);
   const favorites = useAppStore((s) => s.favorites);
   const history = useAppStore((s) => s.history);
+  const mushafPosition = useAppStore((s) => s.mushafPosition);
+  const requestMushafAyahNavigation = useAppStore((s) => s.requestMushafAyahNavigation);
   const playStation = useAppStore((s) => s.playStation);
   const location = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
   const madhab = useAppStore((s) => s.madhab);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [dateKey, setDateKey] = useState(() => getLocalDateKey());
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     if (!location) {
+      // Only checks local cache unless user explicitly opted into IP estimation
       void detectLocation().then(setLocation);
     }
   }, [location, setLocation]);
 
   useEffect(() => {
-    const syncDate = () => {
-      const nextKey = getLocalDateKey();
-      setDateKey((prev) => (prev === nextKey ? prev : nextKey));
-    };
-    const id = window.setInterval(syncDate, 60_000);
-    document.addEventListener('visibilitychange', syncDate);
+    const syncNow = () => setNowMs(Date.now());
+    const id = window.setInterval(syncNow, 30_000);
+    document.addEventListener('visibilitychange', syncNow);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', syncDate);
+      document.removeEventListener('visibilitychange', syncNow);
     };
   }, []);
 
-  const { hijriStr, gregStr, dayStr } = useMemo(() => {
-    const d = new Date(`${dateKey}T12:00:00`);
-    let hijri = '';
-    try {
-      hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(d);
-    } catch {
-      hijri = '';
-    }
-    const greg = new Intl.DateTimeFormat('ar-EG', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(d);
-    const day = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(d);
-    return {
-      hijriStr: toArabicDigits(hijri),
-      gregStr: toArabicDigits(greg),
-      dayStr: day,
-    };
-  }, [dateKey]);
+  const displayTimezone = location?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const currentMoment = useMemo(() => new Date(nowMs), [nowMs]);
+
+  const { hijriStr, gregStr, dayStr } = useMemo(
+    () => formatCityDates(currentMoment, displayTimezone),
+    [currentMoment, displayTimezone],
+  );
 
   const schedule = useMemo(() => {
     if (!location) return null;
-    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
-  }, [location, madhab, dateKey]);
+    // Derive prayer schedule directly from the current instant in the city's IANA timezone
+    return calculatePrayerSchedule(location, madhab, currentMoment);
+  }, [location, madhab, currentMoment]);
 
   const favoriteStations = useMemo(() => {
     if (favorites.length === 0) return [];
@@ -230,21 +217,103 @@ export function HomeView() {
 
   return (
     <div className="space-y-4">
-      {/* 1. Compact Header Banner (reduced height, zero duplicate play CTA) */}
+      {/* 1. Compact Header Banner (no 360px clipping, direct Mushaf & Qibla shortcuts) */}
       <section className="surface-card px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 flex-wrap">
-        <div className="space-y-0.5 min-w-0">
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--color-text-primary)] leading-snug">
+        <div className="space-y-1 min-w-0">
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--color-text-primary)] leading-relaxed">
             القرآن الكريم مباشر
           </h1>
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
             {dayStr} — {hijriStr ? `${hijriStr} · ${gregStr}` : gregStr}
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] shrink-0">
-          <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
-          <span>بث مباشر</span>
-        </span>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveTab('mushaf')}
+            className="touch-target px-3 py-1.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5"
+          >
+            <BookText className="w-3.5 h-3.5" />
+            <span>المصحف</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setQiblaOpen(true)}
+            className="touch-target px-3 py-1.5 rounded-full border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] inline-flex items-center gap-1.5"
+          >
+            <Compass className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+            <span>القبلة</span>
+          </button>
+        </div>
       </section>
+
+      {/* Continue Reading / Listening smart prompt (only when user has real progress) */}
+      {((mushafPosition.pageNumber && mushafPosition.pageNumber > 1) || recentItems[0]) && (
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" aria-label="متابعة التقدم">
+          {recentItems[0] && (
+            <button
+              type="button"
+              onClick={() => {
+                const item = recentItems[0]!;
+                if (item.type === 'radio' && item.stationId) {
+                  const st =
+                    stations.find((x) => x.id === item.stationId) ??
+                    worldwideStations.find((x) => x.id === item.stationId);
+                  if (st) playStation(st);
+                } else if (item.type === 'recitation' && item.audioUrl && item.surahNumber) {
+                  void audioEngine.playRecitation(
+                    {
+                      reciterId: item.reciterId ?? 0,
+                      reciterName: item.reciterName ?? item.subtitle,
+                      riwayahId: item.riwayahId ?? 1,
+                      moshafId: item.moshafId ?? 0,
+                      surahNumber: item.surahNumber,
+                      surahName: item.title.replace(/^سورة\s+/, ''),
+                      audioUrl: item.audioUrl,
+                    },
+                    item.positionSec ?? 0,
+                  );
+                }
+              }}
+              className="surface-card px-4 py-3 flex items-center justify-between gap-2 text-start hover:border-[var(--color-primary)] transition-colors"
+            >
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold text-[var(--color-primary)]">
+                  متابعة الاستماع
+                </span>
+                <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                  {recentItems[0].title}
+                </span>
+              </span>
+              <Radio className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+            </button>
+          )}
+          {mushafPosition.pageNumber && mushafPosition.pageNumber > 1 && (
+            <button
+              type="button"
+              onClick={() =>
+                requestMushafAyahNavigation(
+                  mushafPosition.chapterNumber,
+                  mushafPosition.verseNumber,
+                  'history',
+                )
+              }
+              className="surface-card px-4 py-3 flex items-center justify-between gap-2 text-start hover:border-[var(--color-primary)] transition-colors"
+            >
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold text-[var(--color-primary)]">
+                  متابعة القراءة
+                </span>
+                <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                  صفحة {toArabicDigits(mushafPosition.pageNumber)} · آية{' '}
+                  {toArabicDigits(mushafPosition.verseNumber)}
+                </span>
+              </span>
+              <BookText className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+            </button>
+          )}
+        </section>
+      )}
 
       {/* 2. Main Audio Player */}
       <NowPlayingCard />
@@ -442,6 +511,34 @@ export function HomeView() {
             <span className="text-xs font-bold text-[var(--color-text-primary)]">
               قوائم التشغيل
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('khatma')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <BookMarked className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">
+              الختمة اليومية
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('calendar')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <Calendar className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">
+              التقويم الهجري
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('car')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <Car className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">وضع السيارة</span>
           </button>
           <button
             type="button"

@@ -1,3 +1,4 @@
+import { saveCachedLocation } from '@/services/locationService';
 import { TASBEEH_TARGETS } from '@/data/constants';
 import { safeSetItem } from '@/stores/storeHelpers';
 import type { AppSliceCreator, WorshipSlice } from '@/stores/storeTypes';
@@ -21,8 +22,19 @@ export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
   azkarDate: '',
   azkarProgress: emptyAzkarProgress(),
   location: null,
+  previewLocation: null,
 
   setLocation: (location) => set({ location }),
+
+  setPreviewLocation: (previewLocation) => set({ previewLocation }),
+
+  commitPreviewLocation: () =>
+    set((s) => {
+      if (!s.previewLocation) return s;
+      const persisted = { ...s.previewLocation, src: 'manual' as const };
+      saveCachedLocation(persisted);
+      return { location: persisted, previewLocation: null };
+    }),
 
   incrementTasbeeh: () => {
     let nextCount = 0;

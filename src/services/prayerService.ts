@@ -155,10 +155,7 @@ function getCalculationParams(methodKey: string, madhab: Madhab) {
   return params;
 }
 
-function resolveCalendarDateForTimezone(
-  date: Date,
-  timezone: string,
-): { calcDate: Date; dateKey: string } {
+export function getDateKeyInTimezone(date: Date, timezone?: string): string {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
       year: 'numeric',
@@ -170,15 +167,56 @@ function resolveCalendarDateForTimezone(
     const m = Number(parts.find((p) => p.type === 'month')?.value);
     const d = Number(parts.find((p) => p.type === 'day')?.value);
     if (Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d)) {
-      return {
-        calcDate: new Date(y, m - 1, d, 12, 0, 0),
-        dateKey: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-      };
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
   } catch {
-    // Fallback to local Date
+    // Fallback below
   }
-  return { calcDate: date, dateKey: getLocalDateKey(date) };
+  return getLocalDateKey(date);
+}
+
+export function getTimezoneOffsetLabel(date: Date, timezone: string): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      timeZoneName: 'shortOffset',
+    }).formatToParts(date);
+    return parts.find((p) => p.type === 'timeZoneName')?.value ?? timezone;
+  } catch {
+    return timezone;
+  }
+}
+
+export function buildPrayerEventKey(
+  dateKey: string,
+  prayerKey: PrayerKey,
+  location: Pick<LocationData, 'city' | 'lat' | 'lon'>,
+): string {
+  const citySlug = `${location.lat.toFixed(2)},${location.lon.toFixed(2)}`;
+  return `prayer:${dateKey}:${prayerKey}:${citySlug}`;
+}
+
+export function getMadhabLabelAr(madhab: Madhab): string {
+  return madhab === 'hanafi' ? 'الحنفي' : 'الجمهور (الشافعي)';
+}
+
+function resolveCalendarDateForTimezone(
+  date: Date,
+  timezone: string,
+): { calcDate: Date; dateKey: string } {
+  const dateKey = getDateKeyInTimezone(date, timezone);
+  const [yStr, mStr, dStr] = dateKey.split('-');
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  if (Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d)) {
+    return {
+      // adhan-js reads local Y/M/D getters from the passed Date object
+      calcDate: new Date(y, m - 1, d, 12, 0, 0),
+      dateKey,
+    };
+  }
+  return { calcDate: date, dateKey };
 }
 
 function formatPrayerTime(date: Date, timezone: string): { timeStr: string; timeRaw: string } {
@@ -256,26 +294,70 @@ export function calculatePrayerSchedule(
   location: LocationData,
   madhab: Madhab = 'shafi',
   date = new Date(),
+  options?: { persistCache?: boolean },
 ): PrayerSchedule {
   const schedule = calculatePrayerScheduleInternal(location, madhab, date);
   const prayers = schedule.prayers;
 
-  try {
-    localStorage.setItem(
-      CACHE_KEY,
-      JSON.stringify({
-        date: schedule.dateKey,
-        lat: location.lat,
-        lon: location.lon,
-        madhab,
-        prayers,
-      }),
-    );
-  } catch {
-    // Ignore storage errors
+  if (options?.persistCache !== false && location.src !== 'fallback') {
+    try {
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({
+          date: schedule.dateKey,
+          lat: location.lat,
+          lon: location.lon,
+          timezone: location.timezone,
+          madhab,
+          prayers,
+        }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   return schedule;
+}
+
+export function formatCityDates(
+  date: Date,
+  timezone: string,
+): { hijriStr: string; gregStr: string; dayStr: string; dateKey: string } {
+  const dateKey = getDateKeyInTimezone(date, timezone);
+  let hijri = '';
+  try {
+    hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: timezone || undefined,
+    }).format(date);
+  } catch {
+    hijri = '';
+  }
+  let greg = '';
+  let day = '';
+  try {
+    greg = new Intl.DateTimeFormat('ar-EG', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: timezone || undefined,
+    }).format(date);
+    day = new Intl.DateTimeFormat('ar-EG', {
+      weekday: 'long',
+      timeZone: timezone || undefined,
+    }).format(date);
+  } catch {
+    greg = dateKey;
+  }
+  return {
+    hijriStr: toArabicDigits(hijri),
+    gregStr: toArabicDigits(greg),
+    dayStr: day,
+    dateKey,
+  };
 }
 
 export function isFridayInTimezone(timezone: string, date = new Date()): boolean {

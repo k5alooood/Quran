@@ -405,6 +405,7 @@ export class AudioEngine {
     this.clearTimers();
 
     if (typeof navigator !== 'undefined' && !navigator.onLine && this.session.mode === 'radio') {
+      this.destroyHls();
       this.emit({ state: 'offline', errorMessage: 'لا يوجد اتصال بالإنترنت' });
       return;
     }
@@ -430,6 +431,7 @@ export class AudioEngine {
 
       const nextRetry = this.session.retryAttempt + 1;
       if (nextRetry <= MAX_RETRY_ATTEMPTS) {
+        this.destroyHls();
         const delay = failoverEngine.getRetryDelay(nextRetry);
         this.emit({
           state: 'reconnecting',
@@ -450,6 +452,7 @@ export class AudioEngine {
       }
     }
 
+    this.destroyHls();
     this.wantPlaying = false;
     this.emit({
       state: 'error',

@@ -1,8 +1,13 @@
 import { create } from 'zustand';
 import { audioEngine } from '@/core/audio/audioEngine';
+import { db } from '@/core/storage/db';
 import { V7_PREFS_KEY, migrateLegacyV6Storage, type MigratedState } from '@/core/storage/migration';
 import { PRIMARY_STATIONS } from '@/data/stations';
-import { PRESET_CITIES, saveCachedLocation } from '@/services/locationService';
+import { PRESET_CITIES, clearLocationDataAndConsent } from '@/services/locationService';
+import { prayerAlertCoordinator } from '@/services/prayerAlertService';
+import { buildUrl, navigateToUrl, parseRoute } from '@/routing/routeRegistry';
+import { buildTabHref } from '@/utils/reciterSlugs';
+import { writeLocalStorageTransaction } from '@/utils/userDataBackup';
 import {
   HISTORY_KEY,
   INITIAL_SLEEP_TIMER,
@@ -18,7 +23,6 @@ import { createWorshipSlice, emptyAzkarProgress } from '@/stores/slices/worshipS
 import { applyDomTheme, getSystemTheme, persistPrefs, safeSetItem } from '@/stores/storeHelpers';
 import type { AppState } from '@/stores/storeTypes';
 import type { AppTab, AzkarPeriod, ResolvedTheme } from '@/types/domain';
-import { parseDeepLink } from '@/utils/deepLink';
 
 export type { AppState } from '@/stores/storeTypes';
 
@@ -33,6 +37,7 @@ export const useAppStore = create<AppState>()((...a) => {
     initialized: false,
     activeTab: 'home',
     activeAzkarPeriod: 'morning',
+    focusTasbih: false,
     searchOpen: false,
     qiblaOpen: false,
     focusMode: false,
@@ -41,6 +46,8 @@ export const useAppStore = create<AppState>()((...a) => {
 
     theme: 'dark',
     themeMode: 'system',
+    amoledMode: false,
+    dataSaverEnabled: false,
     volume: 25,
     muted: false,
     madhab: 'shafi',
@@ -52,7 +59,23 @@ export const useAppStore = create<AppState>()((...a) => {
       if (get().initialized) return;
       const migrated: MigratedState = migrateLegacyV6Storage();
       const resolvedTheme = migrated.themeMode === 'system' ? getSystemTheme() : migrated.theme;
-      applyDomTheme(resolvedTheme);
+      let storedAmoled = false;
+      let storedDataSaver = false;
+      try {
+        storedAmoled = localStorage.getItem('qr_amoled') === '1';
+        const rawSaver = localStorage.getItem('qr_data_saver');
+        if (rawSaver !== null) {
+          storedDataSaver = rawSaver === '1';
+        } else {
+          // Respect browser Save-Data hint on first run
+          const conn = (navigator as Navigator & { connection?: { saveData?: boolean } })
+            .connection;
+          storedDataSaver = conn?.saveData === true;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      applyDomTheme(resolvedTheme, storedAmoled);
       audioEngine.setVolume(migrated.volume, migrated.muted);
 
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -60,7 +83,7 @@ export const useAppStore = create<AppState>()((...a) => {
         media.addEventListener('change', (e) => {
           if (get().themeMode === 'system') {
             const nextTheme: ResolvedTheme = e.matches ? 'light' : 'dark';
-            applyDomTheme(nextTheme);
+            applyDomTheme(nextTheme, get().amoledMode);
             set({ theme: nextTheme });
           }
         });
@@ -191,18 +214,23 @@ export const useAppStore = create<AppState>()((...a) => {
       let pendingDeepLinkStationId: string | null = null;
       let initialAzkarPeriod: AzkarPeriod = 'morning';
       let initialOpenQibla = false;
-      let initialLocation = migrated.location;
+      let initialFocusTasbih = false;
+      let initialPendingReciterSlug: string | null = null;
+      const initialLocation = migrated.location;
+      let initialPreviewLocation = null;
       let initialSurahNum = migrated.reciteState.surahNum;
       let initialReciterId = migrated.reciteState.reciterId;
       let initialReciteTime = migrated.reciteState.time;
 
       if (typeof window !== 'undefined') {
-        const parsedLink = parseDeepLink(
+        const parsedLink = parseRoute(
+          window.location.pathname,
           window.location.search,
           window.location.hash,
-          window.location.pathname,
         );
-        if (parsedLink.tab) {
+        if (parsedLink.unknownPath) {
+          initialTab = 'not-found';
+        } else if (parsedLink.tab) {
           initialTab = parsedLink.tab;
         }
         if (parsedLink.azkarPeriod) {
@@ -211,11 +239,17 @@ export const useAppStore = create<AppState>()((...a) => {
         if (parsedLink.openQibla) {
           initialOpenQibla = true;
         }
+        if (parsedLink.focusTasbih) {
+          initialFocusTasbih = true;
+        }
+        if (parsedLink.reciterSlug) {
+          initialPendingReciterSlug = parsedLink.reciterSlug;
+        }
         if (parsedLink.cityName) {
           const matchedCity = PRESET_CITIES.find((c) => c.city === parsedLink.cityName);
           if (matchedCity) {
-            saveCachedLocation(matchedCity);
-            initialLocation = matchedCity;
+            // /prayer-times/<city>/ opens PREVIEW ONLY; user must click «اعتماد مدينتي» to persist
+            initialPreviewLocation = matchedCity;
           }
         }
         if (parsedLink.surahNumber) {
@@ -248,11 +282,15 @@ export const useAppStore = create<AppState>()((...a) => {
         initialized: true,
         activeTab: initialTab,
         activeAzkarPeriod: initialAzkarPeriod,
+        focusTasbih: initialFocusTasbih,
         qiblaOpen: initialOpenQibla,
         activeStationId: initialActiveStationId,
         pendingDeepLinkStationId,
+        pendingReciterSlug: initialPendingReciterSlug,
         theme: resolvedTheme,
         themeMode: migrated.themeMode,
+        amoledMode: storedAmoled,
+        dataSaverEnabled: storedDataSaver,
         volume: migrated.volume,
         muted: migrated.muted,
         madhab: migrated.madhab,
@@ -269,23 +307,39 @@ export const useAppStore = create<AppState>()((...a) => {
         savedReciterId: initialReciterId,
         savedReciteTime: initialReciteTime,
         location: initialLocation,
+        previewLocation: initialPreviewLocation,
       });
 
       get().hydrateLibrary();
       if (initialTab === 'mushaf' && typeof window !== 'undefined') {
-        const parsedLink = parseDeepLink(
+        const parsedLink = parseRoute(
+          window.location.pathname,
           window.location.search,
           window.location.hash,
-          window.location.pathname,
         );
-        if (parsedLink.surahNumber) {
-          get().setMushafPosition(parsedLink.surahNumber, parsedLink.verseNumber ?? 1);
+        if (parsedLink.surahNumber || parsedLink.verseNumber) {
+          // Do NOT overwrite mushafPosition until MushafView verifies verseKey against the local index & page
+          get().requestMushafAyahNavigation(
+            parsedLink.surahNumber ?? 1,
+            parsedLink.verseNumber ?? 1,
+            'url',
+          );
         }
+      }
+      // Normalize legacy /recitations/ URL cleanly without pushing extra history entry
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/recitations')) {
+        navigateToUrl(buildUrl({ tab: 'recitations' }), { replace: true });
       }
     },
 
-    setActiveTab: (tab) => set({ activeTab: tab }),
+    setActiveTab: (tab, options) => {
+      set({ activeTab: tab });
+      if (!options?.skipUrl && tab !== 'not-found') {
+        navigateToUrl(buildTabHref(tab), { replace: options?.replaceUrl === true });
+      }
+    },
     setActiveAzkarPeriod: (period) => set({ activeAzkarPeriod: period }),
+    setFocusTasbih: (focus) => set({ focusTasbih: focus }),
     setSearchOpen: (open) => set({ searchOpen: open }),
     setQiblaOpen: (open) => set({ qiblaOpen: open }),
     setFocusMode: (open) => set({ focusMode: open }),
@@ -293,7 +347,7 @@ export const useAppStore = create<AppState>()((...a) => {
     setMainPlayerVisible: (visible) => set({ mainPlayerVisible: visible }),
 
     setTheme: (theme, mode = 'manual') => {
-      applyDomTheme(theme);
+      applyDomTheme(theme, get().amoledMode);
       set((s) => {
         const next = { ...s, theme, themeMode: mode };
         persistPrefs(next);
@@ -303,11 +357,28 @@ export const useAppStore = create<AppState>()((...a) => {
 
     setThemeModeSystem: () => {
       const resolved = getSystemTheme();
-      applyDomTheme(resolved);
+      applyDomTheme(resolved, get().amoledMode);
       set((s) => {
         const next = { ...s, theme: resolved, themeMode: 'system' as const };
         persistPrefs(next);
         return { theme: resolved, themeMode: 'system' };
+      });
+    },
+
+    toggleAmoledMode: () => {
+      set((s) => {
+        const nextAmoled = !s.amoledMode;
+        safeSetItem('qr_amoled', nextAmoled ? '1' : '0');
+        applyDomTheme(s.theme, nextAmoled);
+        return { amoledMode: nextAmoled };
+      });
+    },
+
+    toggleDataSaver: () => {
+      set((s) => {
+        const nextSaver = !s.dataSaverEnabled;
+        safeSetItem('qr_data_saver', nextSaver ? '1' : '0');
+        return { dataSaverEnabled: nextSaver };
       });
     },
 
@@ -375,8 +446,9 @@ export const useAppStore = create<AppState>()((...a) => {
 
     exportUserBackup: () => {
       const s = get();
+      // Never export secrets, push subscriptions, telemetry IDs, or exact GPS coordinates
       return {
-        schemaVersion: 8,
+        schemaVersion: 9,
         exportedAt: new Date().toISOString(),
         app: 'qurankareem.live',
         preferences: {
@@ -388,6 +460,8 @@ export const useAppStore = create<AppState>()((...a) => {
           prayerBellEnabled: s.prayerBellEnabled,
           lastStationId: s.lastStationId,
           repeatMode: s.repeatMode,
+          amoledMode: s.amoledMode,
+          dataSaverEnabled: s.dataSaverEnabled,
         },
         favorites: [...s.favorites],
         tasbeehCount: s.tasbeehCount,
@@ -433,18 +507,29 @@ export const useAppStore = create<AppState>()((...a) => {
                 (b) => !backup.mushafBookmarks.some((bb) => bb.verseKey === b.verseKey),
               ),
             ];
+      const nextTasbeeh =
+        mode === 'replace' ? backup.tasbeehCount : Math.max(s.tasbeehCount, backup.tasbeehCount);
+
+      const tx = writeLocalStorageTransaction({
+        qr_favs: JSON.stringify(mergedFavorites),
+        [HISTORY_KEY]: JSON.stringify(mergedHistory),
+        [PLAYLISTS_KEY]: JSON.stringify(mergedPlaylists),
+        [MUSHAF_BOOKMARKS_KEY]: JSON.stringify(mergedBookmarks),
+        [MUSHAF_POS_KEY]: JSON.stringify(backup.mushafPosition),
+        qr_tb: String(nextTasbeeh),
+        qr_tgt: String(backup.tasbeehTarget),
+        qr_azprog: JSON.stringify(backup.azkarProgress),
+      });
+
+      if (!tx.ok) {
+        get().showToast(tx.error);
+        return false;
+      }
+
       const nextTheme =
         backup.preferences.themeMode === 'system' ? getSystemTheme() : backup.preferences.theme;
       applyDomTheme(nextTheme);
       audioEngine.setVolume(backup.preferences.volume, backup.preferences.muted);
-
-      safeSetItem('qr_favs', JSON.stringify(mergedFavorites));
-      safeSetItem(HISTORY_KEY, JSON.stringify(mergedHistory));
-      safeSetItem(PLAYLISTS_KEY, JSON.stringify(mergedPlaylists));
-      safeSetItem(MUSHAF_BOOKMARKS_KEY, JSON.stringify(mergedBookmarks));
-      safeSetItem(MUSHAF_POS_KEY, JSON.stringify(backup.mushafPosition));
-      safeSetItem('qr_tb', String(backup.tasbeehCount));
-      safeSetItem('qr_tgt', String(backup.tasbeehTarget));
 
       set({
         favorites: mergedFavorites,
@@ -452,8 +537,8 @@ export const useAppStore = create<AppState>()((...a) => {
         playlists: mergedPlaylists,
         mushafBookmarks: mergedBookmarks,
         mushafPosition: backup.mushafPosition,
-        tasbeehCount:
-          mode === 'replace' ? backup.tasbeehCount : Math.max(s.tasbeehCount, backup.tasbeehCount),
+        azkarProgress: backup.azkarProgress,
+        tasbeehCount: nextTasbeeh,
         tasbeehTarget: backup.tasbeehTarget,
         theme: nextTheme,
         themeMode: backup.preferences.themeMode,
@@ -467,11 +552,55 @@ export const useAppStore = create<AppState>()((...a) => {
       get().showToast(
         mode === 'replace' ? 'تمت استعادة النسخة الاحتياطية بنجاح' : 'تم دمج البيانات بنجاح',
       );
+      return true;
     },
 
-    resetAllUserData: () => {
+    resetPreferencesOnly: () => {
+      const sysTheme = getSystemTheme();
+      applyDomTheme(sysTheme);
+      audioEngine.setVolume(25, false);
       try {
         [
+          V7_PREFS_KEY,
+          'qr_vol',
+          'qr_muted',
+          'qr_theme',
+          'qr_theme_mode',
+          'qr_amoled',
+          'qr_data_saver',
+          'qr_madhab',
+          'qr_bell',
+          'qr_mushaf_font_v1',
+          'qr_mushaf_autoturn',
+        ].forEach((k) => localStorage.removeItem(k));
+      } catch {
+        // Ignore storage errors
+      }
+      set({
+        theme: sysTheme,
+        themeMode: 'system',
+        amoledMode: false,
+        dataSaverEnabled: false,
+        volume: 25,
+        muted: false,
+        madhab: 'shafi',
+        prayerBellEnabled: false,
+        repeatMode: 'off',
+        mushafFontSize: 28,
+      });
+      get().showToast('تمت إعادة ضبط التفضيلات مع الاحتفاظ ببياناتك ومحفوظاتك');
+    },
+
+    resetAllUserData: async () => {
+      // 1. Stop all active audio, timers, and prayer watchers cleanly
+      audioEngine.stop();
+      prayerAlertCoordinator.clearAllData();
+      get().cancelSleepTimer();
+      clearLocationDataAndConsent();
+
+      // 2. Remove ONLY app-owned localStorage keys (never wipe other apps sharing origin)
+      try {
+        const ownedKeys = [
           V7_PREFS_KEY,
           'qr_favs',
           'qr_last',
@@ -479,6 +608,8 @@ export const useAppStore = create<AppState>()((...a) => {
           'qr_muted',
           'qr_theme',
           'qr_theme_mode',
+          'qr_amoled',
+          'qr_data_saver',
           'qr_madhab',
           'qr_bell',
           'qr_tb',
@@ -486,15 +617,63 @@ export const useAppStore = create<AppState>()((...a) => {
           'qr_azprog',
           'qr_azdate',
           'qr_recite_state',
+          'qr_location_v3',
+          'qr_location_consent_v1',
+          'qr_prayers_v3',
+          'qr_qibla_cache_v1',
+          'qr_stream_health_v1',
+          'qr_mushaf_font_v1',
+          'qr_mushaf_autoturn',
+          'qr_visits',
+          'qr_v7_migrated_v1',
+          'qr_telemetry_consent_v1',
+          'qr_push_meta_v1',
+          'qr_push_pending_unsub_v1',
+          'qr_khatma_v1',
+          'qr_local_stats_v1',
+          'qr_local_stats_enabled_v1',
+          'qr_history_enabled_v1',
+          'quran-pwa-install-dismissed-v24',
           HISTORY_KEY,
           PLAYLISTS_KEY,
           SLEEP_TIMER_KEY,
           MUSHAF_POS_KEY,
           MUSHAF_BOOKMARKS_KEY,
-        ].forEach((k) => localStorage.removeItem(k));
+        ];
+        ownedKeys.forEach((k) => localStorage.removeItem(k));
+        // Also sweep any stray qr_* keys owned by this app
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith('qr_') || key.startsWith('quran-pwa-'))) {
+            localStorage.removeItem(key);
+          }
+        }
       } catch {
         // Ignore
       }
+
+      // 3. Clear owned Dexie tables (without deleting unrelated databases)
+      try {
+        await Promise.all(db.tables.map((t) => t.clear()));
+      } catch {
+        // Ignore blocked IndexedDB
+      }
+
+      // 4. Delete ONLY app-owned Cache Storage entries (preserve other apps' caches)
+      if (typeof caches !== 'undefined') {
+        try {
+          const ownedCachePrefixes = ['quran-offline-audio-', 'quran-com-', 'quran-mp3quran-'];
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => ownedCachePrefixes.some((prefix) => k.startsWith(prefix)))
+              .map((k) => caches.delete(k)),
+          );
+        } catch {
+          // Ignore cache deletion failure
+        }
+      }
+
       const sysTheme = getSystemTheme();
       applyDomTheme(sysTheme);
       audioEngine.setVolume(25, false);
@@ -505,18 +684,25 @@ export const useAppStore = create<AppState>()((...a) => {
         azkarProgress: emptyAzkarProgress(),
         theme: sysTheme,
         themeMode: 'system',
+        amoledMode: false,
+        dataSaverEnabled: false,
         volume: 25,
         muted: false,
         madhab: 'shafi',
         prayerBellEnabled: false,
         lastStationId: null,
+        location: null,
+        previewLocation: null,
         history: [],
         playlists: [],
+        offlineDownloads: [],
         mushafBookmarks: [],
         mushafPosition: { chapterNumber: 1, verseNumber: 1, updatedAt: 0 },
+        pendingMushafTarget: null,
+        mushafFontSize: 28,
         sleepTimer: INITIAL_SLEEP_TIMER,
       });
-      get().showToast('تمت إعادة تعيين البيانات بنجاح');
+      get().showToast('تم حذف جميع بياناتك المحلية من هذا الجهاز');
     },
   };
 });
