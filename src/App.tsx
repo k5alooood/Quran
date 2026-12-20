@@ -1,0 +1,242 @@
+import { Suspense, lazy, useEffect } from 'react';
+import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
+import { AppShell } from '@/components/layout/AppShell';
+import { HomeView } from '@/features/home/HomeView';
+import { PwaPrompts } from '@/pwa/PwaPrompts';
+import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
+import {
+  getTelegramWebApp,
+  initTelegramMiniApp,
+  syncTelegramThemeColors,
+} from '@/pwa/telegramMiniApp';
+import { useAppStore } from '@/stores/useAppStore';
+
+const QuickSearchModal = lazy(() =>
+  import('@/features/search/QuickSearchModal').then((m) => ({ default: m.QuickSearchModal })),
+);
+const FocusModeOverlay = lazy(() =>
+  import('@/components/player/FocusModeOverlay').then((m) => ({ default: m.FocusModeOverlay })),
+);
+const SleepTimerModal = lazy(() =>
+  import('@/components/player/SleepTimerModal').then((m) => ({ default: m.SleepTimerModal })),
+);
+const RadioView = lazy(() =>
+  import('@/features/radio/RadioView').then((m) => ({ default: m.RadioView })),
+);
+const RecitationsView = lazy(() =>
+  import('@/features/recitations/RecitationsView').then((m) => ({ default: m.RecitationsView })),
+);
+const MushafView = lazy(() =>
+  import('@/features/mushaf/MushafView').then((m) => ({ default: m.MushafView })),
+);
+const PrayerTimesView = lazy(() =>
+  import('@/features/prayer-times/PrayerTimesView').then((m) => ({ default: m.PrayerTimesView })),
+);
+const AzkarTasbeehView = lazy(() =>
+  import('@/features/azkar/AzkarTasbeehView').then((m) => ({ default: m.AzkarTasbeehView })),
+);
+const DownloadsView = lazy(() =>
+  import('@/features/downloads/DownloadsView').then((m) => ({ default: m.DownloadsView })),
+);
+const PlaylistsView = lazy(() =>
+  import('@/features/playlists/PlaylistsView').then((m) => ({ default: m.PlaylistsView })),
+);
+const HistoryView = lazy(() =>
+  import('@/features/history/HistoryView').then((m) => ({ default: m.HistoryView })),
+);
+const SettingsView = lazy(() =>
+  import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
+const InfoPageView = lazy(() =>
+  import('@/features/info/InfoPageView').then((m) => ({ default: m.InfoPageView })),
+);
+const QiblaModal = lazy(() => import('@/features/qibla/QiblaModal'));
+
+function TabFallback() {
+  return (
+    <div
+      role="status"
+      className="surface-card p-6 space-y-3"
+      aria-busy="true"
+      aria-label="جاري التحميل"
+    >
+      <div className="h-6 w-40 rounded-lg bg-[var(--color-primary-dim)] animate-pulse" />
+      <div className="h-24 rounded-2xl bg-[var(--color-primary-dim)] animate-pulse" />
+    </div>
+  );
+}
+
+export function App() {
+  const initFromStorage = useAppStore((s) => s.initFromStorage);
+  const activeTab = useAppStore((s) => s.activeTab);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+  const theme = useAppStore((s) => s.theme);
+  const searchOpen = useAppStore((s) => s.searchOpen);
+  const focusMode = useAppStore((s) => s.focusMode);
+  const sleepTimerOpen = useAppStore((s) => s.sleepTimerOpen);
+  const qiblaOpen = useAppStore((s) => s.qiblaOpen);
+  const setSearchOpen = useAppStore((s) => s.setSearchOpen);
+  const setFocusMode = useAppStore((s) => s.setFocusMode);
+  const setSleepTimerOpen = useAppStore((s) => s.setSleepTimerOpen);
+  const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
+  const togglePlayPause = useAppStore((s) => s.togglePlayPause);
+  const toggleMute = useAppStore((s) => s.toggleMute);
+  const playNextSurah = useAppStore((s) => s.playNextSurah);
+  const playPrevSurah = useAppStore((s) => s.playPrevSurah);
+
+  useEffect(() => {
+    initFromStorage();
+  }, [initFromStorage]);
+
+  useEffect(() => {
+    if (initTelegramMiniApp(theme)) return;
+    const tgScript = document.querySelector<HTMLScriptElement>(
+      'script[src*="telegram-web-app.js"]',
+    );
+    if (!tgScript) return;
+    const onLoad = () => {
+      initTelegramMiniApp(theme);
+    };
+    tgScript.addEventListener('load', onLoad, { once: true });
+    return () => tgScript.removeEventListener('load', onLoad);
+  }, [theme]);
+
+  useEffect(() => {
+    syncTelegramThemeColors(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const tg = getTelegramWebApp();
+    const backBtn = tg?.BackButton;
+    if (!backBtn) return;
+
+    const hasSubView =
+      qiblaOpen || searchOpen || focusMode || sleepTimerOpen || activeTab !== 'home';
+    if (hasSubView) {
+      backBtn.show();
+    } else {
+      backBtn.hide();
+    }
+
+    const onBack = () => {
+      if (qiblaOpen) setQiblaOpen(false);
+      else if (sleepTimerOpen) setSleepTimerOpen(false);
+      else if (searchOpen) setSearchOpen(false);
+      else if (focusMode) setFocusMode(false);
+      else if (activeTab !== 'home') setActiveTab('home');
+    };
+
+    backBtn.onClick(onBack);
+    return () => {
+      backBtn.offClick(onBack);
+    };
+  }, [
+    activeTab,
+    focusMode,
+    qiblaOpen,
+    searchOpen,
+    sleepTimerOpen,
+    setActiveTab,
+    setFocusMode,
+    setQiblaOpen,
+    setSearchOpen,
+    setSleepTimerOpen,
+  ]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const role = target?.getAttribute?.('role') ?? '';
+      const isInteractive =
+        tag === 'INPUT' ||
+        tag === 'SELECT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'BUTTON' ||
+        tag === 'A' ||
+        tag === 'SUMMARY' ||
+        Boolean(target?.isContentEditable) ||
+        /^(button|link|tab|switch|checkbox|slider|menuitem|option)$/.test(role);
+
+      if (e.ctrlKey || e.altKey || e.metaKey || isInteractive) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+        return;
+      }
+      if (e.code === 'KeyM') {
+        toggleMute();
+        return;
+      }
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        if (e.key === ']') playNextSurah();
+        if (e.key === '[') playPrevSurah();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [playNextSurah, playPrevSurah, setSearchOpen, toggleMute, togglePlayPause]);
+
+  return (
+    <ErrorBoundary>
+      <AppShell>
+        {activeTab === 'home' && <HomeView />}
+        {activeTab !== 'home' && (
+          <Suspense fallback={<TabFallback />}>
+            {activeTab === 'radio' && <RadioView />}
+            {activeTab === 'favorites' && <RadioView favoritesOnly />}
+            {activeTab === 'recitations' && <RecitationsView />}
+            {activeTab === 'mushaf' && <MushafView />}
+            {activeTab === 'prayer' && <PrayerTimesView />}
+            {activeTab === 'azkar' && <AzkarTasbeehView />}
+            {activeTab === 'downloads' && <DownloadsView />}
+            {activeTab === 'playlists' && <PlaylistsView />}
+            {activeTab === 'history' && <HistoryView />}
+            {activeTab === 'settings' && <SettingsView />}
+            {(activeTab === 'about' ||
+              activeTab === 'privacy' ||
+              activeTab === 'sources' ||
+              activeTab === 'faq' ||
+              activeTab === 'contact') && <InfoPageView page={activeTab} />}
+          </Suspense>
+        )}
+      </AppShell>
+
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <QuickSearchModal />
+        </Suspense>
+      )}
+      {focusMode && (
+        <Suspense fallback={null}>
+          <FocusModeOverlay />
+        </Suspense>
+      )}
+      {sleepTimerOpen && (
+        <Suspense fallback={null}>
+          <SleepTimerModal />
+        </Suspense>
+      )}
+      <PwaPrompts />
+      <PwaSplashScreen />
+      {qiblaOpen && (
+        <Suspense fallback={null}>
+          <QiblaModal />
+        </Suspense>
+      )}
+    </ErrorBoundary>
+  );
+}

@@ -1,0 +1,66 @@
+name: Telegram Channel Auto-Scheduler
+
+on:
+  schedule:
+    # 04:00 UTC = 06:00 Cairo / 08:00 UAE (Morning Azkar)
+    - cron: '0 4 * * *'
+    # 09:00 UTC = 11:00 Cairo / 13:00 UAE (Hadith on Rizq, Tranquility & Motivation)
+    - cron: '0 9 * * *'
+    # 14:00 UTC = 16:00 Cairo / 18:00 UAE (Evening Azkar & Duas)
+    - cron: '0 14 * * *'
+    # 19:00 UTC = 21:00 Cairo / 23:00 UAE (Night Wird & Calm Recitation)
+    - cron: '0 19 * * *'
+    # 07:00 UTC Friday = 09:00 Cairo / 11:00 UAE (Friday Surah Al-Kahf Reminder)
+    - cron: '0 7 * * 5'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'نوع المنشور المراد إرساله الآن'
+        required: true
+        default: 'promo'
+        type: choice
+        options:
+          - morning
+          - inspiration
+          - evening
+          - night
+          - friday
+          - promo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Determine post slot
+        id: slot
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ github.event.inputs.slot }}" >> "$GITHUB_OUTPUT"
+          else
+            case "${{ github.event.schedule }}" in
+              "0 4 * * *")  echo "name=morning"     >> "$GITHUB_OUTPUT" ;;
+              "0 9 * * *")  echo "name=inspiration" >> "$GITHUB_OUTPUT" ;;
+              "0 14 * * *") echo "name=evening"     >> "$GITHUB_OUTPUT" ;;
+              "0 19 * * *") echo "name=night"       >> "$GITHUB_OUTPUT" ;;
+              "0 7 * * 5")  echo "name=friday"      >> "$GITHUB_OUTPUT" ;;
+              *)            echo "name=promo"       >> "$GITHUB_OUTPUT" ;;
+            esac
+          fi
+
+      - name: Publish scheduled post to @Quran_Live24h
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_POST_SLOT: ${{ steps.slot.outputs.name }}
+        run: node scripts/telegram-post.mjs
