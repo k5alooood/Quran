@@ -22,7 +22,7 @@ import {
 } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
-  getLocalDateKey,
+  formatCityDates,
   getNextPrayer,
   getPrayerDisplayName,
   getSunriseInfo,
@@ -155,7 +155,7 @@ export function HomeView() {
   const madhab = useAppStore((s) => s.madhab);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [dateKey, setDateKey] = useState(() => getLocalDateKey());
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     if (!location) {
@@ -164,47 +164,28 @@ export function HomeView() {
   }, [location, setLocation]);
 
   useEffect(() => {
-    const syncDate = () => {
-      const nextKey = getLocalDateKey();
-      setDateKey((prev) => (prev === nextKey ? prev : nextKey));
-    };
-    const id = window.setInterval(syncDate, 60_000);
-    document.addEventListener('visibilitychange', syncDate);
+    const syncNow = () => setNowMs(Date.now());
+    const id = window.setInterval(syncNow, 30_000);
+    document.addEventListener('visibilitychange', syncNow);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', syncDate);
+      document.removeEventListener('visibilitychange', syncNow);
     };
   }, []);
 
-  const { hijriStr, gregStr, dayStr } = useMemo(() => {
-    const d = new Date(`${dateKey}T12:00:00`);
-    let hijri = '';
-    try {
-      hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(d);
-    } catch {
-      hijri = '';
-    }
-    const greg = new Intl.DateTimeFormat('ar-EG', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(d);
-    const day = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(d);
-    return {
-      hijriStr: toArabicDigits(hijri),
-      gregStr: toArabicDigits(greg),
-      dayStr: day,
-    };
-  }, [dateKey]);
+  const displayTimezone = location?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const currentMoment = useMemo(() => new Date(nowMs), [nowMs]);
+
+  const { hijriStr, gregStr, dayStr } = useMemo(
+    () => formatCityDates(currentMoment, displayTimezone),
+    [currentMoment, displayTimezone],
+  );
 
   const schedule = useMemo(() => {
     if (!location) return null;
-    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
-  }, [location, madhab, dateKey]);
+    // Derive prayer schedule directly from the current instant in the city's IANA timezone
+    return calculatePrayerSchedule(location, madhab, currentMoment);
+  }, [location, madhab, currentMoment]);
 
   const favoriteStations = useMemo(() => {
     if (favorites.length === 0) return [];

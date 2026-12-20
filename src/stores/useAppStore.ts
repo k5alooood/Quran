@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { audioEngine } from '@/core/audio/audioEngine';
 import { V7_PREFS_KEY, migrateLegacyV6Storage, type MigratedState } from '@/core/storage/migration';
 import { PRIMARY_STATIONS } from '@/data/stations';
-import { PRESET_CITIES, saveCachedLocation } from '@/services/locationService';
+import { PRESET_CITIES } from '@/services/locationService';
 import {
   HISTORY_KEY,
   INITIAL_SLEEP_TIMER,
@@ -191,7 +191,8 @@ export const useAppStore = create<AppState>()((...a) => {
       let pendingDeepLinkStationId: string | null = null;
       let initialAzkarPeriod: AzkarPeriod = 'morning';
       let initialOpenQibla = false;
-      let initialLocation = migrated.location;
+      const initialLocation = migrated.location;
+      let initialPreviewLocation = null;
       let initialSurahNum = migrated.reciteState.surahNum;
       let initialReciterId = migrated.reciteState.reciterId;
       let initialReciteTime = migrated.reciteState.time;
@@ -214,8 +215,8 @@ export const useAppStore = create<AppState>()((...a) => {
         if (parsedLink.cityName) {
           const matchedCity = PRESET_CITIES.find((c) => c.city === parsedLink.cityName);
           if (matchedCity) {
-            saveCachedLocation(matchedCity);
-            initialLocation = matchedCity;
+            // /prayer-times/<city>/ opens PREVIEW ONLY; user must click «اعتماد مدينتي» to persist
+            initialPreviewLocation = matchedCity;
           }
         }
         if (parsedLink.surahNumber) {
@@ -269,6 +270,7 @@ export const useAppStore = create<AppState>()((...a) => {
         savedReciterId: initialReciterId,
         savedReciteTime: initialReciteTime,
         location: initialLocation,
+        previewLocation: initialPreviewLocation,
       });
 
       get().hydrateLibrary();

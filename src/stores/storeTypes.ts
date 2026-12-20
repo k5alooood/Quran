@@ -63,7 +63,10 @@ export interface WorshipSlice {
   azkarDate: string;
   azkarProgress: Record<AzkarPeriod, Record<string, number>>;
   location: LocationData | null;
+  previewLocation: LocationData | null;
   setLocation: (location: LocationData) => void;
+  setPreviewLocation: (location: LocationData | null) => void;
+  commitPreviewLocation: () => void;
   incrementTasbeeh: () => number;
   resetTasbeeh: () => void;
   cycleTasbeehTarget: () => void;

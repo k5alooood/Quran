@@ -318,7 +318,7 @@ export default function QiblaModal() {
           <div
             className={`absolute -top-1 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 rounded-[2px] border transition-colors ${
               isAligned
-                ? 'bg-[var(--color-primary)] border-[var(--color-gold-light)] shadow-[0_0_12px_var(--color-primary)]'
+                ? 'bg-[var(--color-primary)] border-[var(--color-primary-light)] shadow-[0_0_12px_var(--color-primary)]'
                 : 'bg-[var(--color-surface-elevated)] border-[var(--color-border)]'
             }`}
             aria-hidden="true"

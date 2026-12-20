@@ -9,6 +9,8 @@ import {
   initTelegramMiniApp,
   syncTelegramThemeColors,
 } from '@/pwa/telegramMiniApp';
+import { audioEngine } from '@/core/audio/audioEngine';
+import { prayerAlertCoordinator } from '@/services/prayerAlertService';
 import { useAppStore } from '@/stores/useAppStore';
 
 const QuickSearchModal = lazy(() =>
@@ -87,6 +89,32 @@ export function App() {
   useEffect(() => {
     initFromStorage();
   }, [initFromStorage]);
+
+  // App-wide prayer time alert coordinator (runs across Radio, Mushaf, Azkar, etc.)
+  useEffect(() => {
+    return prayerAlertCoordinator.start(
+      () => {
+        const s = useAppStore.getState();
+        return {
+          enabled: s.prayerBellEnabled,
+          location: s.location,
+          madhab: s.madhab,
+        };
+      },
+      (evt) => {
+        const s = useAppStore.getState();
+        s.showToast(`حان الآن وقت صلاة ${evt.displayName} — ${evt.location.city}`);
+        const pb = s.playback;
+        const wasPlaying =
+          pb.state === 'playing' || pb.state === 'connecting' || pb.state === 'buffering';
+        void prayerAlertCoordinator.playTakbeerSound({
+          onBeforePlay: () => {
+            if (wasPlaying) audioEngine.pause();
+          },
+        });
+      },
+    );
+  }, []);
 
   useEffect(() => {
     if (initTelegramMiniApp(theme)) return;
