@@ -152,14 +152,22 @@ describe('A04 — Privacy-first location, strict Zod backup & atomic rollback', 
   it('rolls back all localStorage keys if any write fails midway', () => {
     localStorage.setItem('k1', 'original-1');
     localStorage.setItem('k2', 'original-2');
-    const origSet = localStorage.setItem.bind(localStorage);
+    const spyTarget =
+      typeof Storage !== 'undefined' && localStorage instanceof Storage
+        ? Storage.prototype
+        : localStorage;
+    const origSet = spyTarget.setItem;
     let failOnce = true;
-    vi.spyOn(localStorage, 'setItem').mockImplementation((k: string, v: string) => {
+    vi.spyOn(spyTarget, 'setItem').mockImplementation(function (
+      this: Storage,
+      k: string,
+      v: string,
+    ) {
       if (k === 'k2' && failOnce) {
         failOnce = false;
         throw new DOMException('Quota exceeded', 'QuotaExceededError');
       }
-      origSet(k, v);
+      origSet.call(this, k, v);
     });
 
     const tx = writeLocalStorageTransaction({ k1: 'new-1', k2: 'new-2' });
