@@ -3,8 +3,10 @@ import './mushafFont.css';
 import {
   Bookmark,
   BookOpen,
+  BookOpenCheck,
   ChevronLeft,
   ChevronRight,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   Minus,
@@ -14,9 +16,13 @@ import {
 import { GoldSelect } from '@/components/ui/GoldSelect';
 import { audioEngine } from '@/core/audio/audioEngine';
 import { MushafBookmarksDrawer } from '@/features/mushaf/MushafBookmarksDrawer';
+import { MushafCardModal } from '@/features/mushaf/MushafCardModal';
 import { MushafPageFrame } from '@/features/mushaf/MushafPageFrame';
 import { MushafSyncToolbar } from '@/features/mushaf/MushafSyncToolbar';
+import { MushafTafsirPanel } from '@/features/mushaf/MushafTafsirPanel';
 import { groupVersesByChapter } from '@/features/mushaf/mushafUtils';
+import { recordMushafPageRead } from '@/services/localStatsService';
+import { isTafsirEnabled } from '@/services/tafsirService';
 import {
   getPageForVerseKey,
   loadMushafIndex,
@@ -77,6 +83,9 @@ export function MushafView() {
   );
   const [fullscreen, setFullscreen] = useState(false);
   const [showBookmarks, setShowBookmarks] = useState(false);
+  const [showTafsir, setShowTafsir] = useState(false);
+  const [cardModalOpen, setCardModalOpen] = useState(false);
+  const tafsirAvailable = isTafsirEnabled();
 
   // Memorization & verified audio sync state
   const [reciterId, setReciterId] = useState<number>(SYNCED_RECITERS[0]!.id);
@@ -270,6 +279,7 @@ export function MushafView() {
       .then((data) => {
         if (cancelled || seq !== loadSeqRef.current) return;
         setPageData(data);
+        recordMushafPageRead(activePageNum);
         if (data.verifiedOffline !== false) {
           setOfflinePages((prev) =>
             prev.includes(activePageNum) ? prev : [...prev, activePageNum].sort((a, b) => a - b),
@@ -840,8 +850,41 @@ export function MushafView() {
                   <Share2 className="w-3.5 h-3.5" />
                   <span>مشاركة</span>
                 </button>
+                {tafsirAvailable && (
+                  <button
+                    type="button"
+                    aria-pressed={showTafsir}
+                    onClick={() => setShowTafsir((v) => !v)}
+                    className={`px-2.5 py-1.5 rounded-lg border font-bold inline-flex items-center gap-1 ${
+                      showTafsir
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
+                        : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)]'
+                    }`}
+                  >
+                    <BookOpenCheck className="w-3.5 h-3.5" />
+                    <span>التفسير</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setCardModalOpen(true)}
+                  className="px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)] font-bold inline-flex items-center gap-1"
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>بطاقة صورة</span>
+                </button>
               </div>
             </div>
+          )}
+
+          {showTafsir && tafsirAvailable && selectedVerseObj && (
+            <MushafTafsirPanel
+              verseKey={selectedVerseObj.verse_key}
+              surahName={activeMeta?.name_arabic ?? String(activeChapterNum)}
+              verseNumber={selectedVerseObj.verse_number}
+              verseTextUthmani={selectedVerseObj.text_uthmani}
+              onClose={() => setShowTafsir(false)}
+            />
           )}
 
           <MushafPageFrame
@@ -906,6 +949,18 @@ export function MushafView() {
             </button>
           </nav>
         </div>
+      )}
+
+      {selectedVerseObj && (
+        <MushafCardModal
+          open={cardModalOpen}
+          verseText={selectedVerseObj.text_uthmani}
+          surahName={activeMeta?.name_arabic ?? String(activeChapterNum)}
+          chapterNumber={activeChapterNum}
+          verseNumber={selectedVerseObj.verse_number}
+          onClose={() => setCardModalOpen(false)}
+          onToast={showToast}
+        />
       )}
     </section>
   );

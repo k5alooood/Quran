@@ -1,7 +1,11 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import {
+  BarChart3,
+  BookMarked,
   BookOpen,
   BookText,
+  Calendar,
+  Car,
   Clock,
   Download,
   Heart,
@@ -53,10 +57,14 @@ const NAV_ITEMS: ReadonlyArray<{ id: AppTab; label: string; icon: typeof Home }>
 
 const SIDEBAR_EXTRA_ITEMS: ReadonlyArray<{ id: AppTab; label: string; icon: typeof Home }> = [
   { id: 'mushaf', label: 'المصحف الشريف', icon: BookText },
+  { id: 'khatma', label: 'الختمة اليومية', icon: BookMarked },
+  { id: 'calendar', label: 'التقويم الهجري', icon: Calendar },
   { id: 'downloads', label: 'التنزيلات', icon: Download },
   { id: 'playlists', label: 'قوائم التشغيل', icon: ListMusic },
   { id: 'history', label: 'سجل الاستماع', icon: History },
   { id: 'favorites', label: 'المفضلة', icon: Heart },
+  { id: 'stats', label: 'إحصاءاتي', icon: BarChart3 },
+  { id: 'car', label: 'وضع السيارة', icon: Car },
   { id: 'settings', label: 'الإعدادات', icon: Settings },
 ];
 

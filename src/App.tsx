@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { AppShell } from '@/components/layout/AppShell';
 import { HomeView } from '@/features/home/HomeView';
@@ -11,6 +11,7 @@ import {
   syncTelegramThemeColors,
 } from '@/pwa/telegramMiniApp';
 import { audioEngine } from '@/core/audio/audioEngine';
+import { recordListeningTick } from '@/services/localStatsService';
 import { prayerAlertCoordinator } from '@/services/prayerAlertService';
 import { useAppStore } from '@/stores/useAppStore';
 
@@ -37,6 +38,18 @@ const PrayerTimesView = lazy(() =>
 );
 const AzkarTasbeehView = lazy(() =>
   import('@/features/azkar/AzkarTasbeehView').then((m) => ({ default: m.AzkarTasbeehView })),
+);
+const KhatmaView = lazy(() =>
+  import('@/features/khatma/KhatmaView').then((m) => ({ default: m.KhatmaView })),
+);
+const CalendarView = lazy(() =>
+  import('@/features/calendar/CalendarView').then((m) => ({ default: m.CalendarView })),
+);
+const StatsView = lazy(() =>
+  import('@/features/stats/StatsView').then((m) => ({ default: m.StatsView })),
+);
+const CarModeView = lazy(() =>
+  import('@/features/car-mode/CarModeView').then((m) => ({ default: m.CarModeView })),
 );
 const DownloadsView = lazy(() =>
   import('@/features/downloads/DownloadsView').then((m) => ({ default: m.DownloadsView })),
@@ -101,10 +114,26 @@ export function App() {
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
   const [tgReady, setTgReady] = useState(false);
+  const statsTabIdRef = useRef(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
 
   useEffect(() => {
     initFromStorage();
   }, [initFromStorage]);
+
+  // Privacy-local listening stats ticker (counts ONLY active playing state with cross-tab lease)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const state = useAppStore.getState().playback.state;
+      if (state === 'playing') {
+        recordListeningTick({
+          tabId: statsTabIdRef.current,
+          playbackState: state,
+          elapsedSeconds: 5,
+        });
+      }
+    }, 5_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // App-wide prayer time alert coordinator (runs across Radio, Mushaf, Azkar, etc.)
   useEffect(() => {
@@ -263,6 +292,10 @@ export function App() {
             {activeTab === 'mushaf' && <MushafView />}
             {activeTab === 'prayer' && <PrayerTimesView />}
             {activeTab === 'azkar' && <AzkarTasbeehView />}
+            {activeTab === 'khatma' && <KhatmaView />}
+            {activeTab === 'calendar' && <CalendarView />}
+            {activeTab === 'stats' && <StatsView />}
+            {activeTab === 'car' && <CarModeView />}
             {activeTab === 'downloads' && <DownloadsView />}
             {activeTab === 'playlists' && <PlaylistsView />}
             {activeTab === 'history' && <HistoryView />}

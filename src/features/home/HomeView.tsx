@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   BookText,
+  Calendar,
+  Car,
   ChevronLeft,
   Compass,
   Download,
@@ -508,6 +511,34 @@ export function HomeView() {
             <span className="text-xs font-bold text-[var(--color-text-primary)]">
               قوائم التشغيل
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('khatma')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <BookMarked className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">
+              الختمة اليومية
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('calendar')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <Calendar className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">
+              التقويم الهجري
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('car')}
+            className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
+          >
+            <Car className="w-5 h-5 text-[var(--color-primary)]" />
+            <span className="text-xs font-bold text-[var(--color-text-primary)]">وضع السيارة</span>
           </button>
           <button
             type="button"
