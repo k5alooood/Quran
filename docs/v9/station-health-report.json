@@ -1,0 +1,2245 @@
+{
+  "checkedAt": "2026-12-20T12:47:27.521Z",
+  "primaryCount": 38,
+  "worldwideCount": 59,
+  "uniqueUrlCount": 130,
+  "identityErrors": [],
+  "liveSummary": {
+    "urlsChecked": 130,
+    "urlsOk": 126,
+    "urlsFailed": 4,
+    "primaryStationsWithWorkingSource": 38,
+    "primaryStationsWithoutWorkingSource": [],
+    "fallbackSuccessRate": 92.3
+  },
+  "liveChecks": [
+    {
+      "url": "https://n0a.radiojar.com/8s5u5tpdtwzuv",
+      "owners": [
+        "eg"
+      ],
+      "roles": [
+        "backup2"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 834,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://stream.radiojar.com/8s5u5tpdtwzuv",
+      "owners": [
+        "eg",
+        "eg-quran-cairo"
+      ],
+      "roles": [
+        "backup",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 844,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio",
+      "owners": [
+        "shj"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": false,
+      "status": 0,
+      "contentType": "",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 59,
+      "classification": "network_error:ENOTFOUND",
+      "reason": "fetch failed (ENOTFOUND)"
+    },
+    {
+      "url": "https://cairo-quran-relay.k5alooood.workers.dev",
+      "owners": [
+        "eg"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 1208,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/index.m3u8",
+      "owners": [
+        "ad"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/x-mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 659,
+      "sampleBytes": 343,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/segment_quranfm_video_enc_360p25_468169474.ts"
+    },
+    {
+      "url": "https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8",
+      "owners": [
+        "shj",
+        "ae-quran-sharjah-hls"
+      ],
+      "roles": [
+        "backup",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/x-mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 285,
+      "sampleBytes": 184,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://live.kwikmotion.com/smcquranlive/quranradiolive/l_37_56041318_61732.ts"
+    },
+    {
+      "url": "https://n8.radiojar.com/0tpy1h0kxtzuv",
+      "owners": [
+        "sau"
+      ],
+      "roles": [
+        "backup2"
+      ],
+      "ok": false,
+      "status": 0,
+      "contentType": "",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 247,
+      "classification": "network_error:UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+      "reason": "fetch failed (UNABLE_TO_VERIFY_LEAF_SIGNATURE)"
+    },
+    {
+      "url": "https://stream.radiojar.com/0tpy1h0kxtzuv",
+      "owners": [
+        "sau"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 414,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8",
+      "owners": [
+        "sau",
+        "sa-quran-radio-sba"
+      ],
+      "roles": [
+        "primary",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/x-mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 189,
+      "sampleBytes": 137,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/l_361_171308021_42827.aac"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/tafseer",
+      "owners": [
+        "tafs"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 725,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/roqiah",
+      "owners": [
+        "ruq"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 667,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/tafseer",
+      "owners": [
+        "tafs"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 908,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/roqiah",
+      "owners": [
+        "ruq"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 477,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad",
+      "owners": [
+        "basit"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 373,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad",
+      "owners": [
+        "basit"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 516,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/abdulbasit_abdulsamad",
+      "owners": [
+        "basit2"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 373,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/abdulbasit_abdulsamad",
+      "owners": [
+        "basit2"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 518,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mahmoud_khalil_alhussary",
+      "owners": [
+        "husr"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 394,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mahmoud_khalil_alhussary",
+      "owners": [
+        "husr"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 472,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi",
+      "owners": [
+        "minsh"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 360,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mustafa_ismail",
+      "owners": [
+        "mustafa"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 363,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mohammed_siddiq_alminshawi",
+      "owners": [
+        "minsh"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 474,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mustafa_ismail",
+      "owners": [
+        "mustafa",
+        "rec-mustafa"
+      ],
+      "roles": [
+        "backup",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 502,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mahmoud_ali__albanna",
+      "owners": [
+        "banna"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 378,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mahmoud_ali__albanna",
+      "owners": [
+        "banna"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 481,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mohammad_altablaway",
+      "owners": [
+        "tablawi"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 358,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mohammed_jibreel",
+      "owners": [
+        "jibreel"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 372,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mohammad_altablaway",
+      "owners": [
+        "tablawi"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 508,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mohammed_jibreel",
+      "owners": [
+        "jibreel"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 531,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/ahmad_nauina",
+      "owners": [
+        "naina"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 440,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/ahmad_nauina",
+      "owners": [
+        "naina"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 508,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mishary_alafasi",
+      "owners": [
+        "afs"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 358,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/yasser_almazroyee",
+      "owners": [
+        "mazrouei"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 392,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mishary_alafasi",
+      "owners": [
+        "afs",
+        "rec-alafasy"
+      ],
+      "roles": [
+        "backup",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 486,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/yasser_almazroyee",
+      "owners": [
+        "mazrouei"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 464,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/abdulrahman_alsudaes",
+      "owners": [
+        "sds"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 359,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/abdulrahman_alsudaes",
+      "owners": [
+        "sds"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 508,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/saud_alshuraim",
+      "owners": [
+        "shur"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 360,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/saud_alshuraim",
+      "owners": [
+        "shur"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 520,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/maher",
+      "owners": [
+        "maher"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 371,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/maher",
+      "owners": [
+        "maher"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 486,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/saad_alghamdi",
+      "owners": [
+        "saad"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": false,
+      "status": 502,
+      "contentType": "text/html; charset=utf-8",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 326,
+      "classification": "server_error_502",
+      "reason": "HTTP 502"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/saad_alghamdi",
+      "owners": [
+        "saad"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 359,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/yasser_aldosari",
+      "owners": [
+        "yasser"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 359,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/yasser_aldosari",
+      "owners": [
+        "yasser",
+        "rec-yasser"
+      ],
+      "roles": [
+        "backup",
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 399,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/nasser_alqatami",
+      "owners": [
+        "qatami"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 510,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/nasser_alqatami",
+      "owners": [
+        "qatami"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 512,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/ahmad_alajmy",
+      "owners": [
+        "ajm"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 357,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/ahmad_alajmy",
+      "owners": [
+        "ajm"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 477,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/ali_alhuthaifi",
+      "owners": [
+        "hudhaifi"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 362,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/ali_alhuthaifi",
+      "owners": [
+        "hudhaifi"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 520,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/abdullah_aljohany",
+      "owners": [
+        "juhani"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 419,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/abdullah_aljohany",
+      "owners": [
+        "juhani"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 475,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/abdulmohsen_alqasim",
+      "owners": [
+        "qasim"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 358,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mohammed_allohaidan",
+      "owners": [
+        "luhaidan"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 360,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/abdulmohsen_alqasim",
+      "owners": [
+        "qasim"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 473,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mohammed_allohaidan",
+      "owners": [
+        "luhaidan"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 526,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/mohammed_ayyub",
+      "owners": [
+        "ayyub"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": false,
+      "status": 502,
+      "contentType": "text/html; charset=utf-8",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 303,
+      "classification": "server_error_502",
+      "reason": "HTTP 502"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/mohammed_ayyub",
+      "owners": [
+        "ayyub"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 358,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/fares_abbad",
+      "owners": [
+        "fares"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 500,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/shaik_abu_bakr_al_shatri",
+      "owners": [
+        "shatri"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 419,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/fares_abbad",
+      "owners": [
+        "fares"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 448,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/idrees_abkr",
+      "owners": [
+        "abkar"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 363,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/shaik_abu_bakr_al_shatri",
+      "owners": [
+        "shatri"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 492,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/idrees_abkr",
+      "owners": [
+        "abkar"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 509,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/ali_jaber",
+      "owners": [
+        "jaber"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 360,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/slaah_bukhatir",
+      "owners": [
+        "bukhatir"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 376,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/ali_jaber",
+      "owners": [
+        "jaber"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 507,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/slaah_bukhatir",
+      "owners": [
+        "bukhatir"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 467,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/khalifa_altunaiji",
+      "owners": [
+        "tunaiji"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 361,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/khalifa_altunaiji",
+      "owners": [
+        "tunaiji"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 484,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/omar_alqazabri",
+      "owners": [
+        "qazabri"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 360,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/omar_alqazabri",
+      "owners": [
+        "qazabri"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 508,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/aloyoon_alkoshi",
+      "owners": [
+        "kouchi"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 359,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/aloyoon_alkoshi",
+      "owners": [
+        "kouchi"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 467,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://backup.qurango.net/radio/alzain_mohammad_ahmad",
+      "owners": [
+        "zain"
+      ],
+      "roles": [
+        "primary"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 357,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://qurango.net/radio/alzain_mohammad_ahmad",
+      "owners": [
+        "zain"
+      ],
+      "roles": [
+        "backup"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 471,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.mp3islam.com/listen/abdulbasit/radio.mp3",
+      "owners": [
+        "rec-abdulbasit"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/aac",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 742,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.mp3islam.com/listen/minshawi/radio.mp3",
+      "owners": [
+        "rec-minshawi"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/aac",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 538,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.mp3islam.com/listen/quran_radio/radio.mp3",
+      "owners": [
+        "kw-mp3islam-quran"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/aacp",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 831,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8026/;",
+      "owners": [
+        "rec-ghamdi"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 195,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.mp3islam.com/listen/sudais/radio.mp3",
+      "owners": [
+        "rec-sudais"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/aacp",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 412,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.xecod.com/station/abubakr-shatri",
+      "owners": [
+        "rec-shatri"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 896,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8",
+      "owners": [
+        "ww-qa-2"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/x-mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 318,
+      "sampleBytes": 137,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://live.kwikmotion.com/qmcquranradiolive/quranradio/l_16_88796012_69921.aac"
+    },
+    {
+      "url": "https://radio.xecod.com/station/salah-bukhatir",
+      "owners": [
+        "rec-bukhatir"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 860,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8302/;",
+      "owners": [
+        "ww-kw-6"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8304/;",
+      "owners": [
+        "ww-kw-7"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 204,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8366/;",
+      "owners": [
+        "ww-kw-8"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 211,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8246/;",
+      "owners": [
+        "ww-kw-9"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 205,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8",
+      "owners": [
+        "ww-qa-3"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/x-mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 359,
+      "sampleBytes": 137,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://live.kwikmotion.com/qmcquranradio2live/quranradio2/l_19_88796049_69921.aac"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8242/;",
+      "owners": [
+        "ww-kw-10"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 213,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8092/;",
+      "owners": [
+        "ww-kw-11"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 222,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8094/;",
+      "owners": [
+        "ww-kw-12"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 215,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8098/;",
+      "owners": [
+        "ww-kw-13"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8096/;",
+      "owners": [
+        "ww-kw-14"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 216,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://d3ctxlq1ktw2nl.cloudfront.net/production/2022-0-3/240607172-44100-2-afb2485b0c30e.mp3",
+      "owners": [
+        "ww-ma-20"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 85,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8244/;",
+      "owners": [
+        "ww-kw-15"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 217,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8364/;",
+      "owners": [
+        "ww-kw-18"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 195,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8254/;",
+      "owners": [
+        "ww-kw-22"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 220,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8250/;",
+      "owners": [
+        "ww-kw-23"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 226,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8248/;",
+      "owners": [
+        "ww-kw-24"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 225,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8",
+      "owners": [
+        "ww-bh-21"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "application/vnd.apple.mpegurl",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 782,
+      "sampleBytes": 114,
+      "classification": "hls_segment_ok",
+      "hlsDetail": "https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/media_w121678446_b981072_80392.aac"
+    },
+    {
+      "url": "https://streaming.radio.co/s596b42805/listen",
+      "owners": [
+        "ww-lb-27"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 1443,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8298/;",
+      "owners": [
+        "ww-kw-29"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 208,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8300/;",
+      "owners": [
+        "ww-kw-30"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://streams.radio.co/s8c9468a81/listen",
+      "owners": [
+        "ww-lb-28"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 1460,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8292/;",
+      "owners": [
+        "ww-kw-31"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 216,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8294/;",
+      "owners": [
+        "ww-kw-32"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 207,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8296/;",
+      "owners": [
+        "ww-kw-33"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8360/;",
+      "owners": [
+        "ww-kw-34"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 221,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8014/;",
+      "owners": [
+        "ww-kw-36"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 214,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8252/;",
+      "owners": [
+        "ww-kw-35"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 216,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8018/;",
+      "owners": [
+        "ww-kw-37"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 226,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8344/;",
+      "owners": [
+        "ww-kw-39"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8362/;",
+      "owners": [
+        "ww-kw-38"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 220,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8356/;",
+      "owners": [
+        "ww-kw-40"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 218,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8346/;",
+      "owners": [
+        "ww-kw-41"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 205,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8354/;",
+      "owners": [
+        "ww-kw-42"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 219,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8352/;",
+      "owners": [
+        "ww-kw-43"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 211,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8348/;",
+      "owners": [
+        "ww-kw-44"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 196,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8340/;",
+      "owners": [
+        "ww-kw-45"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 218,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8350/;",
+      "owners": [
+        "ww-kw-47"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 203,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8342/;",
+      "owners": [
+        "ww-kw-46"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 234,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8334/;",
+      "owners": [
+        "ww-kw-48"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 217,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8336/;",
+      "owners": [
+        "ww-kw-49"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 214,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8338/;",
+      "owners": [
+        "ww-kw-50"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8322/;",
+      "owners": [
+        "ww-kw-51"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 206,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://serverkw.quran-uni.com:8368/;",
+      "owners": [
+        "ww-kw-52"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": "*",
+      "corsOk": true,
+      "firstByteMs": 209,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.xecod.com/station/quran-cairo",
+      "owners": [
+        "ww-eg-54"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 816,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    },
+    {
+      "url": "https://radio.xecod.com/station/local-library",
+      "owners": [
+        "ww-eg-55"
+      ],
+      "roles": [
+        "worldwide"
+      ],
+      "ok": true,
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "corsHeader": null,
+      "corsOk": false,
+      "firstByteMs": 942,
+      "sampleBytes": 1024,
+      "classification": "audio_sample_ok"
+    }
+  ]
+}

@@ -17,8 +17,8 @@ export const PRIMARY_STATIONS: readonly RadioStation[] = [
     cat: 'رسمية',
     country: '🇦🇪',
     countryCode: 'AE',
-    url: 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio',
-    bk: 'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+    url: 'https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+    bk: 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio',
   },
   {
     id: 'ad',
