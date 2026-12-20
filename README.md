@@ -6,7 +6,7 @@
 
 **منصة ويب تقدمية (PWA) مجانية بدون إعلانات تجمع بين بث إذاعات القرآن الكريم ٢٤/٧، والمصحف الشريف بصفحاته الـ ٦٠٤ وخط مجمع الملك فهد العثماني الأصلي، والتلاوات دون إنترنت، ومواقيت الصلاة الدقيقة، وبوصلة القبلة، والأذكار اليومية.**
 
-[![Version](https://img.shields.io/badge/الإصدار-v8.0.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v8.0.0)
+[![Version](https://img.shields.io/badge/الإصدار-v9.0.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](CHANGELOG.md)
 [![Live](https://img.shields.io/badge/الموقع%20المباشر-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
 [![Mushaf](https://img.shields.io/badge/المصحف-KFGQPC%20Hafs%20v18-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/QURAN_CONTENT_SOURCES.md)
 [![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-0%20Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/ACCESSIBILITY_REPORT.md)
@@ -18,7 +18,10 @@
 
 ---
 
-## ركائز الإصدار `v8.0.0`
+## ركائز الإصدار `v9.0.0`
+
+- أُضيفت وثائق الإصدار الكاملة: [تقرير الجودة الشامل V9](docs/v9/QA-REPORT-AR.md) · [سجل التغييرات](CHANGELOG.md) · [توثيق API (OpenAPI 3.1)](docs/v9/API.md) · [دليل تسليم الخادم](docs/v9/SERVER-HANDOFF.md) · [الترقية والتراجع](docs/v9/UPGRADE-ROLLBACK.md).
+- يتضمن الإصدار V9.0.0 جميع إصلاحات المحتوى (`604/6236` فهرس المصحف الموثّق، `IANA timezone`)، `44` مسارًا ثابتًا + `404.html`، الختمة `/khatma/`، تنزيل صفحات المصحف، البحث المحلي، التفسير الميسر والسعدي، بطاقات الآيات PNG، التقويم الهجري، الإحصاءات المحلية، وضع السيارة، وطبقة ربط جاهزة لخادم Node.js المستقبلي (`VITE_API_ENABLED=false` افتراضيًا).
 
 <div align="center">
 

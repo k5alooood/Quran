@@ -58,7 +58,7 @@ export function CarModeView() {
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          aria-label="الخروج من وضع السيارة"
+          aria-label="خروج من وضع السيارة"
           className="min-h-[64px] px-5 rounded-2xl border border-[var(--color-separator)] bg-[var(--color-bg-secondary)] font-bold text-sm text-[var(--color-text-primary)] inline-flex items-center gap-2"
         >
           <X className="w-5 h-5" />

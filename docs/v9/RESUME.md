@@ -1,11 +1,9 @@
-# نقطة الاستئناف — QuranKareem.live V9
+# نقطة الاستئناف (RESUME)
 
-- **آخر تحديث:** 2026-12-20
-- **الفرع:** `feature/quran-v9`
-- **المجلد:** `c:\Users\Khalid Sameh\Documents\Quran 6\quran-kareem-v9`
-- **آخر مهمة مكتملة:** استخراج خط الأساس V8.0.0، تهيئة Git المحلي، قياس خط الأساس (31/31 وحدة، 9/9 Chromium E2E، 103.41 KiB gzip)، وإنشاء وثائق المتابعة.
-- **المهمة التالية فورًا:** توحيد LF/Prettier (`.gitattributes`) ثم تنفيذ المرحلة 1 (`8.0.1`): بدءًا بـ **A01** (بناء فهرس `mushaf-pages-index.json` الموثوق وإصلاح الوصول للآية والعلامات).
-- **أمر الاستئناف المقترح:**
-  1. اقرأ `docs/v9/PROGRESS.md` و`docs/v9/RESUME.md`.
-  2. نفّذ `git -c "safe.directory=C:/Users/Khalid Sameh/Documents/Quran 6/quran-kareem-v9" status --short --branch`.
-  3. راجع آخر commit وأكمل أول مهمة غير منجزة `[ ]` أو `[~]`.
+اكتملت جميع مراحل خطة الترقية **V8.0.0 → V8.0.1 → V8.1.0 → V8.2.0 → V9.0.0** بما فيها الجودة والتغليف والتحقق من الأرشيفات.
+
+الخطوات الخارجية التالية (عند توفر البنية التحتية لاحقًا):
+1. مراجعة [QA-REPORT-AR.md](./QA-REPORT-AR.md) و[SERVER-HANDOFF.md](./SERVER-HANDOFF.md).
+2. اختبار أجهزة حقيقية: Galaxy S25+، iPhone Safari PWA، Telegram Mini App الحي، وإذاعة أبوظبي من الإمارات.
+3. بناء ونشر خادم `https://api.qurankareem.live` ثم تفعيل أعلام `VITE_*` تدريجيًا.
+4. دفع الفرع `feature/quran-v9` يدويًا بعد مراجعة المالك.

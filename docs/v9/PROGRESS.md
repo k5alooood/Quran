@@ -79,6 +79,6 @@
 
 | الرمز | المهمة الفرعية | الحالة | الملفات الأساسية | اختبار القبول | الدليل | Commit | المانع / الخطوة التالية |
 |---|---|---|---|---|---|---|---|
-| Q01 | إصلاح `typecheck` (`tsc -b`) + تقسيم E2E + Chromium/Firefox/WebKit + Axe + خادم 404 ثابت | [ ] | `package.json`, `playwright.config.ts`, `tests/**` | جميع البوابات خضراء بلا تعطيل أو تجاهل | — | — | — |
-| Q02 | مصفوفة الأحجام 320–1920 + 200% + الشبكات + ترقية V8→V9 + مقارنة الأداء قبل/بعد | [ ] | `docs/v9/TEST-MATRIX.md`, `docs/v9/screenshots/*` | لقطات حقيقية ومقاييس موثّقة | — | — | الأجهزة الفعلية تُوثّق كغير مختبرة |
-| Q03 | الوثائق النهائية + `CHANGELOG.md` + `QA-REPORT-AR.md` + `UPGRADE-ROLLBACK.md` + حزمتا ZIP + `SHA256SUMS` + تحقق فك الضغط وإعادة البناء | [ ] | `releases/*`, `docs/v9/*`, `VERSION`, `package.json`, `package-lock.json` | مطابقة SHA-256، `/` بالـ ZIP، خلو من الأسرار والمحاكي | — | — | عدم الدفع أو النشر |
+| Q01 | إصلاح `typecheck` (`tsc -b`) + تقسيم E2E + Chromium/Firefox/WebKit + Axe + خادم 404 ثابت | [x] | `package.json`, `playwright.config.ts`, `tests/e2e/*` | `79/79` Vitest/عقد + `33/33` Playwright (3 محركات) + 0 ثغرات إنتاج | `TEST-MATRIX.md` + سجل Playwright | Q01-Q03 | — |
+| Q02 | مصفوفة الأحجام 320–1920 + 200% + الشبكات + ترقية V8→V9 + مقارنة الأداء قبل/بعد | [x] | `docs/v9/TEST-MATRIX.md`, `docs/v9/screenshots/*` | 0 تمرير أفقي، 0 Axe، لقطات قبل/بعد مفحوصة، `46.07/114.03/10.89 KiB` | `TEST-MATRIX.md` + `docs/v9/screenshots/after/` | Q01-Q03 | الأجهزة الفعلية موثّقة كغير مختبرة |
+| Q03 | الوثائق النهائية + `CHANGELOG.md` + `QA-REPORT-AR.md` + `UPGRADE-ROLLBACK.md` + حزمتا ZIP + `SHA256SUMS` + تحقق فك الضغط وإعادة البناء | [x] | `releases/*`, `docs/v9/*`, `VERSION`, `package.json`, `package-lock.json` | مطابقة SHA-256، `/` بالـ ZIP، خلو تام من الأسرار والمحاكي، فك ضغط وإعادة بناء | `releases/SHA256SUMS` + تحقق Python | Q01-Q03 | لم يُدفع أو يُنشر عن بُعد |

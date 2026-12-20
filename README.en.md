@@ -6,7 +6,7 @@
 
 **An ad-free, static-first Arabic RTL Progressive Web App (PWA) for 24/7 live Quran radio, the 604-page Madinah Mushaf in official KFGQPC Uthmanic Hafs v18 typography, offline recitations, accurate prayer times, Qibla compass, and daily Azkar.**
 
-[![Version](https://img.shields.io/badge/Version-v8.0.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v8.0.0)
+[![Version](https://img.shields.io/badge/Version-v9.0.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](CHANGELOG.md)
 [![Live](https://img.shields.io/badge/Live-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
 [![Mushaf](https://img.shields.io/badge/Mushaf-KFGQPC%20Hafs%20v18-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/QURAN_CONTENT_SOURCES.md)
 [![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-0%20Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/ACCESSIBILITY_REPORT.md)
@@ -18,7 +18,10 @@
 
 ---
 
-## V8.0 Core Pillars
+## V9.0.0 Highlights
+
+- **Release & Integration Docs**: [Arabic QA Report](docs/v9/QA-REPORT-AR.md) · [Changelog](CHANGELOG.md) · [API Docs (OpenAPI 3.1)](docs/v9/API.md) · [Server Handoff](docs/v9/SERVER-HANDOFF.md) · [Upgrade & Rollback](docs/v9/UPGRADE-ROLLBACK.md).
+- **Verified Upgrade (`8.0.0 → 9.0.0`)**: Verified 604-page/6236-verse Mushaf index, IANA timezone prayer calculation, 44 static SEO routes + `404.html`, Khatma `/khatma/`, Mushaf offline queue, local Quran search, Tafsir (16/91), PNG ayah cards, Hijri calendar, local stats, Car Mode, unified API client (disabled by default via `VITE_API_ENABLED=false`), and isolated local HTTP mock server.
 
 <div align="center">
 

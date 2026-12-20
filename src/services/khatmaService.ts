@@ -1,3 +1,5 @@
+import { toArabicDigits } from '@/utils/arabic';
+
 export interface KhatmaDay {
   readonly dayNumber: number;
   readonly dateKey: string; // YYYY-MM-DD in city/local calendar (DST-safe UTC arithmetic)
@@ -109,7 +111,7 @@ export function createKhatmaPlan(params: {
 
   return {
     id: `kh-${now}`,
-    label: params.label?.trim() || `ختمة ${days.length} يومًا`,
+    label: params.label?.trim() || `ختمة ${toArabicDigits(days.length)} يومًا`,
     startDateKey: params.startDateKey,
     startPage,
     endPage,

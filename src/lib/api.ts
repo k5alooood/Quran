@@ -259,7 +259,13 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
 
     // Deduplicate concurrent identical GET requests
     if (method === 'GET' && !options.ifNoneMatch && !options.signal) {
-      const dedupKey = `${url}:${options.headers?.['x-mock-scenario'] ?? ''}`;
+      const headerSig = options.headers
+        ? Object.entries(options.headers)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => `${k}=${v}`)
+            .join('&')
+        : '';
+      const dedupKey = `${url}:${headerSig}`;
       const existing = inflightGets.get(dedupKey);
       if (existing) return existing as Promise<ApiResponse<T>>;
 
