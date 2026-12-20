@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Radio, Search, Star } from 'lucide-react';
+import { RefreshCw, Radio, Search, Star } from 'lucide-react';
+import { runtimeEnv } from '@/lib/env';
+import { getHealthLabelAr, syncRemoteStationsSWR } from '@/services/remoteStationsService';
 import { loadWorldwideStations } from '@/services/worldwideRadioService';
 import { useAppStore } from '@/stores/useAppStore';
 import { normalizeArabic, toArabicDigits } from '@/utils/arabic';
@@ -26,6 +28,10 @@ export function RadioView({ favoritesOnly = false }: RadioViewProps) {
   );
   const [query, setQuery] = useState('');
   const [showAllMobile, setShowAllMobile] = useState(false);
+  const [healthById, setHealthById] = useState<
+    Record<string, 'healthy' | 'degraded' | 'offline' | 'unknown'>
+  >({});
+  const [refreshingRemote, setRefreshingRemote] = useState(false);
 
   useEffect(() => {
     if (worldwideStations.length === 0) {
@@ -34,6 +40,17 @@ export function RadioView({ favoritesOnly = false }: RadioViewProps) {
       });
     }
   }, [worldwideStations.length, setWorldwideStations]);
+
+  useEffect(() => {
+    let active = true;
+    void syncRemoteStationsSWR({ localStations: stations }).then((res) => {
+      if (!active) return;
+      setHealthById(res.healthById);
+    });
+    return () => {
+      active = false;
+    };
+  }, [stations]);
 
   const allStations = useMemo<readonly RadioStation[]>(() => {
     if (category === 'دولية') return worldwideStations;
@@ -71,9 +88,28 @@ export function RadioView({ favoritesOnly = false }: RadioViewProps) {
           <Radio className="w-5 h-5" />
           <span>{favoritesOnly ? 'الإذاعات المفضلة' : 'إذاعات القرآن الكريم'}</span>
         </h1>
-        <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-          {toArabicDigits(filtered.length)} إذاعة
-        </span>
+        <div className="flex items-center gap-2">
+          {runtimeEnv.remoteStationsEnabled && (
+            <button
+              type="button"
+              disabled={refreshingRemote}
+              onClick={() => {
+                setRefreshingRemote(true);
+                void syncRemoteStationsSWR({ localStations: stations, force: true })
+                  .then((res) => setHealthById(res.healthById))
+                  .finally(() => setRefreshingRemote(false));
+              }}
+              aria-label="تحديث حالة الإذاعات"
+              className="touch-target px-3 rounded-full border border-[var(--color-separator)] text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshingRemote ? 'animate-spin' : ''}`} />
+              <span>تحديث</span>
+            </button>
+          )}
+          <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+            {toArabicDigits(filtered.length)} إذاعة
+          </span>
+        </div>
       </div>
 
       {!favoritesOnly && (
@@ -159,6 +195,11 @@ export function RadioView({ favoritesOnly = false }: RadioViewProps) {
                     <span>{st.cat}</span>
                     {isCurrentlyPlaying && (
                       <span className="text-[var(--color-primary)] font-bold">● مباشر</span>
+                    )}
+                    {runtimeEnv.remoteStationsEnabled && healthById[st.id] && (
+                      <span className="text-[10px] opacity-80">
+                        {getHealthLabelAr(healthById[st.id])}
+                      </span>
                     )}
                   </div>
                 </div>

@@ -16,12 +16,23 @@ import {
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { APP_VERSION } from '@/data/constants';
 import { usePwaInstall } from '@/pwa/installHelper';
+import { runtimeEnv } from '@/lib/env';
 import {
   clearLocationDataAndConsent,
   getLocationConsent,
   setLocationConsent,
 } from '@/services/locationService';
+import {
+  getPushStatusReport,
+  subscribeToAdhanPush,
+  unsubscribeFromAdhanPush,
+} from '@/services/pushService';
 import { listOfflineAudioUrls } from '@/services/recitationService';
+import {
+  getTelemetryConsent,
+  isDntOrGpcEnabled,
+  setTelemetryConsent,
+} from '@/services/telemetryService';
 import { useAppStore } from '@/stores/useAppStore';
 import { toArabicDigits } from '@/utils/arabic';
 import {
@@ -61,10 +72,17 @@ export function SettingsView() {
     migratedFromV8: boolean;
   } | null>(null);
   const [locConsent, setLocConsent] = useState(() => getLocationConsent());
+  const [pushStatus, setPushStatus] = useState(() => getPushStatusReport());
+  const [pushBusy, setPushBusy] = useState(false);
+  const [telemetryConsent, setTelemetryConsentState] = useState(() => getTelemetryConsent());
+  const dntActive = isDntOrGpcEnabled();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     void listOfflineAudioUrls().then((set) => setOfflineCount(set.size));
+    const recheckPush = () => setPushStatus(getPushStatusReport());
+    document.addEventListener('visibilitychange', recheckPush);
+    return () => document.removeEventListener('visibilitychange', recheckPush);
   }, []);
 
   const handleInstallClick = async () => {
@@ -213,6 +231,102 @@ export function SettingsView() {
           >
             {prayerBellEnabled ? 'مفعّل' : 'متوقف'}
           </button>
+        </div>
+
+        {/* Future Web Push Adhan Notifications (separate from in-app audio bell) */}
+        <div className="p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] space-y-2">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-sm font-semibold text-[var(--color-text-primary)] block">
+                إشعارات الأذان عبر الخادم (Web Push)
+              </span>
+              <span className="text-[11px] text-[var(--color-text-muted)] block">
+                {pushStatus.messageAr}
+              </span>
+            </div>
+            {runtimeEnv.pushEnabled && pushStatus.state === 'subscribed' ? (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={() => {
+                  setPushBusy(true);
+                  void unsubscribeFromAdhanPush()
+                    .then(setPushStatus)
+                    .finally(() => setPushBusy(false));
+                }}
+                className="px-3.5 py-1.5 rounded-full border border-[var(--color-error)]/40 text-xs font-bold text-[var(--color-error)]"
+              >
+                إيقاف الإشعارات
+              </button>
+            ) : runtimeEnv.pushEnabled && pushStatus.state === 'ready' ? (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={() => {
+                  setPushBusy(true);
+                  const loc = useAppStore.getState().location;
+                  void subscribeToAdhanPush({
+                    timezone: loc?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    ...(loc?.city ? { city: loc.city } : {}),
+                    madhab,
+                    ...(loc ? { approxLat: loc.lat, approxLon: loc.lon } : {}),
+                    exactCoordsConsent: false,
+                  })
+                    .then(setPushStatus)
+                    .finally(() => setPushBusy(false));
+                }}
+                className="px-3.5 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-xs font-bold"
+              >
+                تفعيل إشعارات الأذان
+              </button>
+            ) : (
+              <span className="px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-separator)] text-[11px] font-bold text-[var(--color-text-muted)] shrink-0">
+                غير متاح حاليًا
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Optional Privacy-First Telemetry & Sync Status */}
+      <div className="space-y-2.5 pt-2 border-t border-[var(--color-separator)]">
+        <div className="text-sm font-bold text-[var(--color-text-primary)]">
+          الخدمات السحابية الاختيارية
+        </div>
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] block">
+              مشاركة إحصاءات استخدام مجهولة
+            </span>
+            <span className="text-[11px] text-[var(--color-text-muted)] block">
+              {dntActive
+                ? 'تم احترام إشارة عدم التتبع (DNT/GPC) وإيقاف الإرسال تلقائيًا.'
+                : runtimeEnv.telemetryEnabled
+                  ? 'لا تشمل أي موقع أو نصوص بحث أو ملفات تعريف ارتباط.'
+                  : 'غير مفعّل في هذا البناء الثابت — لا تُرسل أي بيانات لخادم خارجي.'}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={dntActive || !runtimeEnv.telemetryEnabled}
+            aria-pressed={telemetryConsent && !dntActive}
+            onClick={() => {
+              const next = !telemetryConsent;
+              setTelemetryConsent(next);
+              setTelemetryConsentState(next);
+            }}
+            className="px-3.5 py-1.5 rounded-full border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] disabled:opacity-50 shrink-0"
+          >
+            {telemetryConsent && !dntActive ? 'مفعّل' : 'متوقف'}
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-xs">
+          <span className="font-semibold text-[var(--color-text-primary)]">
+            المزامنة المشفّرة بين الأجهزة
+          </span>
+          <span className="text-[var(--color-text-muted)]">
+            {runtimeEnv.syncEnabled ? 'جاهز للربط' : 'محلي فقط في هذا البناء'}
+          </span>
         </div>
       </div>
 

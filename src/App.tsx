@@ -13,6 +13,7 @@ import {
 import { audioEngine } from '@/core/audio/audioEngine';
 import { recordListeningTick } from '@/services/localStatsService';
 import { prayerAlertCoordinator } from '@/services/prayerAlertService';
+import { telemetryCoordinator } from '@/services/telemetryService';
 import { useAppStore } from '@/stores/useAppStore';
 
 const QuickSearchModal = lazy(() =>
@@ -120,19 +121,29 @@ export function App() {
     initFromStorage();
   }, [initFromStorage]);
 
-  // Privacy-local listening stats ticker (counts ONLY active playing state with cross-tab lease)
+  // Privacy-local listening stats ticker + optional opt-in remote telemetry
   useEffect(() => {
     const id = window.setInterval(() => {
-      const state = useAppStore.getState().playback.state;
-      if (state === 'playing') {
+      const pb = useAppStore.getState().playback;
+      if (pb.state === 'playing') {
         recordListeningTick({
           tabId: statsTabIdRef.current,
-          playbackState: state,
+          playbackState: pb.state,
           elapsedSeconds: 5,
         });
+        if (pb.mode === 'radio' || pb.mode === 'recitation') {
+          telemetryCoordinator.recordFirstRealPlay(pb.mode, pb.activeUrl || pb.title);
+        }
       }
     }, 5_000);
-    return () => window.clearInterval(id);
+    const stopTelemetry = telemetryCoordinator.start(() => {
+      const mode = useAppStore.getState().playback.mode;
+      return mode === 'radio' || mode === 'recitation' ? mode : 'idle';
+    });
+    return () => {
+      window.clearInterval(id);
+      stopTelemetry();
+    };
   }, []);
 
   // App-wide prayer time alert coordinator (runs across Radio, Mushaf, Azkar, etc.)
