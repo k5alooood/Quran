@@ -246,7 +246,7 @@ export function SettingsView() {
             <ExternalLink className="w-3 h-3" />
           </a>
           <span>·</span>
-          <span dir="ltr">v7.1.1</span>
+          <span dir="ltr">v7.1.2</span>
         </p>
       </footer>
 

@@ -128,7 +128,7 @@ export function AppShell({ children }: AppShellProps) {
               القرآن الكريم مباشر
             </div>
             <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-              الإصدار ٧٫١٫١
+              الإصدار ٧٫١٫٢
             </div>
           </div>
         </div>
