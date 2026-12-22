@@ -86,6 +86,11 @@ export const useAppStore = create<AppState>()((...a) => {
         }
       });
 
+      audioEngine.setTrackHandlers(
+        () => get().playPrevSurah(),
+        () => get().playNextSurah(),
+      );
+
       let initialTab: AppTab = 'home';
       let initialActiveStationId: string | null = migrated.lastStationId;
       let pendingDeepLinkStationId: string | null = null;
@@ -191,7 +196,9 @@ export const useAppStore = create<AppState>()((...a) => {
         state === 'playing' ||
         state === 'loading' ||
         state === 'connecting' ||
-        state === 'buffering'
+        state === 'buffering' ||
+        state === 'reconnecting' ||
+        state === 'switching-source'
       ) {
         audioEngine.pause();
         return;
