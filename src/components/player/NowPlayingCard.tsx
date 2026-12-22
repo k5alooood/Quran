@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Maximize2, Pause, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import { audioEngine } from '@/core/audio/audioEngine';
 import { useAppStore } from '@/stores/useAppStore';
@@ -24,6 +24,29 @@ export function NowPlayingCard() {
   const toggleMute = useAppStore((s) => s.toggleMute);
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const setFocusMode = useAppStore((s) => s.setFocusMode);
+  const setMainPlayerVisible = useAppStore((s) => s.setMainPlayerVisible);
+
+  const cardRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMainPlayerVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setMainPlayerVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.35));
+      },
+      { threshold: [0, 0.35, 0.7] },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      setMainPlayerVisible(false);
+    };
+  }, [setMainPlayerVisible]);
 
   const isPlaying = playback.state === 'playing';
   const isError = playback.state === 'error' || playback.state === 'offline';
@@ -66,11 +89,14 @@ export function NowPlayingCard() {
 
   return (
     <section
+      ref={cardRef}
       className="surface-card p-5 sm:p-6 flex flex-col items-center text-center gap-4"
       aria-label="المشغل الرئيسي"
     >
-      {/* Status Badge — static dot (no pulse) per DESIGN_SYSTEM.md */}
+      {/* Status Badge — live region for screen readers */}
       <div
+        role="status"
+        aria-live="polite"
         className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border ${
           isError
             ? 'bg-[var(--color-error-dim)] border-[var(--color-error)]/30 text-[var(--color-error)]'
@@ -105,12 +131,12 @@ export function NowPlayingCard() {
         ))}
       </div>
 
-      {/* Title & Subtitle */}
+      {/* Title & Subtitle (no single-line overflow clip so Arabic descenders stay crisp) */}
       <div className="space-y-1 max-w-full">
-        <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] truncate">
+        <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] leading-normal py-0.5 break-words">
           {playback.title}
         </h2>
-        <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] truncate">
+        <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-normal py-0.5 break-words">
           {playback.subtitle}
         </p>
       </div>

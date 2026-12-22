@@ -69,6 +69,7 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice {
   searchOpen: boolean;
   qiblaOpen: boolean;
   focusMode: boolean;
+  mainPlayerVisible: boolean;
 
   theme: ResolvedTheme;
   themeMode: ThemeMode;
@@ -85,6 +86,7 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice {
   setSearchOpen: (open: boolean) => void;
   setQiblaOpen: (open: boolean) => void;
   setFocusMode: (open: boolean) => void;
+  setMainPlayerVisible: (visible: boolean) => void;
   setTheme: (theme: ResolvedTheme, mode?: ThemeMode) => void;
   setThemeModeSystem: () => void;
   setVolume: (vol: number) => void;

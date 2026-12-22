@@ -54,6 +54,7 @@ export function AppShell({ children }: AppShellProps) {
   const togglePlayPause = useAppStore((s) => s.togglePlayPause);
   const playNextSurah = useAppStore((s) => s.playNextSurah);
   const playPrevSurah = useAppStore((s) => s.playPrevSurah);
+  const mainPlayerVisible = useAppStore((s) => s.mainPlayerVisible);
 
   const stations = useAppStore((s) => s.stations);
   const worldwideStations = useAppStore((s) => s.worldwideStations);
@@ -78,7 +79,10 @@ export function AppShell({ children }: AppShellProps) {
     playback.state === 'reconnecting' ||
     playback.state === 'switching-source';
 
-  const showMiniPlayer = playback.mode !== null && playback.state !== 'idle';
+  const showMiniPlayer =
+    playback.mode !== null &&
+    playback.state !== 'idle' &&
+    !(activeTab === 'home' && mainPlayerVisible);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -158,7 +162,7 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border border-[var(--color-border)]'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-dim)]/50 hover:text-[var(--color-text-primary)] border border-transparent'
@@ -176,7 +180,7 @@ export function AppShell({ children }: AppShellProps) {
             href={TELEGRAM_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--color-primary-dim)]/60 border border-[var(--color-border)] text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] transition-colors"
+            className="min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--color-primary-dim)]/60 border border-[var(--color-border)] text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] transition-colors"
             aria-label="قناة القرآن الكريم مباشر على تيليجرام"
           >
             <span className="flex items-center gap-2">
@@ -188,7 +192,7 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark', 'manual')}
-            className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] transition-colors"
+            className="min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-xl border border-[var(--color-separator)] text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:border-[var(--color-border)] transition-colors"
           >
             <span className="flex items-center gap-2">
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -200,22 +204,22 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile/Tablet Header */}
-        <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/90 backdrop-blur-md border-b border-[var(--color-separator)] px-4 py-2.5 flex items-center justify-between gap-2">
+        {/* Mobile/Tablet Header (never clips brand title on 360px phones) */}
+        <header className="lg:hidden sticky top-0 z-[var(--z-header)] bg-[var(--color-bg)]/90 backdrop-blur-md border-b border-[var(--color-separator)] px-2 sm:px-4 py-2 flex items-center justify-between gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="min-h-[44px] flex items-center gap-2.5 min-w-0 text-start"
+            className="min-h-[44px] flex items-center gap-2 min-w-0 text-start shrink-0"
           >
-            <span className="w-9 h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
               <img src="./icon-simple.svg" alt="" className="w-5 h-5" />
             </span>
-            <span className="font-display font-bold text-base text-[var(--color-text-primary)] truncate">
+            <span className="font-display font-bold text-sm sm:text-base text-[var(--color-text-primary)] whitespace-nowrap">
               القرآن الكريم مباشر
             </span>
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -387,12 +391,12 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`bnav-item flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+                className={`bnav-item flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
                   active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                <span className="truncate max-w-full px-1">{item.label}</span>
+                <span className="leading-normal whitespace-nowrap">{item.label}</span>
               </button>
             );
           })}

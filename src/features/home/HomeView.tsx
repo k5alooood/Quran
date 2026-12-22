@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronLeft, Compass, Radio, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronLeft, Compass, Radio, Sparkles, Sun } from 'lucide-react';
 import { NowPlayingCard } from '@/components/player/NowPlayingCard';
-import { detectLocation } from '@/services/locationService';
+import { detectLocation, getLocationEpoch, isLocationUnresolved } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
   getLocalDateKey,
   getNextPrayer,
   getPrayerDisplayName,
+  getSunriseInfo,
 } from '@/services/prayerService';
 import { useAppStore } from '@/stores/useAppStore';
 import type { LocationData, PrayerSchedule } from '@/types/domain';
@@ -43,30 +44,59 @@ function NextPrayerQuickChip({
   }, []);
 
   const nextPrayer = useMemo(() => {
+    if (!schedule || !location) return null;
+    return getNextPrayer(schedule, nowMs, location);
+  }, [location, schedule, nowMs]);
+
+  const sunriseInfo = useMemo(() => {
     if (!schedule) return null;
-    return getNextPrayer(schedule, nowMs);
+    return getSunriseInfo(schedule, nowMs);
   }, [schedule, nowMs]);
 
-  if (!nextPrayer || !location) return null;
+  if (!location || isLocationUnresolved(location)) {
+    return (
+      <button
+        type="button"
+        onClick={onOpenPrayer}
+        className="w-full surface-card px-4 py-3 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-[var(--color-primary)]">مواقيت الصلاة</div>
+          <div className="text-xs text-[var(--color-text-secondary)]">
+            {location ? 'تعذر تحديد موقعك — اختر مدينتك' : 'جاري تحديد موقعك...'}
+          </div>
+        </div>
+        <ChevronLeft className="w-4 h-4 text-[var(--color-text-muted)] shrink-0" />
+      </button>
+    );
+  }
+
+  if (!nextPrayer) return null;
 
   return (
     <button
       type="button"
       onClick={onOpenPrayer}
-      className="w-full surface-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
+      className="w-full surface-card px-4 py-3 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
     >
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-0.5">
         <div className="text-xs text-[var(--color-text-muted)]">
-          الصلاة القادمة · {location.city || 'مكة المكرمة'}
+          الصلاة القادمة · {location.city || 'موقعك'}
         </div>
-        <div className="font-display font-bold text-lg text-[var(--color-text-primary)]">
+        <div className="font-display font-bold text-lg text-[var(--color-text-primary)] leading-snug">
           {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))} —{' '}
           <span className="text-[var(--color-primary)] tabular-nums">
             {toArabicDigits(nextPrayer.prayer.timeStr)}
           </span>
         </div>
+        {sunriseInfo && (
+          <div className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] tabular-nums">
+            <Sun className="w-3.5 h-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+            <span>الشروق — {sunriseInfo.item.timeStr}</span>
+          </div>
+        )}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <span className="text-sm font-extrabold text-[var(--color-primary)] tabular-nums">
           {formatCountdownWordsAr(nextPrayer.remainingMs)}
         </span>
@@ -80,18 +110,21 @@ export function HomeView() {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
   const stations = useAppStore((s) => s.stations);
-  const lastStationId = useAppStore((s) => s.lastStationId);
   const playStation = useAppStore((s) => s.playStation);
   const location = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
   const madhab = useAppStore((s) => s.madhab);
 
   const [dateKey, setDateKey] = useState(() => getLocalDateKey());
-  const featuredStation = stations.find((st) => st.id === lastStationId) ?? stations[0];
 
   useEffect(() => {
     if (!location) {
-      void detectLocation().then(setLocation);
+      const epoch = getLocationEpoch();
+      void detectLocation().then((loc) => {
+        if (getLocationEpoch() === epoch) {
+          setLocation(loc);
+        }
+      });
     }
   }, [location, setLocation]);
 
@@ -139,60 +172,32 @@ export function HomeView() {
   }, [location, madhab, dateKey]);
 
   return (
-    <div className="space-y-4">
-      {/* Hero Banner */}
-      <section className="surface-card p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
-            <span>بث مباشر على مدار الساعة</span>
-          </span>
-          <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-            {dayStr} — {hijriStr || gregStr}
-          </span>
-        </div>
-
-        <div className="space-y-1.5">
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--color-text-primary)]">
+    <div className="space-y-3">
+      {/* Compact Header Card — keeps Main Player controls visible above the fold */}
+      <section className="surface-card px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] leading-snug">
             القرآن الكريم مباشر
           </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] max-w-xl leading-relaxed">
-            استمع لإذاعات القرآن الكريم الرسمية وأشهر القرّاء، تلاوات كاملة، مواقيت الصلاة بدقة،
-            اتجاه القبلة، والأذكار اليومية.
+          <p className="text-xs font-semibold text-[var(--color-text-muted)]">
+            {dayStr} — {hijriStr || gregStr}
           </p>
         </div>
-
-        <div className="flex items-center gap-3 flex-wrap">
-          <button
-            type="button"
-            onClick={() => {
-              if (featuredStation) playStation(featuredStation);
-            }}
-            className="px-6 py-3 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold text-sm shadow-md hover:opacity-95 transition-opacity"
-          >
-            {featuredStation
-              ? `استمع الآن — ${featuredStation.name}`
-              : 'استمع الآن — إذاعة القاهرة'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('recitations')}
-            className="px-4 py-3 rounded-full border border-[var(--color-border)] text-sm font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] transition-colors"
-          >
-            تصفح التلاوات
-          </button>
-        </div>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] shrink-0">
+          <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
+          <span>بث مباشر</span>
+        </span>
       </section>
 
-      {/* Next Prayer Quick Chip (isolated timer avoids re-rendering HomeView) */}
+      {/* Main Audio Player (immediately reachable without redundant duplicate play button) */}
+      <NowPlayingCard />
+
+      {/* Next Obligatory Prayer Quick Chip (Sunrise shown separately) */}
       <NextPrayerQuickChip
         schedule={schedule}
         location={location}
         onOpenPrayer={() => setActiveTab('prayer')}
       />
-
-      {/* Main Audio Player */}
-      <NowPlayingCard />
 
       {/* Quick Stations Strip */}
       <section className="surface-card p-4 sm:p-5 space-y-3" aria-label="إذاعات مختارة">
@@ -221,7 +226,7 @@ export function HomeView() {
                 {st.country}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[var(--color-text-primary)] truncate">
+                <span className="block text-sm font-bold text-[var(--color-text-primary)] leading-normal py-0.5 break-words">
                   {st.name}
                 </span>
                 <span className="block text-xs text-[var(--color-text-muted)]">{st.cat}</span>

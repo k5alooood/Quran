@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Bell, BellOff, Compass, MapPin, RefreshCw } from 'lucide-react';
 import { GoldSelect } from '@/components/ui/GoldSelect';
 import {
   PRESET_CITIES,
+  bumpLocationEpoch,
   detectGpsLocation,
   detectLocation,
+  getLocationEpoch,
+  isLocationUnresolved,
   saveCachedLocation,
 } from '@/services/locationService';
 import {
@@ -12,6 +15,7 @@ import {
   getLocalDateKey,
   getNextPrayer,
   getPrayerDisplayName,
+  getSunriseInfo,
 } from '@/services/prayerService';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatCountdownClockAr, toArabicDigits } from '@/utils/arabic';
@@ -28,14 +32,15 @@ export function PrayerTimesView() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const dateKey = getLocalDateKey(new Date(nowMs));
   const [detecting, setDetecting] = useState(false);
-  const takbeerRef = useRef<HTMLAudioElement | null>(null);
-  const lastAlertedTsRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!location) {
+      const epoch = getLocationEpoch();
       setDetecting(true);
       void detectLocation().then((loc) => {
-        setLocation(loc);
+        if (getLocationEpoch() === epoch) {
+          setLocation(loc);
+        }
         setDetecting(false);
       });
     }
@@ -66,29 +71,30 @@ export function PrayerTimesView() {
   }, [location, madhab, dateKey]);
 
   const nextPrayer = useMemo(() => {
+    if (!schedule || !location) return null;
+    return getNextPrayer(schedule, nowMs, location);
+  }, [location, schedule, nowMs]);
+
+  const sunriseInfo = useMemo(() => {
     if (!schedule) return null;
-    return getNextPrayer(schedule, nowMs);
+    return getSunriseInfo(schedule, nowMs);
   }, [schedule, nowMs]);
 
-  useEffect(() => {
-    if (!prayerBellEnabled || !nextPrayer) return;
-    if (nextPrayer.remainingMs <= 1000 && lastAlertedTsRef.current !== nextPrayer.prayer.ts) {
-      lastAlertedTsRef.current = nextPrayer.prayer.ts;
-      if (!takbeerRef.current) {
-        takbeerRef.current = new Audio('./audio/takbeer.mp3');
-      }
-      void takbeerRef.current.play().catch(() => {});
-    }
-  }, [prayerBellEnabled, nextPrayer]);
+  const unresolved = isLocationUnresolved(location);
 
   const handleGpsRefresh = async () => {
+    const epoch = bumpLocationEpoch();
     setDetecting(true);
     try {
       const gpsLoc = await detectGpsLocation();
-      setLocation(gpsLoc);
+      if (getLocationEpoch() === epoch) {
+        setLocation(gpsLoc);
+      }
     } catch {
       const ipLoc = await detectLocation(true);
-      setLocation(ipLoc);
+      if (getLocationEpoch() === epoch) {
+        setLocation(ipLoc);
+      }
     } finally {
       setDetecting(false);
     }
@@ -179,6 +185,7 @@ export function PrayerTimesView() {
           onChange={(cityName) => {
             const preset = PRESET_CITIES.find((c) => c.city === cityName);
             if (preset) {
+              bumpLocationEpoch();
               saveCachedLocation(preset);
               setLocation(preset);
             }
@@ -187,11 +194,28 @@ export function PrayerTimesView() {
         />
       </div>
 
-      {/* Next Prayer Countdown */}
+      {/* Unresolved Location Banner */}
+      {unresolved && (
+        <div
+          role="status"
+          className="p-3 rounded-xl bg-[var(--color-primary-dim)] border border-[var(--color-primary)]/40 text-xs font-semibold text-[var(--color-text-primary)] flex items-center justify-between gap-2 flex-wrap"
+        >
+          <span>تعذر تحديد موقعك تلقائيًا — اختر مدينتك أو اضغط زر تحديث الموقع لدقة المواقيت.</span>
+          <button
+            type="button"
+            onClick={() => void handleGpsRefresh()}
+            className="touch-target px-3 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold"
+          >
+            تحديد موقعي
+          </button>
+        </div>
+      )}
+
+      {/* Next Obligatory Prayer Countdown (Sunrise shown separately) */}
       {nextPrayer && location && (
         <div className="rounded-2xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] p-4 text-center space-y-1">
           <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-            الصلاة القادمة{schedule?.isFallback ? ' · مكة المكرمة' : ''}
+            الصلاة القادمة{unresolved ? ' (تقريبي — اختر مدينتك)' : ''}
           </div>
           <div className="font-display font-bold text-2xl text-[var(--color-text-primary)]">
             {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))}
@@ -202,6 +226,11 @@ export function PrayerTimesView() {
           <div className="text-xs text-[var(--color-text-muted)]">
             الأذان الساعة {toArabicDigits(nextPrayer.prayer.timeStr)}
           </div>
+          {sunriseInfo && (
+            <div className="pt-1 text-xs font-semibold text-[var(--color-text-secondary)] tabular-nums">
+              الشروق — {sunriseInfo.item.timeStr}
+            </div>
+          )}
         </div>
       )}
 

@@ -67,6 +67,9 @@
   top: -100px;
   inset-inline-start: 16px;
   z-index: var(--z-top);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: var(--color-primary);
   color: var(--color-primary-contrast);
   font-weight: 700;
@@ -108,10 +111,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom warm gold range slider */
+/* Custom warm gold range slider with accessible 44px touch target */
 input[type='range'].gold-slider {
   -webkit-appearance: none;
   appearance: none;
+  height: 44px;
   background: transparent;
   cursor: pointer;
 }
@@ -122,12 +126,27 @@ input[type='range'].gold-slider::-webkit-slider-runnable-track {
   background: var(--color-primary-dim);
 }
 
+input[type='range'].gold-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-primary-dim);
+}
+
 input[type='range'].gold-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5px;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 8px var(--color-primary-glow);
+}
+
+input[type='range'].gold-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: var(--color-primary);
   border: 2px solid var(--color-surface);

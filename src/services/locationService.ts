@@ -3,6 +3,49 @@ import type { LocationData } from '@/types/domain';
 
 const CACHE_KEY = 'qr_location_v3';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const GEO_BACKOFF_KEY = 'qr_geo_backoff_v1';
+const GEO_BACKOFF_MS = 30 * 60 * 1000;
+
+let locationEpoch = 0;
+
+export function getLocationEpoch(): number {
+  return locationEpoch;
+}
+
+export function bumpLocationEpoch(): number {
+  locationEpoch += 1;
+  return locationEpoch;
+}
+
+export function isLocationUnresolved(loc: LocationData | null | undefined): boolean {
+  return !loc || loc.src === 'fallback';
+}
+
+function readGeoBackoff(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(GEO_BACKOFF_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function isEndpointBackedOff(url: string): boolean {
+  const until = readGeoBackoff()[url];
+  return typeof until === 'number' && until > Date.now();
+}
+
+function markEndpointBackoff(url: string, durationMs = GEO_BACKOFF_MS): void {
+  try {
+    const current = readGeoBackoff();
+    current[url] = Date.now() + durationMs;
+    localStorage.setItem(GEO_BACKOFF_KEY, JSON.stringify(current));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export const PRESET_CITIES: readonly LocationData[] = [
   {
@@ -314,6 +357,17 @@ function localizeCityName(city: string): string {
 async function detectFromIp(): Promise<LocationData | null> {
   const endpoints = [
     {
+      url: 'https://get.geojs.io/v1/ip/geo.json',
+      map: (d: Record<string, unknown>) => ({
+        lat: Number(d.latitude),
+        lon: Number(d.longitude),
+        city: String(d.city ?? ''),
+        country: String(d.country ?? ''),
+        cc: String(d.country_code ?? ''),
+        tz: String(d.timezone ?? 'UTC'),
+      }),
+    },
+    {
       url: 'https://ipwho.is/',
       map: (d: Record<string, unknown>) => ({
         lat: Number(d.latitude),
@@ -325,17 +379,6 @@ async function detectFromIp(): Promise<LocationData | null> {
           d.timezone && typeof d.timezone === 'object'
             ? String((d.timezone as { id?: unknown }).id ?? 'UTC')
             : String(d.timezone ?? 'UTC'),
-      }),
-    },
-    {
-      url: 'https://get.geojs.io/v1/ip/geo.json',
-      map: (d: Record<string, unknown>) => ({
-        lat: Number(d.latitude),
-        lon: Number(d.longitude),
-        city: String(d.city ?? ''),
-        country: String(d.country ?? ''),
-        cc: String(d.country_code ?? ''),
-        tz: String(d.timezone ?? 'UTC'),
       }),
     },
     {
@@ -352,8 +395,13 @@ async function detectFromIp(): Promise<LocationData | null> {
   ];
 
   for (const ep of endpoints) {
+    if (isEndpointBackedOff(ep.url)) continue;
     try {
       const res = await fetchWithTimeout(ep.url, 5000);
+      if (res.status === 429 || res.status === 403) {
+        markEndpointBackoff(ep.url);
+        continue;
+      }
       const ct = res.headers.get('content-type') || '';
       if (!res.ok || !ct.includes('application/json')) continue;
       const raw = (await res.json()) as Record<string, unknown>;

@@ -7,9 +7,9 @@ export const PRIMARY_STATIONS: readonly RadioStation[] = [
     cat: 'رسمية',
     country: '🇪🇬',
     countryCode: 'EG',
-    url: 'https://cairo-quran-relay.k5alooood.workers.dev',
-    bk: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
-    bk2: 'https://n0a.radiojar.com/8s5u5tpdtwzuv',
+    url: 'https://cairo-quran-relay.k5alooood.workers.dev/',
+    bk: 'https://cairo-quran-relay.k5alooood.workers.dev/?mode=redirect',
+    bk2: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
   },
   {
     id: 'shj',

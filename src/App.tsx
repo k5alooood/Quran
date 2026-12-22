@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { HomeView } from '@/features/home/HomeView';
 import { PwaPrompts } from '@/pwa/PwaPrompts';
 import { PwaSplashScreen } from '@/pwa/PwaSplashScreen';
+import { usePrayerAlert } from '@/hooks/usePrayerAlert';
 import {
   getTelegramWebApp,
   initTelegramMiniApp,
@@ -68,6 +69,8 @@ export function App() {
   useEffect(() => {
     initFromStorage();
   }, [initFromStorage]);
+
+  usePrayerAlert();
 
   useEffect(() => {
     if (initTelegramMiniApp(theme)) return;

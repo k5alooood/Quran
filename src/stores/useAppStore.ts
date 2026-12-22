@@ -24,6 +24,7 @@ export const useAppStore = create<AppState>()((...a) => {
     searchOpen: false,
     qiblaOpen: false,
     focusMode: false,
+    mainPlayerVisible: false,
 
     theme: 'dark',
     themeMode: 'system',
@@ -141,6 +142,7 @@ export const useAppStore = create<AppState>()((...a) => {
     setSearchOpen: (open) => set({ searchOpen: open }),
     setQiblaOpen: (open) => set({ qiblaOpen: open }),
     setFocusMode: (open) => set({ focusMode: open }),
+    setMainPlayerVisible: (visible) => set({ mainPlayerVisible: visible }),
 
     setTheme: (theme, mode = 'manual') => {
       applyDomTheme(theme);

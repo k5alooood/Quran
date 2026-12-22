@@ -105,6 +105,14 @@ export const PRAYER_KEYS: readonly PrayerKey[] = [
   'isha',
 ];
 
+export const OBLIGATORY_PRAYER_KEYS: readonly PrayerKey[] = [
+  'fajr',
+  'dhuhr',
+  'asr',
+  'maghrib',
+  'isha',
+];
+
 export function getLocalDateKey(date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -293,14 +301,24 @@ export function getPrayerDisplayName(
   return prayer.nameAr;
 }
 
+export function getSunriseInfo(
+  schedule: PrayerSchedule,
+  nowMs = Date.now(),
+): { item: PrayerTimeItem; passed: boolean } | null {
+  const sunrise = schedule.prayers.find((p) => p.key === 'sunrise');
+  if (!sunrise) return null;
+  return { item: sunrise, passed: sunrise.ts <= nowMs };
+}
+
 export function getNextPrayer(
   schedule: PrayerSchedule,
   nowMs = Date.now(),
+  location?: LocationData,
 ): { prayer: PrayerTimeItem; remainingMs: number; isTomorrow: boolean } | null {
-  const prayers = schedule.prayers;
-  if (!prayers.length) return null;
+  const obligatory = schedule.prayers.filter((p) => OBLIGATORY_PRAYER_KEYS.includes(p.key));
+  if (!obligatory.length) return null;
 
-  for (const p of prayers) {
+  for (const p of obligatory) {
     if (p.ts > nowMs) {
       return {
         prayer: p,
@@ -310,8 +328,36 @@ export function getNextPrayer(
     }
   }
 
-  const fajr = prayers[0];
+  // After Isha: compute tomorrow's actual astronomical Fajr when location is known (DST-safe)
+  const fajr = obligatory[0];
   if (!fajr) return null;
+  if (location) {
+    const { calcDate } = resolveCalendarDateForTimezone(new Date(nowMs), location.timezone);
+    const tomorrowDate = new Date(
+      calcDate.getFullYear(),
+      calcDate.getMonth(),
+      calcDate.getDate() + 1,
+      12,
+      0,
+      0,
+    );
+    const params = getCalculationParams(schedule.methodKey, schedule.madhab);
+    const coords = new Coordinates(location.lat, location.lon);
+    const tomorrowPt = new PrayerTimes(coords, tomorrowDate, params);
+    const { timeStr, timeRaw } = formatPrayerTime(tomorrowPt.fajr, location.timezone);
+    const tomorrowTs = tomorrowPt.fajr.getTime();
+    return {
+      prayer: {
+        ...fajr,
+        timeStr,
+        timeRaw,
+        ts: tomorrowTs,
+      },
+      remainingMs: Math.max(0, tomorrowTs - nowMs),
+      isTomorrow: true,
+    };
+  }
+
   const tomorrowFajrTs = fajr.ts + 24 * 60 * 60 * 1000;
   return {
     prayer: { ...fajr, ts: tomorrowFajrTs },
