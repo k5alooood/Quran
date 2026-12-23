@@ -332,17 +332,17 @@ export function AppShell({ children }: AppShellProps) {
         >
           {children}
           <footer className="mt-6 pt-3 border-t border-[var(--color-separator)] text-center text-sm text-[var(--color-text-muted)]">
-            <p className="inline-flex items-center justify-center gap-1 flex-wrap">
-              <span>تصميم</span>
+            <p className="inline-flex items-center justify-center flex-wrap gap-y-0.5">
+              <span>تصميم</span>{' '}
               <a
                 href="https://www.linkedin.com/in/k5aloood"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-[var(--color-primary)] hover:underline"
+                className="font-bold text-[var(--color-primary)] hover:underline mx-1"
               >
                 خالد سامح
-              </a>
-              <span dir="ltr">v٧٫٢٫١</span>
+              </a>{' '}
+              <span>إصدار رقم ٧٫٢٫١</span>
             </p>
           </footer>
         </main>

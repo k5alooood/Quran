@@ -247,10 +247,8 @@ export function SettingsView() {
 
       {/* Version Info (signature moved to shared AppShell footer across all sections) */}
       <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm">
-        <span className="font-semibold text-[var(--color-text-primary)]">إصدار التطبيق</span>
-        <span className="font-bold text-[var(--color-text-secondary)] tabular-nums" dir="ltr">
-          v7.2.1
-        </span>
+        <span className="font-semibold text-[var(--color-text-primary)]">رقم الإصدار</span>
+        <span className="font-bold text-[var(--color-text-secondary)] tabular-nums">٧٫٢٫١</span>
       </div>
 
       <ConfirmDialog
