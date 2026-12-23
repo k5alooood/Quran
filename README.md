@@ -1,23 +1,24 @@
 <div align="center" dir="rtl">
 
-![القرآن الكريم مباشر — QuranKareem.live v7.2.1](docs/banner-v7.jpg)
+![القرآن الكريم مباشر — QuranKareem.live 7.2.1](docs/banner-v721.jpg)
 
 # القرآن الكريم مباشر — QuranKareem.live
 
-**تطبيق ويب تقدمي (PWA) مجاني وسريع لبث إذاعات القرآن الكريم على مدار الساعة، والتلاوات الكاملة دون إنترنت، ومواقيت الصلاة، وبوصلة القبلة، والأذكار، والسبحة الرقمية.**
+**تطبيق ويب تقدمي (PWA) مجاني وسريع لبث إذاعات القرآن الكريم على مدار الساعة، والتلاوات الكاملة بدون إنترنت، ومواقيت الصلاة الدقيقة، وبوصلة القبلة، والأذكار اليومية، والسبحة الرقمية — بلا إعلانات وبلا تتبع.**
 
-[![Version](https://img.shields.io/badge/الإصدار-v7.2.1-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v7.2.1)
-[![Live](https://img.shields.io/badge/الموقع%20المباشر-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
-[![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-0%20Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/V7.1_ACCESSIBILITY_REPORT.md)
-[![License](https://img.shields.io/badge/React%2019%20%C2%B7%20TypeScript-Vite%206-D4AF37?style=for-the-badge&labelColor=0E0D0A)](package.json)
+[![الإصدار](https://img.shields.io/badge/الإصدار-7.2.1-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/blob/main/CHANGELOG.md)
+[![الموقع المباشر](https://img.shields.io/badge/الموقع-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
+[![تيليجرام](https://img.shields.io/badge/Telegram_Mini_App-@Quran__Live24h-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://t.me/Quran_Live24h_bot/app)
+[![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2_AA-0_Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/V7.1_ACCESSIBILITY_REPORT.md)
+[![التقنية](https://img.shields.io/badge/React_19_·_TypeScript-Vite_6-D4AF37?style=for-the-badge&labelColor=0E0D0A)](package.json)
 
-[🌐 فتح التطبيق مباشرًا](https://qurankareem.live) · [🇬🇧 English README](README.en.md) · [📋 التقرير الهندسي V7.1](docs/V7.1_ENGINEERING_REPORT.md)
+[🌐 فتح التطبيق مباشرًا](https://qurankareem.live) · [📱 تطبيق تيليجرام](https://t.me/Quran_Live24h_bot/app) · [📣 قناة @Quran_Live24h](https://t.me/Quran_Live24h) · [🇬🇧 English README](README.en.md)
 
 </div>
 
 ---
 
-## لقطات من الواجهة (`v7.2.1`)
+## لقطات من الواجهة (`7.2.1`)
 
 <div align="center">
   <table>
@@ -29,7 +30,7 @@
     <tr>
       <td><img src="docs/screenshots/v7-mobile-dark.png" width="220" alt="الوضع الداكن على الجوال" /></td>
       <td><img src="docs/screenshots/v7-mobile-light.png" width="220" alt="الوضع الفاتح على الجوال" /></td>
-      <td><img src="docs/screenshots/v7-desktop-light.png" width="420" alt="واجهة سطح المكتب" /></td>
+      <td><img src="docs/screenshots/v7-desktop-light.png" width="420" alt="واجهة سطح المكتب بالوضع الفاتح" /></td>
     </tr>
   </table>
 </div>
@@ -40,51 +41,53 @@
 
 <div align="center">
 
-![استعراض مزايا القرآن الكريم مباشر v7.1](docs/features-showcase-v7.jpg)
+![استعراض مزايا القرآن الكريم مباشر 7.2.1](docs/features-showcase-v721.jpg)
 
 </div>
 
 | القسم | التفاصيل |
 |---|---|
-| **الإذاعات المباشرة والتبديل التلقائي** | **٣٨ إذاعة رئيسية** (رسمية وقراء) + **٥٩ إذاعة دولية** موثقة عبر ٨ دول، مع محرك تبديل تلقائي ذكي (`FailoverEngine`) يقيّم صحة البث، ويستخدم قاطع دائرة وتراجعًا أسيًا عشوائيًا. |
-| **التلاوات الكاملة والعمل دون اتصال** | تكامل مع **MP3 Quran API v3** لجميع السور الـ **١١٤** مع حفظ التلاوات محليًا في `quran-offline-audio-v1`، ودعم **HTTP 206 Range Requests** للتقديم والتأخير، والتنقل بين السور المحفوظة، وميزة «متابعة آخر تلاوة». |
-| **محرك صوتي موحّد** | آلة حالات منتهية (`AudioEngine`) تمنع تداخل الإذاعات والتلاوات وحالات السباق، مع تدرّج ناعم للصوت (`Fade-in / Fade-out`)، ومعالجة `NotAllowedError` في مسار `HLS.js` المحمّل مؤجّلًا، و`Media Session API`، ووضع التركيز. |
-| **مواقيت الصلاة وبوصلة القبلة** | حسابات محلية دقيقة عبر `Adhan JS` لـ **٣٩ دولة**، مع اختيار مذهب العصر (الشافعي/الحنفي)، تنبيه التكبير الاختياري، وتعريب أسماء المدن، وبوصلة قبلة متعددة الطبقات (`AbsoluteOrientationSensor` + `deviceorientationabsolute` + `iOS Safari` + زر `GPS` مباشر) مع مرشح دائري عبر حد 0/360°. |
-| **الأذكار والسبحة الرقمية** | أذكار الصباح والمساء والأدعية المأثورة الموثقة مع تتبّع التقدم اليومي، وسبحة رقمية بأهداف قابلة للتبديل (`٣٣`، `٦٦`، `٩٩`، `١٠٠`، `١٠٠٠`) واهتزاز لطيف ونوافذ تأكيد مخصّصة بالهوية الذهبية. |
-| **البحث السريع الموحد والروابط العميقة** | اختصار `/` أو `Ctrl+K` للبحث الفوري باللغة العربية (تجاهل التشكيل وتطبيع الألف وتحمل الأخطاء الإملائية) عبر الإذاعات، السور الـ ١١٤، والقرّاء، مع دعم كامل للروابط العميقة (`?s=eg`, `?s=ad`) واختصارات PWA. |
-| **هوية بصرية وإتاحة WCAG 2.2 AA** | هوية ذهبية دافئة (`#D4AF37` داكن / `#7A5A16` فاتح) مع خطي **Cairo** و**Amiri** و**Readex Pro** للأرقام العربية الهندية، وتحديث آمن للـ Service Worker (`prompt`)، و**٠ مخالفات** في فحص `axe-core` بالوضعين الداكن والفاتح. |
+| **الإذاعات المباشرة ٢٤/٧** | **38 إذاعة رئيسية** (رسمية وقرّاء) + **59 إذاعة دولية** موثّقة عبر 8 دول، مع محرك تبديل تلقائي ذكي (`FailoverEngine`) يقيّم صحة الروابط بقاطع دائرة وتراجع أسي عشوائي، وبروكسي `cairo-quran-relay` (`200 OK audio/mpeg`) لضمان ثبات إذاعة القرآن الكريم من القاهرة داخل تطبيق تيليجرام. |
+| **التلاوات بدون إنترنت** | تكامل مع **MP3 Quran API v3** لجميع السور الـ **114** مع الحفظ المحلي الصريح في `quran-offline-audio-v1`، ودعم **HTTP 206 Range Requests** للتقديم والتأخير دون اتصال، والتنقل بين السور المحفوظة ومتابعة آخر تلاوة. |
+| **محرك صوتي موحّد ومحصّن للخلفية** | آلة حالات منتهية (`AudioEngine`) مع وحدتي `audioFade.ts` (حسم مضمون للـ Promises وتخطّي التلاشي عند إخفاء الشاشة) و`mediaSession.ts` (أيقونات مطلقة وأزرار شاشة القفل)، وحماية ضد سباق `hls.js`، ومراقبة `ended` و`stalled`/`waiting` لاستعادة البث أثناء قفل الشاشة والسكون. |
+| **مواقيت الصلاة والقبلة** | حسابات محلية دقيقة عبر `Adhan JS` لـ **39 دولة** مع **اشتقاق التاريخ من المنطقة الزمنية للمدينة** لمنع انزياح اليوم عند اختلاف ساعة الجهاز، فصل **الشروق** عن الفروض الخمسة، حساب فجر الغد فلكيًا، وتسميات `ساعة · دقيقة · ثانية`، وبوصلة قبلة متعددة الطبقات مع مرشح دائري عبر 0/360°. |
+| **الأذكار والسبحة الرقمية** | أذكار الصباح والمساء والأدعية المأثورة الموثّقة مع **تصفير تلقائي عند منتصف الليل** (`syncAzkarDate`)، وسبحة رقمية بأهداف قابلة للتبديل (`33`، `66`، `99`، `100`، `1000`) واهتزاز لطيف وحوارات تأكيد بالهوية الذهبية. |
+| **البحث السريع والتنقل والروابط** | اختصار `/` أو `Ctrl+K` للبحث العربي (تجاهل التشكيل وتطبيع الألف)، دعم كامل لزر الرجوع في Android والمتصفح (`history.pushState`/`popstate`)، والروابط العميقة (`?s=eg`، `?s=ad`)، واختصارات PWA المثبّتة بأيقونات `maskable` ممتدة للحواف. |
+| **تكامل تيليجرام الذكي** | يعمل التطبيق كـ [Telegram Mini App](https://t.me/Quran_Live24h_bot/app) مع تحميل كسول لـ SDK داخل بيئة تيليجرام فقط، وناشر تلقائي (`telegram-post.mjs` عبر GitHub Actions) لأذكار الصباح والمساء والنوم والجمعة وأحاديث الصحيحين والمناسبات الهجرية (`HIJRI_OFFSET`). |
+| **الخصوصية والهوية البصرية** | هوية ذهبية هادئة (`#D4AF37` داكن / `#7A5A16` فاتح / `#855e14` للتباين في الفاتح) بخطوط محلية (**Cairo** · **Amiri** · **Readex Pro**)، تتبع وضع النظام تلقائيًا لأول زيارة، إفصاح واضح للخصوصية، ومسح كامل للبيانات والكاش وIndexedDB عند إعادة التعيين — **بلا إعلانات وبلا تتبع**. |
 
 ---
 
 ## التقنيات المستخدمة
 
 - **الواجهة واللغة**: React 19 · TypeScript (Strict Mode) · Vite 6 · Tailwind CSS v4
-- **الحالة والبيانات**: Zustand · TanStack Query · Zod · Dexie.js (IndexedDB)
-- **الصوت والفلك**: HLS.js (Lazy-loaded) · Adhan JS
+- **الحالة والتخزين**: Zustand (Slices) · TanStack Query · Zod · Dexie.js (IndexedDB)
+- **الصوت والفلك**: HLS.js (Lazy-loaded) · Adhan JS · Media Session API
 - **PWA والكاش**: `vite-plugin-pwa` (`injectManifest`) · Workbox (`RangeRequests`, `Precaching`, `StaleWhileRevalidate`)
-- **الجودة والاختبارات**: Vitest · Playwright · `@axe-core/playwright` · ESLint · Prettier
+- **الجودة والاختبارات**: Vitest (`36/36`) · Playwright (`8/8`) · `@axe-core/playwright` (`0` مخالفات) · ESLint · Prettier
 
 ---
 
 ## أوامر التطوير والاختبار
 
 ```bash
-npm ci                 # تثبيت الاعتماديات المقفلة
-npm run dev            # تشغيل بيئة التطوير المحلية
-npm run typecheck      # فحص TypeScript الصارم
-npm run lint           # فحص ESLint
-npm run format:check   # فحص تنسيق Prettier
-npm run test           # اختبارات الوحدات (25/25)
-npm run test:e2e       # اختبارات المتصفح والعمل دون اتصال والقبلة وAxe-core (7/7)
-npm run validate:stations # التحقق من هوية الإذاعات وخلوها من التكرار
-npm run build          # بناء نسخة الإنتاج الثابتة في dist/
-npm run preview        # معاينة نسخة الإنتاج محليًا
+npm ci                    # تثبيت الاعتماديات المقفلة
+npm run dev               # تشغيل بيئة التطوير المحلية
+npm run lint              # فحص ESLint
+npm run format:check      # فحص تنسيق Prettier
+npm run typecheck         # فحص TypeScript الصارم
+npm run test              # اختبارات الوحدات (8 ملفات · 36 اختبارًا)
+npm run validate:stations # التحقق من هوية الإذاعات (38 رئيسية · 59 دولية)
+npm run build             # بناء نسخة الإنتاج الثابتة في dist/
+npm run test:e2e          # اختبارات المتصفح والعمل دون اتصال والقبلة وAxe-core (8/8)
+npm run preview           # معاينة نسخة الإنتاج محليًا
 ```
 
 ---
 
-## التوثيق الهندسي والتقارير
+## التوثيق الهندسي
 
+- [سجل التغييرات CHANGELOG](CHANGELOG.md) · [معمارية التطبيق](docs/ARCHITECTURE.md)
 - [التقرير الهندسي V7.1](docs/V7.1_ENGINEERING_REPORT.md) · [تقرير الاختبارات](docs/V7.1_TEST_REPORT.md) · [مصفوفة تكافؤ الميزات](docs/V7.1_FEATURE_PARITY.md)
 - [تقرير التشغيل دون اتصال](docs/V7.1_OFFLINE_AUDIO_REPORT.md) · [تقرير الإذاعات](docs/V7.1_RADIO_VALIDATION.md) · [تقرير إمكانية الوصول](docs/V7.1_ACCESSIBILITY_REPORT.md)
 - [تقرير الأداء](docs/V7.1_PERFORMANCE_REPORT.md) · [دليل النشر على GitHub Pages](docs/V7.1_DEPLOYMENT_GUIDE.md) · [دليل التراجع](docs/V7.1_ROLLBACK_GUIDE.md)
@@ -93,6 +96,6 @@ npm run preview        # معاينة نسخة الإنتاج محليًا
 
 <div align="center" dir="rtl">
 
-**تم التطوير بواسطة [خالد سامح](https://www.linkedin.com/in/k5aloood)** · `https://qurankareem.live`
+[**خالد سامح**](https://www.linkedin.com/in/k5aloood) · `qurankareem.live` · `7.2.1`
 
 </div>
