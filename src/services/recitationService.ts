@@ -1,4 +1,4 @@
-import { db } from '@/core/storage/db';
+import { OFFLINE_AUDIO_CACHE, db } from '@/core/storage/db';
 import { RecitersApiResponseSchema, RiwayatApiResponseSchema } from '@/core/validation/schemas';
 import { getSurahName } from '@/data/surahs';
 import type { DownloadRecord, Reciter, Riwayah } from '@/types/domain';
@@ -9,10 +9,9 @@ import {
 } from '@/utils/recitationHelpers';
 import { isSafeHttpsUrl } from '@/utils/urlSafety';
 
-export { buildSurahAudioUrl, getMoshafSurahIds, pickPreferredMoshaf };
+export { OFFLINE_AUDIO_CACHE, buildSurahAudioUrl, getMoshafSurahIds, pickPreferredMoshaf };
 
 const API_BASE = 'https://mp3quran.net/api/v3';
-export const OFFLINE_AUDIO_CACHE = 'quran-offline-audio-v1';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 const inflightRequests = new Map<string, Promise<unknown>>();

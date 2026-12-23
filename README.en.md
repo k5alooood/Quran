@@ -1,12 +1,12 @@
 <div align="center">
 
-![Quran Kareem Live — QuranKareem.live v7.1.0](docs/banner-v7.jpg)
+![Quran Kareem Live — QuranKareem.live v7.2.1](docs/banner-v7.jpg)
 
 # Quran Kareem Live — القرآن الكريم مباشر
 
 **A fast, static-first, installable Arabic RTL Progressive Web App (PWA) for 24/7 live Quran radio, offline-capable Surah recitations, prayer times, Qibla compass, daily Azkar, and digital Tasbeeh.**
 
-[![Version](https://img.shields.io/badge/Version-v7.1.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v7.1.0)
+[![Version](https://img.shields.io/badge/Version-v7.2.1-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v7.2.1)
 [![Live](https://img.shields.io/badge/Live-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
 [![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-0%20Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/V7.1_ACCESSIBILITY_REPORT.md)
 [![Stack](https://img.shields.io/badge/React%2019%20%C2%B7%20TypeScript-Vite%206-D4AF37?style=for-the-badge&labelColor=0E0D0A)](package.json)
@@ -17,7 +17,7 @@
 
 ---
 
-## Screenshots (`v7.1.0`)
+## Screenshots (`v7.2.1`)
 
 <div align="center">
   <table>

@@ -34,11 +34,20 @@ export function FocusModeOverlay() {
       </button>
 
       <div className="flex flex-col items-center gap-6 max-w-md">
-        <div className="relative w-44 h-44 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full border border-[var(--color-border)]" />
-          <div className="absolute inset-4 rounded-full border border-[var(--color-separator)]" />
-          <div className="absolute inset-8 rounded-full border border-[var(--color-border)]/60" />
-          <p className="font-display text-lg text-[var(--color-primary)] px-6 leading-relaxed">
+        <div className="relative w-48 h-48 flex items-center justify-center">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 200"
+            className="pointer-events-none absolute inset-0 w-full h-full text-[var(--color-primary)] opacity-25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          >
+            <rect x="34" y="34" width="132" height="132" rx="12" />
+            <rect x="34" y="34" width="132" height="132" rx="12" transform="rotate(45 100 100)" />
+            <circle cx="100" cy="100" r="56" strokeOpacity="0.6" />
+          </svg>
+          <p className="relative font-display text-lg text-[var(--color-primary)] px-6 leading-relaxed">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
         </div>

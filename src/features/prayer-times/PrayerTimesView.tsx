@@ -12,7 +12,7 @@ import {
 } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
-  getLocalDateKey,
+  getDateKeyForTimezone,
   getNextPrayer,
   getPrayerDisplayName,
   getSunriseInfo,
@@ -30,7 +30,7 @@ export function PrayerTimesView() {
   const setQiblaOpen = useAppStore((s) => s.setQiblaOpen);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const dateKey = getLocalDateKey(new Date(nowMs));
+  const dateKey = getDateKeyForTimezone(new Date(nowMs), location?.timezone);
   const [detecting, setDetecting] = useState(false);
 
   useEffect(() => {
@@ -67,8 +67,8 @@ export function PrayerTimesView() {
 
   const schedule = useMemo(() => {
     if (!location) return null;
-    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
-  }, [location, madhab, dateKey]);
+    return calculatePrayerSchedule(location, madhab, new Date(nowMs));
+  }, [location, madhab, dateKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nextPrayer = useMemo(() => {
     if (!schedule || !location) return null;
@@ -100,20 +100,32 @@ export function PrayerTimesView() {
     }
   };
 
+  const handleCityChange = (cityName: string) => {
+    const preset = PRESET_CITIES.find((c) => c.city === cityName);
+    if (preset) {
+      bumpLocationEpoch();
+      saveCachedLocation(preset);
+      setLocation(preset);
+    }
+  };
+
+  const clockParts = nextPrayer ? formatCountdownClockAr(nextPrayer.remainingMs).split(':') : [];
+
   return (
     <section
       id="prayerSection"
       className="surface-card p-4 sm:p-6 space-y-4"
       aria-label="مواقيت الصلاة"
     >
+      {/* Header Row */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h1 className="font-display font-bold text-xl text-[var(--color-primary)]">
+          <h1 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)]">
             مواقيت الصلاة
           </h1>
-          {location && (
-            <p className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1.5 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+          {location && !unresolved && (
+            <p className="text-sm text-[var(--color-text-secondary)] flex items-center gap-1.5 mt-0.5">
+              <MapPin className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
               <span>
                 {location.city || 'موقعك'}
                 {location.country ? ` — ${location.country}` : ''}
@@ -127,7 +139,7 @@ export function PrayerTimesView() {
             type="button"
             onClick={() => setQiblaOpen(true)}
             data-qibla-open="true"
-            className="touch-target px-3 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5"
+            className="touch-target px-3.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-sm font-bold text-[var(--color-primary)] inline-flex items-center gap-1.5"
             aria-label="بوصلة القبلة"
           >
             <Compass className="w-4 h-4" />
@@ -160,74 +172,99 @@ export function PrayerTimesView() {
         </div>
       </div>
 
-      {/* Controls: Method, Madhab & Manual City */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
+      {/* Prominent City Picker when location could not be detected */}
+      {unresolved ? (
+        <div
+          role="status"
+          className="p-4 sm:p-5 rounded-2xl bg-[var(--color-primary-dim)] border border-[var(--color-primary)]/40 space-y-3 text-center"
+        >
+          <p className="text-sm font-bold text-[var(--color-text-primary)]">
+            تعذر تحديد موقعك تلقائيًا — اختر مدينتك لعرض المواقيت بدقة
+          </p>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 max-w-md mx-auto">
+            <GoldSelect
+              ariaLabel="اختيار المدينة يدويًا"
+              value=""
+              placeholder="اختر مدينتك..."
+              options={PRESET_CITIES.map((c) => ({ value: c.city, label: c.city }))}
+              onChange={handleCityChange}
+              className="flex-1 min-w-[180px]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleGpsRefresh()}
+              disabled={detecting}
+              className="touch-target px-4 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-sm font-bold"
+            >
+              تحديد موقعي
+            </button>
+          </div>
           {schedule && (
-            <span className="px-3 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)]">
-              {schedule.methodLabel}
-            </span>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              يتم عرض مواقيت مكة المكرمة مؤقتًا كمرجع حتى تختار مدينتك.
+            </p>
           )}
+        </div>
+      ) : (
+        /* Unified Single Settings Row */
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] items-center gap-2.5 p-2.5 rounded-2xl bg-[var(--color-bg-secondary)]/60 border border-[var(--color-separator)]">
+          <GoldSelect
+            ariaLabel="اختيار المدينة يدويًا"
+            value={location?.city ?? ''}
+            placeholder="اختر مدينة..."
+            options={PRESET_CITIES.map((c) => ({ value: c.city, label: c.city }))}
+            onChange={handleCityChange}
+            className="w-full"
+          />
           <button
             type="button"
             onClick={() => setMadhab(madhab === 'shafi' ? 'hanafi' : 'shafi')}
-            className="px-3 py-1 rounded-full border border-[var(--color-separator)] text-xs font-bold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]"
+            className="touch-target px-3.5 rounded-full border border-[var(--color-separator)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] whitespace-nowrap"
           >
             العصر: {madhab === 'hanafi' ? 'الحنفي' : 'الجمهور'}
           </button>
-        </div>
-
-        <GoldSelect
-          ariaLabel="اختيار المدينة يدويًا"
-          value={location?.city ?? ''}
-          placeholder="اختر مدينة..."
-          options={PRESET_CITIES.map((c) => ({ value: c.city, label: c.city }))}
-          onChange={(cityName) => {
-            const preset = PRESET_CITIES.find((c) => c.city === cityName);
-            if (preset) {
-              bumpLocationEpoch();
-              saveCachedLocation(preset);
-              setLocation(preset);
-            }
-          }}
-          className="min-w-[180px]"
-        />
-      </div>
-
-      {/* Unresolved Location Banner */}
-      {unresolved && (
-        <div
-          role="status"
-          className="p-3 rounded-xl bg-[var(--color-primary-dim)] border border-[var(--color-primary)]/40 text-xs font-semibold text-[var(--color-text-primary)] flex items-center justify-between gap-2 flex-wrap"
-        >
-          <span>تعذر تحديد موقعك تلقائيًا — اختر مدينتك أو اضغط زر تحديث الموقع لدقة المواقيت.</span>
-          <button
-            type="button"
-            onClick={() => void handleGpsRefresh()}
-            className="touch-target px-3 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold"
-          >
-            تحديد موقعي
-          </button>
+          {schedule && (
+            <span className="px-3 py-1.5 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs sm:text-sm font-bold text-[var(--color-primary)] text-center whitespace-nowrap">
+              {schedule.methodLabel}
+            </span>
+          )}
         </div>
       )}
 
-      {/* Next Obligatory Prayer Countdown (Sunrise shown separately) */}
-      {nextPrayer && location && (
-        <div className="rounded-2xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] p-4 text-center space-y-1">
-          <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-            الصلاة القادمة{unresolved ? ' (تقريبي — اختر مدينتك)' : ''}
+      {/* Next Obligatory Prayer Countdown (hidden as hero when unresolved) */}
+      {nextPrayer && location && !unresolved && (
+        <div className="rounded-2xl bg-[var(--color-primary-dim)] border border-[var(--color-border)] p-4 sm:p-5 text-center space-y-2">
+          <div className="text-sm font-semibold text-[var(--color-text-secondary)]">
+            الصلاة القادمة
           </div>
-          <div className="font-display font-bold text-2xl text-[var(--color-text-primary)]">
+          <div className="font-display font-bold text-2xl sm:text-3xl text-[var(--color-text-primary)]">
             {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))}
           </div>
-          <div className="text-3xl font-black text-[var(--color-primary)] tabular-nums">
-            {formatCountdownClockAr(nextPrayer.remainingMs)}
+          <div
+            className="inline-flex items-start justify-center gap-3 text-[var(--color-primary)] tabular-nums"
+            dir="ltr"
+          >
+            {[
+              { val: clockParts[0] ?? '٠٠', label: 'ساعة' },
+              { val: clockParts[1] ?? '٠٠', label: 'دقيقة' },
+              { val: clockParts[2] ?? '٠٠', label: 'ثانية' },
+            ].map((part, idx) => (
+              <div key={part.label} className="flex items-start gap-3">
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl sm:text-4xl font-black leading-none">{part.val}</span>
+                  <span className="text-xs font-semibold text-[var(--color-text-secondary)] mt-1">
+                    {part.label}
+                  </span>
+                </div>
+                {idx < 2 && <span className="text-2xl sm:text-3xl font-black opacity-60">:</span>}
+              </div>
+            ))}
           </div>
-          <div className="text-xs text-[var(--color-text-muted)]">
+          <div className="text-sm text-[var(--color-text-secondary)]">
             الأذان الساعة {toArabicDigits(nextPrayer.prayer.timeStr)}
           </div>
           {sunriseInfo && (
-            <div className="pt-1 text-xs font-semibold text-[var(--color-text-secondary)] tabular-nums">
+            <div className="pt-0.5 text-sm font-semibold text-[var(--color-text-secondary)] tabular-nums">
               الشروق — {sunriseInfo.item.timeStr}
             </div>
           )}
@@ -238,7 +275,8 @@ export function PrayerTimesView() {
       {schedule && location && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {schedule.prayers.map((p) => {
-            const isNext = nextPrayer?.prayer.key === p.key && !nextPrayer.isTomorrow;
+            const isNext =
+              !unresolved && nextPrayer?.prayer.key === p.key && !nextPrayer.isTomorrow;
             return (
               <div
                 key={p.key}
@@ -246,9 +284,9 @@ export function PrayerTimesView() {
                   isNext
                     ? 'bg-[var(--color-primary-dim)] border-[var(--color-primary)]'
                     : 'bg-[var(--color-bg-secondary)]/70 border-[var(--color-separator)]'
-                } ${p.key === 'sunrise' ? 'opacity-75' : ''}`}
+                } ${p.key === 'sunrise' ? 'opacity-80' : ''}`}
               >
-                <div className="font-display font-bold text-sm text-[var(--color-text-primary)]">
+                <div className="font-display font-bold text-base text-[var(--color-text-primary)]">
                   {getPrayerDisplayName(p, location.timezone, new Date(nowMs))}
                 </div>
                 <div

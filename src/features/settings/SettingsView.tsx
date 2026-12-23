@@ -123,22 +123,27 @@ export function SettingsView() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
-          <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-            تنبيه التكبير عند دخول الوقت
-          </span>
-          <button
-            type="button"
-            onClick={togglePrayerBell}
-            aria-pressed={prayerBellEnabled}
-            className={`px-4 py-1.5 rounded-full border text-xs font-bold ${
-              prayerBellEnabled
-                ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
-                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
-            }`}
-          >
-            {prayerBellEnabled ? 'مفعّل' : 'متوقف'}
-          </button>
+        <div className="space-y-1.5 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              تنبيه التكبير عند دخول الوقت
+            </span>
+            <button
+              type="button"
+              onClick={togglePrayerBell}
+              aria-pressed={prayerBellEnabled}
+              className={`touch-target px-4 py-1.5 rounded-full border text-sm font-bold ${
+                prayerBellEnabled
+                  ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]'
+                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-separator)]'
+              }`}
+            >
+              {prayerBellEnabled ? 'مفعّل' : 'متوقف'}
+            </button>
+          </div>
+          <p className="text-xs sm:text-sm text-[var(--color-text-muted)]">
+            يعمل التنبيه أثناء فتح التطبيق فقط ولا يضمن التشغيل في وضع السكون.
+          </p>
         </div>
       </div>
 
@@ -219,6 +224,16 @@ export function SettingsView() {
         </span>
       </div>
 
+      {/* Privacy Disclosure */}
+      <div className="space-y-1.5 pt-2 border-t border-[var(--color-separator)]">
+        <div className="text-sm font-bold text-[var(--color-text-primary)]">الخصوصية والبيانات</div>
+        <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)]">
+          تُحفظ المفضلة والأذكار والتفضيلات محليًا على جهازك فقط دون إعلانات أو تتبع. عند عدم اختيار
+          مدينة يدويًا يُستخدم عنوان IP بشكل تقريبي لتقدير موقعك لمواقيت الصلاة، ولا يُطلب GPS إلا عند
+          الضغط على زر تحديث الموقع.
+        </p>
+      </div>
+
       {/* Reset Data */}
       <div className="pt-2 border-t border-[var(--color-separator)]">
         <button
@@ -232,34 +247,34 @@ export function SettingsView() {
       </div>
 
       {/* Electronic Signature / Developer Credit */}
-      <footer className="pt-3 border-t border-[var(--color-separator)] text-center text-xs text-[var(--color-text-muted)] space-y-1">
-        <p className="flex items-center justify-center gap-1.5 flex-wrap">
-          <span>تم التطوير بواسطة</span>
+      <footer className="pt-3 border-t border-[var(--color-separator)] text-center text-sm text-[var(--color-text-muted)] space-y-1">
+        <p className="flex items-center justify-center gap-1.5 flex-wrap" dir="ltr">
+          <span>Designed by</span>
           <a
             href="https://www.linkedin.com/in/k5aloood"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="خالد سامح على LinkedIn"
+            aria-label="Khaled Sameh on LinkedIn"
             className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:underline"
           >
-            <span>خالد سامح</span>
-            <ExternalLink className="w-3 h-3" />
+            <span>Khaled Sameh</span>
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
           <span>·</span>
-          <span dir="ltr">v7.1.3</span>
+          <span>v7.2.1</span>
         </p>
       </footer>
 
       <ConfirmDialog
         open={confirmResetOpen}
         title="إعادة تعيين بيانات التطبيق"
-        message="سيتم مسح المفضلة، عداد السبحة، تقدّم الأذكار، والتفضيلات المحفوظة على هذا الجهاز. هل تريد المتابعة؟"
-        confirmLabel="نعم، مسح البيانات"
+        message="سيتم مسح المفضلة، الموقع المحفوظ، مواقيت الصلاة المخزنة، عداد السبحة، تقدّم الأذكار، التفضيلات، وجميع التلاوات المحفوظة بدون إنترنت على هذا الجهاز. هل تريد المتابعة؟"
+        confirmLabel="نعم، مسح الكل"
         cancelLabel="إلغاء"
         variant="danger"
         onConfirm={() => {
           setConfirmResetOpen(false);
-          resetAllUserData();
+          void resetAllUserData();
         }}
         onCancel={() => setConfirmResetOpen(false)}
       />

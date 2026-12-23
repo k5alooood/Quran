@@ -4,7 +4,7 @@ import { NowPlayingCard } from '@/components/player/NowPlayingCard';
 import { detectLocation, getLocationEpoch, isLocationUnresolved } from '@/services/locationService';
 import {
   calculatePrayerSchedule,
-  getLocalDateKey,
+  getDateKeyForTimezone,
   getNextPrayer,
   getPrayerDisplayName,
   getSunriseInfo,
@@ -16,33 +16,14 @@ import { formatCountdownWordsAr, toArabicDigits } from '@/utils/arabic';
 function NextPrayerQuickChip({
   schedule,
   location,
+  nowMs,
   onOpenPrayer,
 }: {
   schedule: PrayerSchedule | null;
   location: LocationData | null;
+  nowMs: number;
   onOpenPrayer: () => void;
 }) {
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const tick = () => setNowMs(Date.now());
-    let id = window.setInterval(tick, 10000);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        tick();
-        window.clearInterval(id);
-        id = window.setInterval(tick, 10000);
-      } else {
-        window.clearInterval(id);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, []);
-
   const nextPrayer = useMemo(() => {
     if (!schedule || !location) return null;
     return getNextPrayer(schedule, nowMs, location);
@@ -58,12 +39,12 @@ function NextPrayerQuickChip({
       <button
         type="button"
         onClick={onOpenPrayer}
-        className="w-full surface-card px-4 py-3 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
+        className="w-full surface-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
       >
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-[var(--color-primary)]">مواقيت الصلاة</div>
-          <div className="text-xs text-[var(--color-text-secondary)]">
-            {location ? 'تعذر تحديد موقعك — اختر مدينتك' : 'جاري تحديد موقعك...'}
+        <div className="min-w-0 space-y-0.5">
+          <div className="text-sm font-bold text-[var(--color-primary)]">مواقيت الصلاة</div>
+          <div className="text-sm text-[var(--color-text-secondary)]">
+            {location ? 'تعذر تحديد موقعك — اضغط لاختيار مدينتك' : 'جاري تحديد موقعك...'}
           </div>
         </div>
         <ChevronLeft className="w-4 h-4 text-[var(--color-text-muted)] shrink-0" />
@@ -77,20 +58,20 @@ function NextPrayerQuickChip({
     <button
       type="button"
       onClick={onOpenPrayer}
-      className="w-full surface-card px-4 py-3 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
+      className="w-full surface-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[var(--color-primary)] transition-colors text-start"
     >
       <div className="min-w-0 space-y-0.5">
-        <div className="text-xs text-[var(--color-text-muted)]">
+        <div className="text-xs sm:text-sm text-[var(--color-text-muted)]">
           الصلاة القادمة · {location.city || 'موقعك'}
         </div>
-        <div className="font-display font-bold text-lg text-[var(--color-text-primary)] leading-snug">
+        <div className="font-display font-bold text-lg sm:text-xl text-[var(--color-text-primary)] leading-snug">
           {getPrayerDisplayName(nextPrayer.prayer, location.timezone, new Date(nowMs))} —{' '}
           <span className="text-[var(--color-primary)] tabular-nums">
             {toArabicDigits(nextPrayer.prayer.timeStr)}
           </span>
         </div>
         {sunriseInfo && (
-          <div className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] tabular-nums">
+          <div className="inline-flex items-center gap-1 text-xs sm:text-sm text-[var(--color-text-secondary)] tabular-nums">
             <Sun className="w-3.5 h-3.5 text-[var(--color-primary)]" aria-hidden="true" />
             <span>الشروق — {sunriseInfo.item.timeStr}</span>
           </div>
@@ -114,8 +95,9 @@ export function HomeView() {
   const location = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
   const madhab = useAppStore((s) => s.madhab);
+  const playback = useAppStore((s) => s.playback);
 
-  const [dateKey, setDateKey] = useState(() => getLocalDateKey());
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     if (!location) {
@@ -129,26 +111,36 @@ export function HomeView() {
   }, [location, setLocation]);
 
   useEffect(() => {
-    const syncDate = () => {
-      const nextKey = getLocalDateKey();
-      setDateKey((prev) => (prev === nextKey ? prev : nextKey));
+    const tick = () => setNowMs(Date.now());
+    let id = window.setInterval(tick, 10_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        window.clearInterval(id);
+        id = window.setInterval(tick, 10_000);
+      } else {
+        window.clearInterval(id);
+      }
     };
-    const id = window.setInterval(syncDate, 60_000);
-    document.addEventListener('visibilitychange', syncDate);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', syncDate);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
+  const targetTimezone = location?.timezone || undefined;
+  const dateKey = getDateKeyForTimezone(new Date(nowMs), targetTimezone);
+
   const { hijriStr, gregStr, dayStr } = useMemo(() => {
-    const d = new Date(`${dateKey}T12:00:00`);
+    const d = new Date(`${dateKey}T12:00:00Z`);
     let hijri = '';
     try {
       hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
+        timeZone: targetTimezone,
       }).format(d);
     } catch {
       hijri = '';
@@ -157,59 +149,68 @@ export function HomeView() {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
+      timeZone: targetTimezone,
     }).format(d);
-    const day = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(d);
+    const day = new Intl.DateTimeFormat('ar-EG', {
+      weekday: 'long',
+      timeZone: targetTimezone,
+    }).format(d);
     return {
       hijriStr: toArabicDigits(hijri),
       gregStr: toArabicDigits(greg),
       dayStr: day,
     };
-  }, [dateKey]);
+  }, [dateKey, targetTimezone]);
 
   const schedule = useMemo(() => {
     if (!location) return null;
-    return calculatePrayerSchedule(location, madhab, new Date(`${dateKey}T12:00:00`));
-  }, [location, madhab, dateKey]);
+    return calculatePrayerSchedule(location, madhab, new Date(nowMs));
+  }, [location, madhab, dateKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isLiveRadioPlaying = playback.mode === 'radio' && playback.state === 'playing';
 
   return (
     <div className="space-y-3">
-      {/* Compact Header Card — keeps Main Player controls visible above the fold */}
+      {/* Compact Date Banner — removes duplicate brand heading & shows live badge ONLY when actually playing */}
       <section className="surface-card px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
         <div className="min-w-0">
-          <h1 className="font-display font-bold text-xl sm:text-2xl text-[var(--color-text-primary)] leading-snug">
-            القرآن الكريم مباشر
-          </h1>
-          <p className="text-xs font-semibold text-[var(--color-text-muted)]">
+          <h1 className="font-display font-bold text-lg sm:text-xl text-[var(--color-text-primary)] leading-snug">
             {dayStr} — {hijriStr || gregStr}
-          </p>
+          </h1>
+          {hijriStr && (
+            <p className="text-xs sm:text-sm text-[var(--color-text-muted)]">{gregStr}</p>
+          )}
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary)] shrink-0">
-          <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
-          <span>بث مباشر</span>
-        </span>
+        {isLiveRadioPlaying && (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-primary-dim)] border border-[var(--color-border)] text-xs sm:text-sm font-bold text-[var(--color-primary)] shrink-0">
+            <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
+            <span>بث مباشر</span>
+          </span>
+        )}
       </section>
 
-      {/* Main Audio Player (immediately reachable without redundant duplicate play button) */}
+      {/* Main Audio Player */}
       <NowPlayingCard />
 
       {/* Next Obligatory Prayer Quick Chip (Sunrise shown separately) */}
       <NextPrayerQuickChip
         schedule={schedule}
         location={location}
+        nowMs={nowMs}
         onOpenPrayer={() => setActiveTab('prayer')}
       />
 
       {/* Quick Stations Strip */}
       <section className="surface-card p-4 sm:p-5 space-y-3" aria-label="إذاعات مختارة">
         <div className="flex items-center justify-between">
-          <h2 className="font-display font-bold text-lg text-[var(--color-primary)] flex items-center gap-2">
-            <Radio className="w-4 h-4" />
+          <h2 className="font-display font-bold text-lg text-[var(--color-text-primary)] flex items-center gap-2">
+            <Radio className="w-4 h-4 text-[var(--color-primary)]" />
             <span>إذاعات مختارة</span>
           </h2>
           <button
             type="button"
             onClick={() => setActiveTab('radio')}
-            className="touch-target inline-flex items-center px-2 text-xs font-bold text-[var(--color-primary)] hover:underline"
+            className="touch-target inline-flex items-center px-2 text-sm font-bold text-[var(--color-primary)] hover:underline"
           >
             عرض الكل
           </button>
@@ -229,7 +230,9 @@ export function HomeView() {
                 <span className="block text-sm font-bold text-[var(--color-text-primary)] leading-normal py-0.5 break-words">
                   {st.name}
                 </span>
-                <span className="block text-xs text-[var(--color-text-muted)]">{st.cat}</span>
+                <span className="block text-xs sm:text-sm text-[var(--color-text-muted)]">
+                  {st.cat}
+                </span>
               </span>
             </button>
           ))}
@@ -244,7 +247,9 @@ export function HomeView() {
           className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
         >
           <Compass className="w-5 h-5 text-[var(--color-primary)]" />
-          <span className="text-xs font-bold text-[var(--color-text-primary)]">بوصلة القبلة</span>
+          <span className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)]">
+            بوصلة القبلة
+          </span>
         </button>
         <button
           type="button"
@@ -252,7 +257,7 @@ export function HomeView() {
           className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
         >
           <Sparkles className="w-5 h-5 text-[var(--color-primary)]" />
-          <span className="text-xs font-bold text-[var(--color-text-primary)]">
+          <span className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)]">
             الأذكار والسبحة
           </span>
         </button>
@@ -262,7 +267,9 @@ export function HomeView() {
           className="surface-card p-3.5 flex flex-col items-center justify-center gap-1.5 hover:border-[var(--color-primary)] transition-colors"
         >
           <BookOpen className="w-5 h-5 text-[var(--color-primary)]" />
-          <span className="text-xs font-bold text-[var(--color-text-primary)]">١١٤ سورة</span>
+          <span className="text-xs sm:text-sm font-bold text-[var(--color-text-primary)]">
+            ١١٤ سورة
+          </span>
         </button>
       </div>
     </div>

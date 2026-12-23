@@ -1,4 +1,5 @@
 import { TASBEEH_TARGETS } from '@/data/constants';
+import { getLocalDateKey } from '@/services/prayerService';
 import { safeSetItem } from '@/stores/storeHelpers';
 import type { AppSliceCreator, WorshipSlice } from '@/stores/storeTypes';
 import type { AzkarPeriod } from '@/types/domain';
@@ -11,6 +12,20 @@ export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
   location: null,
 
   setLocation: (location) => set({ location }),
+
+  syncAzkarDate: (dateKey = getLocalDateKey()) => {
+    set((s) => {
+      if (s.azkarDate === dateKey) return s;
+      const empty: Record<AzkarPeriod, Record<string, number>> = {
+        morning: {},
+        evening: {},
+        duas: {},
+      };
+      safeSetItem('qr_azdate', dateKey);
+      safeSetItem('qr_azprog', JSON.stringify(empty));
+      return { azkarDate: dateKey, azkarProgress: empty };
+    });
+  },
 
   incrementTasbeeh: () => {
     let nextCount = 0;
@@ -38,17 +53,20 @@ export const createWorshipSlice: AppSliceCreator<WorshipSlice> = (set) => ({
 
   incrementAzkar: (period, id, max) => {
     set((s) => {
-      const current = s.azkarProgress[period][id] ?? 0;
+      const today = getLocalDateKey();
+      const baseProgress =
+        s.azkarDate === today ? s.azkarProgress : { morning: {}, evening: {}, duas: {} };
+      const current = baseProgress[period][id] ?? 0;
       if (current >= max) return s;
       const nextProg: Record<AzkarPeriod, Record<string, number>> = {
-        morning: { ...s.azkarProgress.morning },
-        evening: { ...s.azkarProgress.evening },
-        duas: { ...s.azkarProgress.duas },
+        morning: { ...baseProgress.morning },
+        evening: { ...baseProgress.evening },
+        duas: { ...baseProgress.duas },
       };
       nextProg[period][id] = current + 1;
       safeSetItem('qr_azprog', JSON.stringify(nextProg));
-      safeSetItem('qr_azdate', s.azkarDate);
-      return { azkarProgress: nextProg };
+      safeSetItem('qr_azdate', today);
+      return { azkarDate: today, azkarProgress: nextProg };
     });
   },
 

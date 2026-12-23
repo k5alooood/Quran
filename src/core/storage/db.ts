@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type { DownloadRecord, StreamHealth } from '@/types/domain';
 
+export const OFFLINE_AUDIO_CACHE = 'quran-offline-audio-v1';
+
 export interface StreamHealthRow extends StreamHealth {
   url: string;
 }
@@ -13,6 +15,7 @@ export interface ApiCacheRow {
 
 class QuranKareemDB extends Dexie {
   downloads!: Table<DownloadRecord, string>;
+  // Reserved in v1 schema to avoid unnecessary DB version upgrades for existing users
   streamHealth!: Table<StreamHealthRow, string>;
   apiCache!: Table<ApiCacheRow, string>;
 

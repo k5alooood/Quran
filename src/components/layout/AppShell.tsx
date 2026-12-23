@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BookOpen,
   Clock,
@@ -61,6 +61,35 @@ export function AppShell({ children }: AppShellProps) {
   const activeStationId = useAppStore((s) => s.activeStationId);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isPopStateRef = useRef(false);
+  const prevTabRef = useRef<AppTab>(activeTab);
+
+  // Sync tab transitions with browser History so Android Back returns to previous tab/Home
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      prevTabRef.current = activeTab;
+      return;
+    }
+    if (prevTabRef.current === activeTab) return;
+    prevTabRef.current = activeTab;
+
+    const hashMap: Partial<Record<AppTab, string>> = {
+      radio: '#radio',
+      favorites: '#favorites',
+      recitations: '#recitations',
+      prayer: '#prayer',
+      azkar: '#azkar',
+      settings: '#settings',
+    };
+    const nextUrl = `${window.location.pathname}${window.location.search}${hashMap[activeTab] ?? ''}`;
+    try {
+      window.history.pushState({ tab: activeTab }, '', nextUrl);
+    } catch {
+      // Ignore restricted history APIs
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -87,8 +116,10 @@ export function AppShell({ children }: AppShellProps) {
   useEffect(() => {
     const syncFromUrl = () => {
       const { tab, stationId } = parseDeepLink(window.location.search, window.location.hash);
-      if (tab && tab !== activeTab) {
-        setActiveTab(tab);
+      const nextTab: AppTab = tab ?? 'home';
+      if (nextTab !== activeTab) {
+        isPopStateRef.current = true;
+        setActiveTab(nextTab);
       }
       if (stationId && stationId !== activeStationId) {
         const matched =
@@ -128,7 +159,7 @@ export function AppShell({ children }: AppShellProps) {
               القرآن الكريم مباشر
             </div>
             <div className="text-xs font-semibold text-[var(--color-text-secondary)]">
-              الإصدار ٧٫١٫٣
+              الإصدار ٧٫٢٫١
             </div>
           </div>
         </div>

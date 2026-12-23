@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 import { audioEngine } from '@/core/audio/audioEngine';
-import { V7_PREFS_KEY, migrateLegacyV6Storage, type MigratedState } from '@/core/storage/migration';
+import { OFFLINE_AUDIO_CACHE, db } from '@/core/storage/db';
+import {
+  V7_MIGRATION_KEY,
+  V7_PREFS_KEY,
+  migrateLegacyV6Storage,
+  type MigratedState,
+} from '@/core/storage/migration';
+import { failoverEngine } from '@/core/streaming/failoverEngine';
 import { PRIMARY_STATIONS } from '@/data/stations';
 import { createRadioSlice } from '@/stores/slices/radioSlice';
 import { createRecitationSlice } from '@/stores/slices/recitationSlice';
@@ -230,7 +237,7 @@ export const useAppStore = create<AppState>()((...a) => {
       });
     },
 
-    resetAllUserData: () => {
+    resetAllUserData: async () => {
       const keys = [
         'qr_favs',
         'qr_tb',
@@ -246,13 +253,34 @@ export const useAppStore = create<AppState>()((...a) => {
         'qr_bell',
         'qr_madhab',
         'qr_recite_state',
+        'qr_location_v3',
+        'qr_prayers_v3',
+        'qr_qibla_cache_v1',
+        'qr_stream_health_v1',
+        'qr_geo_backoff_v1',
+        'quran-pwa-install-dismissed-v24',
         V7_PREFS_KEY,
+        V7_MIGRATION_KEY,
       ];
       for (const k of keys) {
         try {
           localStorage.removeItem(k);
         } catch {
           // Ignore
+        }
+      }
+      failoverEngine.clear();
+      audioEngine.stop();
+      try {
+        await db.delete();
+      } catch {
+        // Ignore IndexedDB deletion errors
+      }
+      if (typeof caches !== 'undefined') {
+        try {
+          await caches.delete(OFFLINE_AUDIO_CACHE);
+        } catch {
+          // Ignore Cache Storage errors
         }
       }
       if (typeof window !== 'undefined') {

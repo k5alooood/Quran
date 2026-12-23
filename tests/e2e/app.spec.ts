@@ -91,7 +91,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
       await page.goto('/');
       await page.evaluate(() => localStorage.clear());
       await page.reload();
-      await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
       // Dark mode axe scan
@@ -126,7 +126,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
 
     // Quick Search via '/'
     await page.keyboard.press('/');
@@ -135,7 +135,11 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await expect(page.getByText('سورة الكهف')).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Radio
+    // Radio & Browser Back returns to Home
+    await page.getByRole('button', { name: 'الإذاعات' }).click();
+    await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
     await page.getByRole('button', { name: 'الإذاعات' }).click();
     await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
 
@@ -167,7 +171,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     // Settings
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    await expect(page.getByText(/خالد سامح/)).toBeVisible();
+    await expect(page.getByText(/Khaled Sameh/)).toBeVisible();
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
@@ -227,7 +231,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(350);
     await page.screenshot({ path: 'docs/screenshots/v7-mobile-dark.png' });
@@ -299,7 +303,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'القرآن الكريم مباشر' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
 
     const viewAllBox = await page.getByRole('button', { name: 'عرض الكل' }).boundingBox();
     expect(viewAllBox?.height ?? 0).toBeGreaterThanOrEqual(44);

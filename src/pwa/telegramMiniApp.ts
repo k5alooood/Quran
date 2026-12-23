@@ -22,6 +22,52 @@ interface WindowWithTelegram extends Window {
   Telegram?: {
     WebApp?: TelegramWebApp;
   };
+  TelegramWebviewProxy?: unknown;
+}
+
+const TELEGRAM_SDK_URL = 'https://telegram.org/js/telegram-web-app.js';
+let sdkLoadingPromise: Promise<boolean> | null = null;
+
+/**
+ * Detects whether the app is opened inside Telegram Mini App without loading
+ * Telegram's external script for regular web / PWA visitors.
+ */
+export function isTelegramEnvironment(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as WindowWithTelegram;
+  if (w.TelegramWebviewProxy) return true;
+  if (w.Telegram?.WebApp?.initData) return true;
+  const combined = `${window.location.search}${window.location.hash}`;
+  return /tgWebApp(Data|Platform|Version)=/i.test(combined);
+}
+
+export function loadTelegramSdkIfNeeded(): Promise<boolean> {
+  if (typeof window === 'undefined' || !isTelegramEnvironment()) {
+    return Promise.resolve(false);
+  }
+  if (getTelegramWebApp()) {
+    return Promise.resolve(true);
+  }
+  if (sdkLoadingPromise) return sdkLoadingPromise;
+
+  sdkLoadingPromise = new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${TELEGRAM_SDK_URL}"]`);
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(getTelegramWebApp())), {
+        once: true,
+      });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = TELEGRAM_SDK_URL;
+    script.async = true;
+    script.onload = () => resolve(Boolean(getTelegramWebApp()));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+
+  return sdkLoadingPromise;
 }
 
 export function getTelegramWebApp(): TelegramWebApp | null {

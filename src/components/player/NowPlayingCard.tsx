@@ -90,9 +90,23 @@ export function NowPlayingCard() {
   return (
     <section
       ref={cardRef}
-      className="surface-card p-5 sm:p-6 flex flex-col items-center text-center gap-4"
+      className="relative overflow-hidden surface-card p-5 sm:p-6 flex flex-col items-center text-center gap-4"
       aria-label="المشغل الرئيسي"
     >
+      {/* Subtle 8-point geometric watermark echoing the brand icon */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 240 240"
+        className="pointer-events-none select-none absolute -top-12 -end-12 w-56 h-56 text-[var(--color-primary)] opacity-[0.045]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <rect x="44" y="44" width="152" height="152" rx="10" />
+        <rect x="44" y="44" width="152" height="152" rx="10" transform="rotate(45 120 120)" />
+        <circle cx="120" cy="120" r="46" />
+      </svg>
+
       {/* Status Badge — live region for screen readers */}
       <div
         role="status"

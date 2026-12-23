@@ -1,4 +1,6 @@
 import type HlsType from 'hls.js';
+import { AudioFadeController } from '@/core/audio/audioFade';
+import { setMediaSessionPosition, updateMediaSessionState } from '@/core/audio/mediaSession';
 import { failoverEngine } from '@/core/streaming/failoverEngine';
 import { isSafeHttpsUrl } from '@/utils/urlSafety';
 import type { PlaybackSession, PlaybackState, RadioStation, Recitation } from '@/types/domain';
@@ -9,23 +11,14 @@ const STALL_TIMEOUT_MS = 15000;
 const MAX_RETRY_ATTEMPTS = 6;
 const POSITION_STATE_INTERVAL_MS = 2000;
 
-function resolveAssetUrl(relativePath: string): string {
-  if (typeof window === 'undefined' || !window.location?.href) return relativePath;
-  try {
-    return new URL(relativePath, window.location.href).href;
-  } catch {
-    return relativePath;
-  }
-}
-
 export class AudioEngine {
   private audio: HTMLAudioElement;
   private hls: HlsType | null = null;
   private listeners = new Set<Listener>();
+  private fadeController = new AudioFadeController();
   private sessionId = 0;
   private retryTimer: number | null = null;
   private stallTimer: number | null = null;
-  private fadeTimer: number | null = null;
   private targetVolume = 0.25;
   private isMuted = false;
   private streamStartMs = 0;
@@ -125,47 +118,13 @@ export class AudioEngine {
   }
 
   private cancelFade(): void {
-    if (this.fadeTimer !== null) {
-      window.clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
+    this.fadeController.cancel();
   }
 
   private fadeVolume(from: number, to: number, durationMs: number): Promise<void> {
-    this.cancelFade();
-    // Never delay or zero volume with throttled setInterval timers when hidden/locked
-    if (this.isMuted || durationMs <= 0 || this.isPageHidden()) {
-      try {
-        this.audio.volume = to;
-      } catch {
-        // Ignore read-only volume on iOS
-      }
-      return Promise.resolve();
-    }
-    const steps = Math.max(4, Math.round(durationMs / 20));
-    const stepMs = durationMs / steps;
-    let currentStep = 0;
-    try {
-      this.audio.volume = from;
-    } catch {
-      return Promise.resolve();
-    }
-
-    return new Promise((resolve) => {
-      this.fadeTimer = window.setInterval(() => {
-        currentStep += 1;
-        const progress = Math.min(1, currentStep / steps);
-        const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
-        try {
-          this.audio.volume = Math.min(1, Math.max(0, from + (to - from) * eased));
-        } catch {
-          // Ignore read-only volume on iOS
-        }
-        if (currentStep >= steps) {
-          this.cancelFade();
-          resolve();
-        }
-      }, stepMs);
+    return this.fadeController.fade(this.audio, from, to, durationMs, {
+      muted: this.isMuted,
+      hidden: this.isPageHidden(),
     });
   }
 
@@ -437,7 +396,7 @@ export class AudioEngine {
     if (isHls && !this.audio.canPlayType('application/vnd.apple.mpegurl')) {
       try {
         const HlsModule = await import('hls.js');
-        if (sid !== this.sessionId) return;
+        if (sid !== this.sessionId || !this.wantPlaying || this.userPausedOrStopped) return;
         const Hls = HlsModule.default;
         if (Hls.isSupported()) {
           const hls = new Hls({
@@ -452,13 +411,17 @@ export class AudioEngine {
           });
           this.hls = hls;
           hls.on(Hls.Events.ERROR, (_evt, data) => {
-            if (sid !== this.sessionId) return;
+            if (sid !== this.sessionId || !this.wantPlaying || this.userPausedOrStopped) return;
             if (data.fatal) {
               this.handlePlaybackFailure(sid);
             }
           });
           hls.loadSource(url);
           hls.attachMedia(this.audio);
+          if (sid !== this.sessionId || !this.wantPlaying || this.userPausedOrStopped) {
+            this.destroyHls();
+            return;
+          }
           await this.playAudioSafely(sid);
           return;
         }
@@ -638,13 +601,14 @@ export class AudioEngine {
   }
 
   public pause(): void {
-    const sid = this.sessionId;
+    const sid = ++this.sessionId;
     this.wantPlaying = false;
     this.userPausedOrStopped = true;
     this.needsReconnectOnWake = false;
     this.clearTimers();
     if (this.isPageHidden()) {
       this.cancelFade();
+      this.destroyHls();
       this.audio.pause();
       if (this.session.state !== 'idle') {
         this.emit({ state: 'paused' as PlaybackState });
@@ -745,65 +709,30 @@ export class AudioEngine {
   }
 
   private syncMediaPositionState(currentTime: number, duration: number, force = false): void {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    if (typeof navigator.mediaSession.setPositionState !== 'function') return;
-    if (!Number.isFinite(duration) || duration <= 0) return;
     const now = Date.now();
     if (!force && now - this.lastPositionSyncMs < POSITION_STATE_INTERVAL_MS) return;
     this.lastPositionSyncMs = now;
-    try {
-      navigator.mediaSession.setPositionState({
-        duration,
-        position: Math.min(duration, Math.max(0, currentTime)),
-        playbackRate: this.audio.playbackRate || 1,
-      });
-    } catch {
-      // Unsupported or invalid position state
-    }
+    setMediaSessionPosition(currentTime, duration, this.audio.playbackRate || 1);
   }
 
   private updateMediaSession(playbackState: MediaSessionPlaybackState): void {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    try {
-      navigator.mediaSession.playbackState = playbackState;
-      if (playbackState !== 'none') {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: this.session.title,
-          artist: this.session.subtitle,
-          album: 'القرآن الكريم مباشر',
-          artwork: [
-            { src: resolveAssetUrl('./icon-192.png'), sizes: '192x192', type: 'image/png' },
-            { src: resolveAssetUrl('./icon-512.png'), sizes: '512x512', type: 'image/png' },
-          ],
-        });
-        navigator.mediaSession.setActionHandler('play', () => void this.resume());
-        navigator.mediaSession.setActionHandler('pause', () => this.pause());
-        navigator.mediaSession.setActionHandler('stop', () => this.stop());
-        if (this.session.mode === 'recitation') {
-          navigator.mediaSession.setActionHandler(
-            'previoustrack',
-            this.onPrevTrackCallback ? () => this.onPrevTrackCallback?.() : null,
-          );
-          navigator.mediaSession.setActionHandler(
-            'nexttrack',
-            this.onNextTrackCallback ? () => this.onNextTrackCallback?.() : null,
-          );
-          navigator.mediaSession.setActionHandler('seekbackward', () =>
-            this.seek(Math.max(0, (this.audio.currentTime || 0) - 10)),
-          );
-          navigator.mediaSession.setActionHandler('seekforward', () =>
-            this.seek((this.audio.currentTime || 0) + 10),
-          );
-        } else {
-          navigator.mediaSession.setActionHandler('previoustrack', null);
-          navigator.mediaSession.setActionHandler('nexttrack', null);
-          navigator.mediaSession.setActionHandler('seekbackward', null);
-          navigator.mediaSession.setActionHandler('seekforward', null);
-        }
-      }
-    } catch {
-      // MediaSession unsupported or blocked
-    }
+    updateMediaSessionState(
+      playbackState,
+      {
+        title: this.session.title,
+        subtitle: this.session.subtitle,
+        mode: this.session.mode,
+      },
+      {
+        onPlay: () => void this.resume(),
+        onPause: () => this.pause(),
+        onStop: () => this.stop(),
+        onPrevTrack: this.onPrevTrackCallback ? () => this.onPrevTrackCallback?.() : null,
+        onNextTrack: this.onNextTrackCallback ? () => this.onNextTrackCallback?.() : null,
+        onSeekBackward: () => this.seek(Math.max(0, (this.audio.currentTime || 0) - 10)),
+        onSeekForward: () => this.seek((this.audio.currentTime || 0) + 10),
+      },
+    );
   }
 }
 

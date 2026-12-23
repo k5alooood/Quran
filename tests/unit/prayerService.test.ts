@@ -3,6 +3,7 @@ import {
   METHOD_MAP,
   calculatePrayerSchedule,
   getApiMethodForCountry,
+  getDateKeyForTimezone,
   getNextPrayer,
   getSunriseInfo,
   isSequential,
@@ -115,5 +116,31 @@ describe('PrayerService', () => {
     const byKey = Object.fromEntries(schedule.prayers.map((p) => [p.key, p.timeRaw]));
     expect(byKey.dhuhr).toBe('12:46');
     expect(byKey.maghrib).toBe('16:54');
+  });
+
+  it('derives calendar date from city timezone so Makkah 00:25 on UTC device gives ~5h to Fajr (not 29h)', () => {
+    const makkah: LocationData = {
+      lat: 21.4225,
+      lon: 39.8262,
+      city: 'مكة المكرمة',
+      country: 'المملكة العربية السعودية',
+      countryCode: 'SA',
+      timezone: 'Asia/Riyadh',
+      src: 'manual',
+    };
+    // 2026-12-22T21:25:00Z === 2026-12-23 00:25 in Makkah (UTC+3)
+    const nowUtc = new Date('2026-12-22T21:25:00Z');
+    const dateKey = getDateKeyForTimezone(nowUtc, makkah.timezone);
+    expect(dateKey).toBe('2026-12-23');
+
+    const schedule = calculatePrayerSchedule(makkah, 'shafi', nowUtc);
+    expect(schedule.dateKey).toBe('2026-12-23');
+
+    const next = getNextPrayer(schedule, nowUtc.getTime(), makkah);
+    expect(next?.prayer.key).toBe('fajr');
+    expect(next?.isTomorrow).toBe(false);
+    const hoursRemaining = (next?.remainingMs ?? 0) / 3_600_000;
+    expect(hoursRemaining).toBeGreaterThan(4);
+    expect(hoursRemaining).toBeLessThan(6.5);
   });
 });

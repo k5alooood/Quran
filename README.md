@@ -1,12 +1,12 @@
 <div align="center" dir="rtl">
 
-![القرآن الكريم مباشر — QuranKareem.live v7.1.0](docs/banner-v7.jpg)
+![القرآن الكريم مباشر — QuranKareem.live v7.2.1](docs/banner-v7.jpg)
 
 # القرآن الكريم مباشر — QuranKareem.live
 
 **تطبيق ويب تقدمي (PWA) مجاني وسريع لبث إذاعات القرآن الكريم على مدار الساعة، والتلاوات الكاملة دون إنترنت، ومواقيت الصلاة، وبوصلة القبلة، والأذكار، والسبحة الرقمية.**
 
-[![Version](https://img.shields.io/badge/الإصدار-v7.1.0-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v7.1.0)
+[![Version](https://img.shields.io/badge/الإصدار-v7.2.1-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://github.com/k5alooood/Quran/releases/tag/v7.2.1)
 [![Live](https://img.shields.io/badge/الموقع%20المباشر-qurankareem.live-D4AF37?style=for-the-badge&labelColor=0E0D0A)](https://qurankareem.live)
 [![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2%20AA-0%20Violations-D4AF37?style=for-the-badge&labelColor=0E0D0A)](docs/V7.1_ACCESSIBILITY_REPORT.md)
 [![License](https://img.shields.io/badge/React%2019%20%C2%B7%20TypeScript-Vite%206-D4AF37?style=for-the-badge&labelColor=0E0D0A)](package.json)
@@ -17,7 +17,7 @@
 
 ---
 
-## لقطات من الواجهة (`v7.1.0`)
+## لقطات من الواجهة (`v7.2.1`)
 
 <div align="center">
   <table>

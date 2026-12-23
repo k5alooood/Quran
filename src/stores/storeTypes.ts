@@ -56,6 +56,7 @@ export interface WorshipSlice {
   azkarProgress: Record<AzkarPeriod, Record<string, number>>;
   location: LocationData | null;
   setLocation: (location: LocationData) => void;
+  syncAzkarDate: (dateKey?: string) => void;
   incrementTasbeeh: () => number;
   resetTasbeeh: () => void;
   cycleTasbeehTarget: () => void;
@@ -94,7 +95,7 @@ export interface AppState extends RadioSlice, RecitationSlice, WorshipSlice {
   togglePlayPause: () => void;
   setMadhab: (madhab: Madhab) => void;
   togglePrayerBell: () => void;
-  resetAllUserData: () => void;
+  resetAllUserData: () => Promise<void>;
 }
 
 export type AppSliceCreator<T> = StateCreator<AppState, [], [], T>;

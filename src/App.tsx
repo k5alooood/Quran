@@ -8,6 +8,7 @@ import { usePrayerAlert } from '@/hooks/usePrayerAlert';
 import {
   getTelegramWebApp,
   initTelegramMiniApp,
+  loadTelegramSdkIfNeeded,
   syncTelegramThemeColors,
 } from '@/pwa/telegramMiniApp';
 import { useAppStore } from '@/stores/useAppStore';
@@ -52,6 +53,7 @@ function TabFallback() {
 
 export function App() {
   const initFromStorage = useAppStore((s) => s.initFromStorage);
+  const syncAzkarDate = useAppStore((s) => s.syncAzkarDate);
   const activeTab = useAppStore((s) => s.activeTab);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const theme = useAppStore((s) => s.theme);
@@ -73,16 +75,26 @@ export function App() {
   usePrayerAlert();
 
   useEffect(() => {
-    if (initTelegramMiniApp(theme)) return;
-    const tgScript = document.querySelector<HTMLScriptElement>(
-      'script[src*="telegram-web-app.js"]',
-    );
-    if (!tgScript) return;
-    const onLoad = () => {
-      initTelegramMiniApp(theme);
+    const checkDate = () => syncAzkarDate();
+    const id = window.setInterval(checkDate, 60_000);
+    document.addEventListener('visibilitychange', checkDate);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', checkDate);
     };
-    tgScript.addEventListener('load', onLoad, { once: true });
-    return () => tgScript.removeEventListener('load', onLoad);
+  }, [syncAzkarDate]);
+
+  useEffect(() => {
+    let active = true;
+    if (initTelegramMiniApp(theme)) return;
+    void loadTelegramSdkIfNeeded().then((loaded) => {
+      if (active && loaded) {
+        initTelegramMiniApp(theme);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [theme]);
 
   useEffect(() => {

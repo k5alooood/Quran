@@ -163,9 +163,9 @@ function getCalculationParams(methodKey: string, madhab: Madhab) {
   return params;
 }
 
-function resolveCalendarDateForTimezone(
+export function resolveCalendarDateForTimezone(
   date: Date,
-  timezone: string,
+  timezone?: string,
 ): { calcDate: Date; dateKey: string } {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -187,6 +187,10 @@ function resolveCalendarDateForTimezone(
     // Fallback to local Date
   }
   return { calcDate: date, dateKey: getLocalDateKey(date) };
+}
+
+export function getDateKeyForTimezone(date = new Date(), timezone?: string): string {
+  return resolveCalendarDateForTimezone(date, timezone).dateKey;
 }
 
 function formatPrayerTime(date: Date, timezone: string): { timeStr: string; timeRaw: string } {

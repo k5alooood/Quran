@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AZKAR_DATA, TASBEEH_MILESTONES } from '@/data/azkar';
@@ -17,8 +17,13 @@ export function AzkarTasbeehView() {
   const cycleTasbeehTarget = useAppStore((s) => s.cycleTasbeehTarget);
 
   const azkarProgress = useAppStore((s) => s.azkarProgress);
+  const syncAzkarDate = useAppStore((s) => s.syncAzkarDate);
   const incrementAzkar = useAppStore((s) => s.incrementAzkar);
   const resetAzkarPeriod = useAppStore((s) => s.resetAzkarPeriod);
+
+  useEffect(() => {
+    syncAzkarDate();
+  }, [syncAzkarDate]);
 
   const [period, setPeriod] = useState<AzkarPeriod>('morning');
   const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
@@ -150,7 +155,7 @@ export function AzkarTasbeehView() {
             <h2 className="font-display font-bold text-xl text-[var(--color-primary)]">
               الأذكار والأدعية المأثورة
             </h2>
-            <p className="text-xs text-[var(--color-text-muted)]">
+            <p className="text-sm text-[var(--color-text-muted)]">
               أنجزت {toArabicDigits(completedCount)} من {toArabicDigits(items.length)}
             </p>
           </div>
@@ -219,9 +224,9 @@ export function AzkarTasbeehView() {
                 <p className="font-display text-base sm:text-lg leading-loose text-[var(--color-text-primary)] whitespace-pre-line">
                   {item.text}
                 </p>
-                <p className="text-xs text-[var(--color-text-secondary)]">{item.attribution}</p>
+                <p className="text-sm text-[var(--color-text-secondary)]">{item.attribution}</p>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-xs font-bold text-[var(--color-primary)] tabular-nums">
+                  <span className="text-sm font-bold text-[var(--color-primary)] tabular-nums">
                     {toArabicDigits(count)} / {toArabicDigits(item.targetCount)}
                   </span>
                   <button

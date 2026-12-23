@@ -225,4 +225,46 @@ describe('AudioEngine FSM', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     expect(engine.getSession().state).toBe('paused');
   });
+
+  it('completes pause() even when setVolume() cancels the in-flight fade timer', async () => {
+    vi.useFakeTimers();
+    const engine = new AudioEngine();
+    await engine.playRecitation({
+      reciterId: 1,
+      reciterName: 'مشاري العفاسي',
+      riwayahId: 1,
+      moshafId: 1,
+      surahNumber: 1,
+      surahName: 'الفاتحة',
+      audioUrl: 'https://server8.mp3quran.net/afs/001.mp3',
+    });
+
+    latestAudio.paused = false;
+    latestAudio.emit('playing');
+    engine.pause();
+    // Changing volume cancels the 200ms fade; AudioFadeController MUST still resolve so pause() runs
+    engine.setVolume(40, false);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(latestAudio.pause).toHaveBeenCalled();
+    expect(engine.getSession().state).toBe('paused');
+  });
+
+  it('does not start HLS/stream playback if pause() is called while connecting', async () => {
+    const engine = new AudioEngine();
+    await engine.playRadio({
+      id: 'eg',
+      name: 'إذاعة القرآن الكريم القاهرة',
+      cat: 'رسمية',
+      country: '🇪🇬',
+      url: 'https://cairo-quran-relay.k5alooood.workers.dev/',
+    });
+    const beforeCalls = latestAudio.play.mock.calls.length;
+    engine.pause();
+    engine.setVolume(30, false);
+    await Promise.resolve();
+    expect(latestAudio.play.mock.calls.length).toBe(beforeCalls);
+    expect(engine.getSession().state).toBe('paused');
+  });
 });

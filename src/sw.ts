@@ -8,7 +8,7 @@ import {
 } from 'workbox-precaching';
 import { createPartialResponse } from 'workbox-range-requests';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
+import { StaleWhileRevalidate } from 'workbox-strategies';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
@@ -73,21 +73,6 @@ registerRoute(
       new ExpirationPlugin({
         maxEntries: 40,
         maxAgeSeconds: 60 * 60 * 24,
-      }) as unknown as WorkboxPlugin,
-    ],
-  }),
-);
-
-// Google Fonts cache
-registerRoute(
-  ({ url }) =>
-    url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
-  new CacheFirst({
-    cacheName: 'quran-google-fonts-v1',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 20,
-        maxAgeSeconds: 60 * 60 * 24 * 365,
       }) as unknown as WorkboxPlugin,
     ],
   }),
