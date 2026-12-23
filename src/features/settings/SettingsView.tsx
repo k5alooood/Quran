@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   Download,
-  ExternalLink,
   Monitor,
   Moon,
   PlusSquare,
@@ -246,24 +245,13 @@ export function SettingsView() {
         </button>
       </div>
 
-      {/* Electronic Signature / Developer Credit */}
-      <footer className="pt-3 border-t border-[var(--color-separator)] text-center text-sm text-[var(--color-text-muted)] space-y-1">
-        <p className="flex items-center justify-center gap-1.5 flex-wrap" dir="ltr">
-          <span>Designed by</span>
-          <a
-            href="https://www.linkedin.com/in/k5aloood"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Khaled Sameh on LinkedIn"
-            className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:underline"
-          >
-            <span>Khaled Sameh</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-          <span>·</span>
-          <span>v7.2.1</span>
-        </p>
-      </footer>
+      {/* Version Info (signature moved to shared AppShell footer across all sections) */}
+      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-separator)] text-sm">
+        <span className="font-semibold text-[var(--color-text-primary)]">إصدار التطبيق</span>
+        <span className="font-bold text-[var(--color-text-secondary)] tabular-nums" dir="ltr">
+          v7.2.1
+        </span>
+      </div>
 
       <ConfirmDialog
         open={confirmResetOpen}

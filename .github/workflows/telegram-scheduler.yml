@@ -63,4 +63,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_POST_SLOT: ${{ steps.slot.outputs.name }}
+          HIJRI_OFFSET: '0'
         run: node scripts/telegram-post.mjs

@@ -171,7 +171,11 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     // Settings
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    await expect(page.getByText(/Khaled Sameh/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'خالد سامح' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/k5aloood',
+    );
+    await expect(page.getByText('v٧٫٢٫١')).toBeVisible();
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
