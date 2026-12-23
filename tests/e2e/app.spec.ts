@@ -171,11 +171,11 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     // Settings
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    await expect(page.getByRole('link', { name: 'خالد سامح' })).toHaveAttribute(
-      'href',
-      'https://www.linkedin.com/in/k5aloood',
-    );
-    await expect(page.locator('main footer')).toContainText('تصميم خالد سامح إصدار رقم ٧٫٢٫١');
+    const sigLink = page.locator('main footer a[href="https://www.linkedin.com/in/k5aloood"]');
+    await expect(sigLink).toBeVisible();
+    await expect(sigLink).toHaveText('خالد سامح');
+    await expect(page.locator('main footer')).not.toContainText('٧٫٢٫١');
+    await expect(page.locator('main footer')).not.toContainText('تصميم');
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
