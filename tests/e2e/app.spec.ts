@@ -92,6 +92,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
       await page.evaluate(() => localStorage.clear());
       await page.reload();
       await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
+      await expect(page.locator('a[href="https://www.linkedin.com/in/k5aloood"]')).toHaveCount(0);
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
       // Dark mode axe scan
@@ -127,6 +128,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
+    await expect(page.locator('a[href="https://www.linkedin.com/in/k5aloood"]')).toHaveCount(0);
 
     // Quick Search via '/'
     await page.keyboard.press('/');
@@ -140,6 +142,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
+    await expect(page.locator('a[href="https://www.linkedin.com/in/k5aloood"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'الإذاعات' }).click();
     await expect(page.getByRole('heading', { name: 'إذاعات القرآن الكريم' })).toBeVisible();
 
@@ -171,11 +174,12 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     // Settings
     await page.getByRole('button', { name: 'المزيد' }).click();
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    const sigLink = page.locator('main footer a[href="https://www.linkedin.com/in/k5aloood"]');
+    const sigLink = page.locator('footer a[href="https://www.linkedin.com/in/k5aloood"]');
     await expect(sigLink).toBeVisible();
     await expect(sigLink).toHaveText('خالد سامح');
-    await expect(page.locator('main footer')).not.toContainText('٧٫٢٫١');
-    await expect(page.locator('main footer')).not.toContainText('تصميم');
+    await expect(page.locator('footer')).toContainText('7.2.1');
+    await expect(page.locator('footer')).not.toContainText('٧٫٢٫١');
+    await expect(page.locator('footer')).not.toContainText('تصميم');
     await expect(page.getByRole('button', { name: /تثبيت القرآن الكريم مباشر/ })).toBeVisible();
   });
 
@@ -236,6 +240,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
+    await expect(page.locator('a[href="https://www.linkedin.com/in/k5aloood"]')).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(350);
     await page.screenshot({ path: 'docs/screenshots/v7-mobile-dark.png' });
@@ -308,6 +313,7 @@ test.describe('QuranKareem.live V7.1 E2E, Offline & Accessibility', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'المشغل الرئيسي' })).toBeVisible();
+    await expect(page.locator('a[href="https://www.linkedin.com/in/k5aloood"]')).toHaveCount(0);
 
     const viewAllBox = await page.getByRole('button', { name: 'عرض الكل' }).boundingBox();
     expect(viewAllBox?.height ?? 0).toBeGreaterThanOrEqual(44);
